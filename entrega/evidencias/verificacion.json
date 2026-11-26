@@ -1,0 +1,13 @@
+{
+  "proyecto": "ParkSmart Campus",
+  "compilacion": "npm run build: correcta el 2026-11-25",
+  "navegacion": "Verificada en navegador integrado: inicio, login, dashboard, quienes-somos, terminos, condiciones y 404; regreso al inicio; historial atras/adelante",
+  "dashboard": "Verificados mapa desplegable y ciclo confirmar llegada, liberar y asignar",
+  "movil": "Verificado sin desbordamiento horizontal a 360 y 390 px",
+  "consola": "Sin errores observados durante la revision del navegador integrado",
+  "limites": [
+    "Las capturas corresponden a la revision anterior y no incluyen la barra de direcciones.",
+    "No se pudo completar una captura de Chrome con barra de direcciones: Computer Use no pudo determinar la URL actual con suficiente confianza.",
+    "La prueba automatizada de Edge no pudo iniciar por una limitacion del entorno. No se verifico instrumentalmente la ausencia de nuevas solicitudes HTML."
+  ]
+}

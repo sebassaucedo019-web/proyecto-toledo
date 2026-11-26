@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.vite/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+entrega/*.zip
+
+# Exportaciones originales de diseño y documentos de trabajo locales.
+referencias/
