@@ -1,133 +1,218 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft, ArrowUpRight, Award, BookOpen, CarFront, Check, CheckCircle2, ChevronDown, Clock3, Code2, Database, Map, MapPin, ParkingCircle, ShieldCheck, Sparkles, Timer, TrendingUp } from 'lucide-react';
-import { Header } from '../components/Layout';
+import {
+  ArrowUpRight, BadgeCheck, Building2, CarFront, CircleHelp, Clock3,
+  ExternalLink, Mail, MapPin, RefreshCw, Save, ShieldCheck, UserRound,
+  Users, XCircle
+} from 'lucide-react';
+import { Footer, Header } from '../components/Layout';
+import { useAuthStore } from '../store/useAuthStore';
+import ParkingMap from '../components/ParkingMap';
 import './Dashboard.css';
 
-const classes = [
-  { time: '07:00', title: 'Matemáticas Avanzadas', room: 'Edificio C · Salón 201', Icon: BookOpen },
-  { time: '09:00', title: 'Programación Web', room: 'Edificio C · Laboratorio 3', Icon: Code2 },
-  { time: '11:00', title: 'Bases de Datos', room: 'Edificio B · Salón 104', Icon: Database },
-];
+const campusMapUrl = 'https://www.google.com/maps/search/?api=1&query=CBTis+122+Chihuahua';
 
-export default function Dashboard() {
-  const [slotState, setSlotState] = useState('assigned');
-  const [showMap, setShowMap] = useState(false);
-  const [message, setMessage] = useState('Tu lugar de ejemplo está listo para tu llegada.');
-  const assigned = slotState !== 'released';
-  const occupied = slotState === 'occupied';
-  const totalOccupied = occupied ? 143 : 142;
-  const percentage = Math.round((totalOccupied / 180) * 100);
+const demoUser = {
+  username: 'estudiante.demo',
+  email: 'vista@ejemplo.invalid',
+  role: 'USER',
+  isActive: true,
+  profile: { firstName: 'Estudiante', lastName: 'Demo', phone: '' }
+};
 
-  function updateSlot() {
-    if (slotState === 'assigned') {
-      setSlotState('occupied');
-      setMessage('Llegada confirmada en esta demostración. Ahora puedes liberar el lugar.');
-    } else if (slotState === 'occupied') {
-      setSlotState('released');
-      setMessage('Lugar liberado en esta demostración. Puedes volver a asignarlo.');
-    } else {
-      setSlotState('assigned');
-      setMessage('Lugar B-14 asignado de nuevo en esta demostración.');
+export default function Dashboard({ preview = false }) {
+  const storedUser = useAuthStore(state => state.user);
+  const user = preview ? demoUser : storedUser;
+  const fetchMe = useAuthStore(state => state.fetchMe);
+  const updateProfile = useAuthStore(state => state.updateProfile);
+  const fetchUsers = useAuthStore(state => state.fetchUsers);
+  const deactivateUser = useAuthStore(state => state.deactivateUser);
+  const [profile, setProfile] = useState({ firstName: '', lastName: '', phone: '' });
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(!preview);
+  const [saving, setSaving] = useState(false);
+  const [selectedDemoSpace, setSelectedDemoSpace] = useState(null);
+  const [accountToDeactivate, setAccountToDeactivate] = useState(null);
+  const [deactivating, setDeactivating] = useState(false);
+  const isAdmin = user?.role === 'ADMIN';
+
+  async function refresh() {
+    setLoading(true);
+    setError('');
+    try {
+      const account = await fetchMe();
+      if (account?.profile) {
+        setProfile({
+          firstName: account.profile.firstName || '',
+          lastName: account.profile.lastName || '',
+          phone: account.profile.phone || ''
+        });
+      }
+      if (account?.role === 'ADMIN') setUsers(await fetchUsers());
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (preview) {
+      setProfile({ firstName: demoUser.profile.firstName, lastName: demoUser.profile.lastName, phone: '' });
+      setLoading(false);
+      return;
+    }
+    refresh();
+  }, [preview]);
+
+  useEffect(() => {
+    if (!accountToDeactivate) return undefined;
+    const previousFocus = document.activeElement;
+    const dialog = document.querySelector('.dash-confirm-modal');
+    const buttons = () => [...(dialog?.querySelectorAll('button:not(:disabled)') || [])];
+    buttons()[0]?.focus();
+    if (!buttons().length) dialog?.focus();
+    function handleDialogKey(event) {
+      if (event.key === 'Escape' && !deactivating) {
+        setAccountToDeactivate(null);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const available = buttons();
+      if (!available.length) return;
+      if (event.shiftKey && document.activeElement === available[0]) {
+        event.preventDefault();
+        available.at(-1).focus();
+      } else if (!event.shiftKey && document.activeElement === available.at(-1)) {
+        event.preventDefault();
+        available[0].focus();
+      }
+    }
+    document.addEventListener('keydown', handleDialogKey);
+    return () => {
+      document.removeEventListener('keydown', handleDialogKey);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [accountToDeactivate, deactivating]);
+
+  async function save(event) {
+    event.preventDefault();
+    setError('');
+    setNotice('');
+    if (preview) {
+      setNotice('Vista previa: estos datos de ejemplo no se guardan.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateProfile(profile);
+      setNotice('Tus datos se guardaron correctamente.');
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function disable() {
+    if (!accountToDeactivate) return;
+    setError('');
+    setDeactivating(true);
+    try {
+      await deactivateUser(accountToDeactivate.id);
+      setUsers(await fetchUsers());
+      setNotice('La cuenta quedó desactivada.');
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setDeactivating(false);
+      setAccountToDeactivate(null);
     }
   }
 
   return (
     <>
-      <Header dashboard />
-      <main className="container dash-main" id="contenido">
-        <div className="dash-heading">
+      <Header dashboard preview={preview} />
+      <main id="main-content" tabIndex={-1} className="container dash-main">
+        <section className="dash-welcome">
           <div>
-            <p className="eyebrow">TU CAMPUS, MÁS CERCA</p>
-            <h1>Todo listo para llegar.</h1>
-            <p>Tu espacio, tu horario y el campus en un solo lugar.</p>
+            <span className="eyebrow"><span className="status-dot" /> ESPACIO DE LA COMUNIDAD</span>
+            <h1>Hola, {user?.profile?.firstName || user?.username || 'estudiante'}.</h1>
+            <p>Consulta tu cuenta y explora la propuesta de estacionamiento del campus.</p>
           </div>
-          <span className="dash-demo"><Sparkles size={15} /> Datos de demostración</span>
-        </div>
+          <span className="dash-demo"><CircleHelp size={16} />{preview ? 'Datos ficticios · solo lectura' : 'Vista de demostración'}</span>
+        </section>
 
-        <div className="dash-grid">
-          <div className="dash-column">
-            <section className="dash-slot" aria-labelledby="slot-title">
-              <div className="dash-section-top">
-                <span className="dash-label"><ShieldCheck size={17} /> TU LUGAR ASIGNADO</span>
-                <span className="dash-tag">{occupied ? 'Llegada confirmada' : assigned ? 'Listo para ti' : 'Sin asignación'}</span>
-              </div>
-              <div className="dash-place">
-                <div>
-                  <h2 id="slot-title">{assigned ? 'Zona B · Lugar 14' : 'Un lugar para tu próxima visita'}</h2>
-                  <p><MapPin size={16} /> Edificio C · Laboratorios de cómputo</p>
-                </div>
-                <div className="dash-parking-symbol" aria-hidden="true">P</div>
-              </div>
-              <div className="dash-mini-parking" aria-hidden="true">
-                {[12, 13, 14, 15, 16].map((number) => (
-                  <div key={number} className={`dash-mini-slot ${number === 14 && assigned ? 'dash-mini-selected' : ''}`}>
-                    {number === 14 && assigned ? <CarFront size={29} /> : <span>{number}</span>}
-                    {number === 14 && assigned && <small>TU LUGAR</small>}
-                  </div>
-                ))}
-              </div>
-              <div className="dash-access">
-                <span className="dash-icon-box"><MapPin size={21} /></span>
-                <div><small>ACCESO VEHICULAR</small><strong>Puerta 2 Norte</strong><span>Av. de las Industrias</span></div>
-                <span className="dash-walk"><Timer size={17} /> 3 min al aula</span>
-              </div>
-              <div className="dash-actions">
-                <button className="button button-secondary" type="button" onClick={() => setShowMap(!showMap)} aria-expanded={showMap} aria-controls="campus-map"><Map size={17} /> {showMap ? 'Ocultar mapa' : 'Ver mapa'}<ChevronDown size={15} className={showMap ? 'dash-chevron-up' : ''} /></button>
-                <button className="button button-primary" type="button" onClick={updateSlot}>{occupied ? <ArrowUpRight size={17} /> : <CheckCircle2 size={17} />}{occupied ? 'Liberar lugar' : assigned ? 'Confirmar llegada' : 'Asignar lugar demo'}</button>
-              </div>
-              <p className="dash-live-message" role="status">{message}</p>
-            </section>
+        {error && <p className="auth-error dash-alert" role="alert">{error}</p>}
+        {notice && <p className="auth-success dash-alert" role="status"><BadgeCheck size={17} />{notice}</p>}
 
-            {showMap && (
-              <section className="dash-card dash-map-card" id="campus-map" aria-labelledby="map-title">
-                <div className="dash-section-top"><h2 id="map-title">Tu ruta en el campus</h2><span className="dash-tag">Esquema ilustrativo</span></div>
-                <div className="dash-map">
-                  <div className="dash-map-building">EDIFICIO C <span>Laboratorios de cómputo</span></div>
-                  <div className="dash-map-walk">·············· <span>3 min a pie</span> ··············</div>
-                  <div className="dash-map-zones"><div>Zona A</div><div className="dash-map-active"><ParkingCircle size={23} /><strong>Zona B</strong><span>{assigned ? 'Tu lugar: B-14' : 'Lugar B-14 libre'}</span></div><div>Zona C</div></div>
-                  <div className="dash-map-road"><ArrowUpRight size={20} /> Entrada · Puerta 2 Norte</div>
-                </div>
-                <p className="dash-note">Referencia visual de la propuesta; no representa un plano verificado del plantel.</p>
-              </section>
-            )}
+        <section className="dash-parking-layout" aria-labelledby="parking-title">
+          <article className="dash-map-card">
+            <div className="dash-card-heading">
+              <div className="dash-heading-icon"><CarFront size={20} /></div>
+              <div><span className="dash-overline">PROPUESTA PARKSMART</span><h2 id="parking-title">Vista del estacionamiento</h2></div>
+              <span className="dash-concept-tag">Mapa conceptual</span>
+            </div>
+            <ParkingMap interactive={preview} selectedSpace={selectedDemoSpace} onSelect={setSelectedDemoSpace} />
+            <div className="dash-map-caption"><span><span className="legend-dot occupied-dot" /> Ocupado en el ejemplo</span><span><span className="legend-dot available-dot" /> Libre en el diagrama</span>{selectedDemoSpace && <span><span className="legend-dot" /> Selección actual</span>}</div>
+            <p className="dash-disclaimer">Diagrama esquemático creado para mostrar la interfaz. No es un plano oficial ni indica disponibilidad real del plantel.</p>
+            {preview && <div className="dash-demo-selection"><span className="dash-selection-icon"><CarFront size={18} /></span><div><span className="dash-overline">PRUEBA VISUAL</span><strong>{selectedDemoSpace ? `Cajón de ejemplo ${String(selectedDemoSpace).padStart(2, '0')}` : 'Selecciona un cajón libre'}</strong><small>Esta acción no crea ni guarda una reserva.</small></div><button type="button" className="button button-primary button-small" disabled={!selectedDemoSpace} onClick={() => setNotice(`Selección visual del cajón ${String(selectedDemoSpace).padStart(2, '0')}; no se creó una reserva.`)}>Probar selección</button></div>}
+          </article>
 
-            <section className="dash-classes" aria-labelledby="classes-title">
-              <div className="dash-section-top"><div><h2 id="classes-title">Próximas clases</h2><p>Tu horario de ejemplo</p></div><span className="dash-tag">Lunes</span></div>
-              <div className="dash-class-list">
-                {classes.map(({ time, title, room, Icon }, index) => (
-                  <article className="dash-class" key={time}>
-                    <span className={`dash-class-icon ${index === 0 ? 'dash-class-first' : ''}`}><Icon size={21} /></span>
-                    <div><h3>{title}</h3><p>{room}</p></div>
-                    <time>{time}<small>hrs</small></time>
-                  </article>
-                ))}
-              </div>
-            </section>
-          </div>
+          <aside className="dash-campus-card">
+            <span className="dash-campus-mark"><Building2 size={19} /> CBTis 122 · Chihuahua</span>
+            <span className="eyebrow">UBICACIÓN DEL PLANTEL</span>
+            <h2>Tu campus,<br />más cerca.</h2>
+            <p><MapPin size={16} /> Calle 20 #9008, División del Norte</p>
+            <a href={campusMapUrl} target="_blank" rel="noreferrer" className="button button-secondary dash-map-link">Abrir ubicación <ExternalLink size={16} /></a>
+            <div className="dash-data-note"><Clock3 size={16} /><span><strong>Disponibilidad sin conectar</strong><small>Las reservas y el estado de cajones aún no son datos operativos.</small></span></div>
+          </aside>
+        </section>
 
-          <div className="dash-column">
-            <section className="dash-card dash-reputation" aria-labelledby="reputation-title">
-              <div className="dash-section-top"><h2 id="reputation-title"><Award size={20} /> Reputación cívica</h2><span className="dash-purple-tag">Excelente</span></div>
-              <div className="dash-points"><div><strong>95</strong><span>/ 100 pts</span></div><span><TrendingUp size={16} /> +3 este mes</span></div>
-              <div className="dash-progress" role="meter" aria-label="Reputación de demostración" aria-valuenow={95} aria-valuemin={0} aria-valuemax={100}><span /></div>
-              <p>Cuidar tu espacio también es cuidar tu campus. Este es un ejemplo de tu historial de convivencia.</p>
-              <div className="dash-good-habits"><span><Clock3 size={18} /><strong>0 retardos<small>Salida a tiempo</small></strong></span><span><ShieldCheck size={18} /><strong>24 visitas<small>Sin incidencias</small></strong></span></div>
-            </section>
+        <section className="dash-account-section" aria-labelledby="account-title">
+          <div className="dash-section-heading"><div><span className="eyebrow">TU ESPACIO PERSONAL</span><h2 id="account-title">Cuenta y perfil</h2></div><button className="button button-secondary button-small" onClick={refresh} disabled={loading}><RefreshCw size={15} />{loading ? 'Actualizando…' : 'Actualizar'}</button></div>
+          {loading ? <div className="dash-loading" role="status">Cargando información de tu cuenta…</div> : <div className="dash-account-grid">
+            <article className="dash-account-card">
+              <div className="dash-card-heading"><div className="dash-heading-icon"><UserRound size={20} /></div><div><span className="dash-overline">INFORMACIÓN DE ACCESO</span><h3>Tu cuenta</h3></div></div>
+              <dl className="dash-account-details">
+                <div><dt>Correo</dt><dd><Mail size={15} />{user?.email || '—'}</dd></div>
+                <div><dt>Tipo de cuenta</dt><dd><span className="badge">{isAdmin ? <ShieldCheck size={14} /> : <UserRound size={14} />}{isAdmin ? 'Administración' : 'Comunidad'}</span></dd></div>
+                <div><dt>Estado</dt><dd><span className="dash-account-status"><span className="status-dot" /> Activa</span></dd></div>
+              </dl>
+            </article>
 
-            <section className="dash-card" aria-labelledby="capacity-title">
-              <div className="dash-section-top"><h2 id="capacity-title">Capacidad del campus</h2><span className="dash-small-label">SIMULACIÓN</span></div>
-              <div className="dash-capacity"><div><strong>{totalOccupied}<span> / 180</span></strong><p>Cajones ocupados</p></div><div className="dash-donut" style={{ '--occupancy': `${percentage}%` }} aria-label={`${percentage}% de ocupación simulada`}><span>{percentage}%</span></div></div>
-              <div className="dash-capacity-line"><span><ParkingCircle size={17} /> Lugares disponibles</span><strong>{180 - totalOccupied}</strong></div>
-              <div className="dash-capacity-line"><span><MapPin size={17} /> Disponibles en Zona B</span><strong>{occupied ? 3 : 4}</strong></div>
-              <p className="dash-note">Las cifras cambian al confirmar o liberar tu lugar de prueba. No hay conexión con sensores.</p>
-            </section>
+            <article className="dash-account-card">
+              <div className="dash-card-heading"><div className="dash-heading-icon"><UserRound size={20} /></div><div><span className="dash-overline">DATOS PERSONALES</span><h3>Mi perfil</h3></div></div>
+              <form className="profile-form dash-profile-form" onSubmit={save}>
+                <label htmlFor="profile-first-name">Nombre<input id="profile-first-name" required value={profile.firstName} onChange={event => setProfile({ ...profile, firstName: event.target.value })} autoComplete="given-name" disabled={preview} /></label>
+                <label htmlFor="profile-last-name">Apellido<input id="profile-last-name" required value={profile.lastName} onChange={event => setProfile({ ...profile, lastName: event.target.value })} autoComplete="family-name" disabled={preview} /></label>
+                <label htmlFor="profile-phone">Teléfono <span>(opcional)</span><input id="profile-phone" type="tel" value={profile.phone} onChange={event => setProfile({ ...profile, phone: event.target.value })} autoComplete="tel" disabled={preview} /></label>
+                {preview ? <span className="dash-readonly-note">Los campos se muestran como ejemplo.</span> : <button className="button button-primary" disabled={saving || loading}><Save size={16} />{saving ? 'Guardando…' : 'Guardar cambios'}</button>}
+              </form>
+            </article>
+          </div>}
+        </section>
 
-            <aside className="dash-tip"><span><Check size={22} /></span><div><strong>Un pequeño gesto, un mejor campus.</strong><p>Al salir, libera tu lugar para que alguien más pueda usarlo.</p></div></aside>
-          </div>
-        </div>
-        <footer className="dash-footer"><span>ParkSmart Campus · Prototipo académico</span><Link to="/"><ArrowLeft size={15} /> Volver al inicio</Link></footer>
+        {isAdmin && !preview && <section className="dash-admin-card" aria-labelledby="admin-title">
+          <div className="dash-section-heading"><div><span className="eyebrow">PANEL DE CONTROL</span><h2 id="admin-title">Administración de cuentas</h2></div><span className="dash-user-count"><Users size={16} />{users.filter(account => account.isActive).length} activas</span></div>
+          <div className="table-wrap"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead><tbody>{users.map(account => <tr key={account.id}><td>{[account.profile?.firstName, account.profile?.lastName].filter(Boolean).join(' ') || '—'}</td><td>{account.username}</td><td>{account.email}</td><td>{account.role}</td><td>{account.isActive ? 'Activa' : 'Desactivada'}</td><td>{account.isActive && account.id !== user?.id ? <button className="button button-secondary button-small" onClick={() => setAccountToDeactivate(account)}><XCircle size={15} />Desactivar</button> : account.id === user?.id ? 'Tu cuenta' : '—'}</td></tr>)}</tbody></table></div>
+        </section>}
+
+        <div className="dash-next-step"><span><CircleHelp size={18} /></span><div><strong>Una propuesta en desarrollo</strong><p>La interfaz está lista para conectar disponibilidad y reservas cuando el backend y los datos autorizados del plantel estén activos.</p></div><Link to="/quienes-somos" aria-label="Conocer el proyecto"><ArrowUpRight size={19} /></Link></div>
+        <footer className="dash-footer"><span>ParkSmart Campus · Proyecto académico</span><Link to="/condiciones">Alcance de esta demostración <ArrowUpRight size={15} /></Link></footer>
       </main>
+      {accountToDeactivate && <div className="dash-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !deactivating) setAccountToDeactivate(null); }}>
+        <section className="dash-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deactivate-title" aria-describedby="deactivate-copy" aria-busy={deactivating} tabIndex={-1}>
+          <span className="dash-modal-icon"><XCircle size={22} /></span>
+          <span className="dash-overline">ADMINISTRACIÓN DE CUENTAS</span>
+          <h2 id="deactivate-title">¿Desactivar esta cuenta?</h2>
+          <p id="deactivate-copy"><strong>{accountToDeactivate.username}</strong> perderá el acceso al panel. La cuenta se puede revisar desde la lista de usuarios.</p>
+          <div className="dash-modal-actions"><button type="button" className="button button-secondary" data-dialog-cancel onClick={() => setAccountToDeactivate(null)} disabled={deactivating}>Cancelar</button><button type="button" className="button button-danger" onClick={disable} disabled={deactivating}>{deactivating ? 'Desactivando…' : 'Desactivar cuenta'}</button></div>
+        </section>
+      </div>}
+      <Footer />
     </>
   );
 }

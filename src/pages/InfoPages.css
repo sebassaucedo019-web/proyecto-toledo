@@ -80,7 +80,7 @@
   .info-value-card { padding: 24px; }
   .info-value-icon { margin-bottom: 15px; }
   .info-team-section { padding-top: 38px; gap: 22px; }
-  .info-document-header .info-note { display: none; }
+  .info-document-header .info-note { display: block; margin-top: 25px; }
   .info-document-section { padding: 22px 0; gap: 15px; }
   .info-not-found { padding-top: 38px; padding-bottom: 50px; }
   .info-error-art { height: 170px; }

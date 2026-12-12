@@ -4,17 +4,17 @@ import { Header, Footer } from '../components/Layout';
 import './InfoPages.css';
 
 const sections = [
-  { title: 'Explora el flujo completo', body: 'Desde el inicio puedes consultar información del proyecto, abrir el formulario y entrar al dashboard. El enlace Cerrar sesión te devuelve al inicio; no existe una sesión autenticada en esta versión.' },
-  { title: 'Acciones simuladas', body: 'Las interacciones del panel sirven para mostrar cómo podría utilizarse ParkSmart. No reservan lugares, no registran movimientos reales y no se comunican con sensores, barreras o servicios del campus.' },
-  { title: 'Datos para la práctica', body: 'Usa información ficticia en los formularios. Los ejemplos de perfiles, vehículos y horarios están incluidos para presentar la experiencia; no deben tomarse como registros de personas o vehículos reales.' },
-  { title: 'Disponibilidad del prototipo', body: 'La demostración funciona mientras el servidor del proyecto está en ejecución. Los cambios de la interfaz pueden restablecerse al recargar la página. No se ofrece monitoreo continuo ni garantía de disponibilidad de estacionamiento.' },
+  { title: 'Explora el flujo completo', body: 'Desde el inicio puedes conocer el proyecto, crear una cuenta institucional o iniciar sesión y abrir tu panel personal. Cerrar sesión termina la sesión activa y te lleva de regreso al inicio.' },
+  { title: 'Mapa conceptual', body: 'El diagrama de cajones sirve para presentar la propuesta visual. No es el plano del plantel y sus colores no reportan ocupación ni disponibilidad real.' },
+  { title: 'Datos para la práctica', body: 'Usa datos propios solo en el entorno local y no incluyas contraseñas, tokens o información sensible en capturas. Los datos de ejemplo no corresponden a vehículos ni personas reales.' },
+  { title: 'Disponibilidad del prototipo', body: 'Las funciones de cuenta dependen de que el frontend, el servidor GraphQL y MongoDB estén disponibles. El prototipo no ofrece monitoreo continuo ni autoriza el uso de un cajón.' },
 ];
 
 export default function Condiciones() {
   return (
     <>
       <Header />
-      <main className="info-page container">
+      <main id="main-content" tabIndex={-1} className="info-page container">
         <Link to="/" className="info-back">← Volver al inicio</Link>
         <div className="info-document-layout">
           <header className="info-document-header">

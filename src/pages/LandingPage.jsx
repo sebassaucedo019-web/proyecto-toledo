@@ -1,46 +1,50 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, ArrowUpRight, Check, Clock3, MapPin, Navigation, Route, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Clock3, MapPin, Navigation, Route, ShieldCheck, ExternalLink } from 'lucide-react';
 import { Header, Footer } from '../components/Layout';
-import ParkingMap from '../components/ParkingMap';
 
 export default function LandingPage() {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
   return (
     <>
       <Header />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="container landing-hero">
           <div className="hero-copy">
             <span className="eyebrow"><span className="status-dot" /> MOVILIDAD QUE CONECTA</span>
             <h1>Tu día empieza<br />con un <span>buen lugar.</span></h1>
-            <p className="hero-description">Menos vueltas. Más tiempo para ti. Descubre una forma más sencilla de llegar y estacionarte en tu campus.</p>
-            <div className="hero-actions"><Link to="/login" className="button button-primary">Encuentra tu lugar <ArrowRight size={19} /></Link><Link to="/quienes-somos" className="text-link">Conoce el proyecto <ArrowUpRight size={18} /></Link></div>
+            <p className="hero-description">Acceso para la comunidad del CBTis 122. Consulta la ubicación oficial del plantel y organiza tu llegada.</p>
+            <div className="hero-actions"><Link to="/login" className="button button-primary">Iniciar sesión <ArrowRight size={19} /></Link><Link to="/registro" className="text-link">Crear cuenta <ArrowUpRight size={18} /></Link><Link to="/vista-previa" className="text-link preview-link">Ver panel de ejemplo <ArrowUpRight size={17} /></Link></div>
             <div className="hero-note"><span className="tiny-icon"><ShieldCheck size={16} /></span> Pensado para nuestra comunidad estudiantil.</div>
           </div>
           <div className="hero-visual">
-            <div className="map-preview">
-              <div className="preview-header"><div><span className="eyebrow">TU PRÓXIMA PARADA</span><h2>Un lugar para llegar tranquilo.</h2></div><span className="map-icon"><Navigation size={21} /></span></div>
-              <ParkingMap />
-              <div className="preview-bottom"><span><i className="legend-dot" /> Disponible</span><span><i className="legend-dot occupied-dot" /> Ocupado</span><span className="preview-demo">Vista de demostración</span></div>
+            <div className="campus-photo-card">
+              {imageUnavailable ? (
+                <div className="campus-illustration" aria-hidden="true"><span className="campus-sun" /><div className="campus-building"><strong>CBTIS 122</strong><div className="campus-building-windows">{Array.from({ length: 8 }, (_, index) => <i key={index} />)}</div></div><span className="campus-trees" aria-hidden="true">♧ ♧ ♧</span><span className="campus-lane" /></div>
+              ) : (
+                <img src="https://cbtis122.edu.mx/portal/assets/img/about.jpg" alt="Fotografía del campus publicada en el portal del CBTis 122" loading="lazy" onError={() => setImageUnavailable(true)} />
+              )}
+              <div className="campus-photo-overlay"><span className="eyebrow">CBTIS 122 · CHIHUAHUA</span><h2>Tu plantel, más cerca.</h2><p><MapPin size={16}/> Calle 20 #9008, División del Norte</p></div>
             </div>
-            <div className="place-ticket"><span className="ticket-icon"><MapPin size={22} /></span><div><span>Tu lugar está aquí</span><strong>Zona B <span>·</span> Lugar 14</strong></div><span className="ticket-check"><Check size={17} /></span></div>
-            <div className="visual-caption"><Sparkles size={14} /> Una idea para movernos mejor.</div>
+            <a className="campus-directions" href="https://www.google.com/maps/search/?api=1&query=CBTis+122+Chihuahua" target="_blank" rel="noreferrer"><span><Navigation size={17}/> Abrir ubicación del plantel</span><ExternalLink size={16}/></a>
+            <p className="photo-credit">{imageUnavailable ? 'Ilustración conceptual de respaldo; no representa el plano del plantel.' : 'Fotografía del portal oficial del CBTis 122.'} La disponibilidad y distribución de cajones aún no está conectada.</p>
           </div>
         </section>
         <section className="benefit-band" aria-label="Beneficios del proyecto"><div className="container benefit-grid">
-          <div><MapPin /><span><strong>Todo en un mismo lugar</strong><small>Tu espacio y la información del campus.</small></span></div>
-          <div><Clock3 /><span><strong>Llega con un plan</strong><small>Consulta tu jornada antes de salir.</small></span></div>
-          <div><ShieldCheck /><span><strong>Una comunidad que cuida</strong><small>El buen uso del espacio empieza contigo.</small></span></div>
+          <div><MapPin /><span><strong>Ubicación del plantel</strong><small>Consulta cómo llegar al CBTis 122.</small></span></div>
+          <div><Clock3 /><span><strong>Una propuesta clara</strong><small>Explora cómo podría organizarse el acceso.</small></span></div>
+          <div><ShieldCheck /><span><strong>Transparencia desde el inicio</strong><small>La disponibilidad real aún no está conectada.</small></span></div>
         </div></section>
         <section className="container how-section">
-          <div className="section-heading"><div><span className="eyebrow">ASÍ DE SENCILLO</span><h2>Del acceso a tu siguiente clase.</h2></div><p>Explora el recorrido de ParkSmart<br className="desktop-break" /> en tres pequeños pasos.</p></div>
+          <div className="section-heading"><div><span className="eyebrow">ASÍ DE SENCILLO</span><h2>Un recorrido claro, paso a paso.</h2></div><p>Explora la propuesta y conoce<br className="desktop-break" /> las pantallas de ParkSmart.</p></div>
           <div className="steps-grid">
-            <article><span className="step-number">01</span><div><h3>Entra a ParkSmart</h3><p>Abre el acceso de demostración y conoce tu panel personal.</p></div><ArrowUpRight size={20} /></article>
-            <article><span className="step-number">02</span><div><h3>Ubica tu espacio</h3><p>Revisa la zona, tu lugar y el acceso en el mapa del campus.</p></div><Route size={21} /></article>
-            <article><span className="step-number">03</span><div><h3>Continúa con tu día</h3><p>Consulta tu horario y deja listo tu siguiente movimiento.</p></div><Check size={21} /></article>
+            <article><span className="step-number">01</span><div><h3>Entra a ParkSmart</h3><p>Accede con una cuenta de los dominios institucionales admitidos.</p></div><ArrowUpRight size={20} /></article>
+            <article><span className="step-number">02</span><div><h3>Conoce la propuesta</h3><p>Consulta la ubicación del plantel y revisa el mapa conceptual.</p></div><Route size={21} /></article>
+            <article><span className="step-number">03</span><div><h3>Administra tu perfil</h3><p>Entra al panel y actualiza tus datos de cuenta.</p></div><Check size={21} /></article>
           </div>
         </section>
-        <section className="container landing-cta"><div><span className="eyebrow">HECHO PARA EL CAMPUS</span><h2>Más que estacionarse.<br />Llegar mejor.</h2><p>Conoce la propuesta y forma parte del recorrido.</p></div><Link to="/login" className="button button-white">Explorar ParkSmart <ArrowRight size={19} /></Link></section>
-        <p className="demo-disclaimer container">Prototipo académico. Los espacios, horarios y cifras son ilustrativos; no se realizan reservas reales.</p>
+        <section className="container landing-cta"><div><span className="eyebrow">HECHO PARA EL CAMPUS</span><h2>Más que estacionarse.<br />Llegar mejor.</h2><p>Conoce la propuesta y forma parte del recorrido.</p></div><Link to="/vista-previa" className="button button-white">Ver panel de ejemplo <ArrowRight size={19} /></Link></section>
+        <p className="demo-disclaimer container">Proyecto académico sin operación oficial. El mapa y la disponibilidad real requieren un plano autorizado y datos del plantel.</p>
       </main>
       <Footer />
     </>

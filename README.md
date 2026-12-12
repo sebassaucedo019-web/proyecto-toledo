@@ -32,6 +32,7 @@ npm run preview
 | --- | --- | --- |
 | `/` | `LandingPage.jsx` | Ruta inicial y enlaces de regreso |
 | `/login` | `Login.jsx` | Iniciar sesión desde la landing |
+| `/registro` | `Register.jsx` | Crear cuenta desde el acceso |
 | `/quienes-somos` | `QuienesSomos.jsx` | Navegación de la landing |
 | `/terminos` | `Terminos.jsx` | Pie de la landing |
 | `/condiciones` | `Condiciones.jsx` | Pie de la landing |
@@ -67,11 +68,13 @@ project/
 
 Los diseños originales sirven como referencia visual; las vistas están implementadas como componentes de React.
 
-## Acceso de demostración
+## Acceso y datos reales
 
-Esta actividad no implementa autenticación. El formulario evita la recarga con `event.preventDefault()` y utiliza `useNavigate()` para pasar a `/dashboard`. Usa datos ficticios para probarlo: no se envían ni se almacenan contraseñas. También puedes abrir `/dashboard` directamente.
+El frontend se conecta al servidor GraphQL que está en `../graphql-auth-api/graphql-auth-api`, usando `VITE_GRAPHQL_URL` del archivo local `.env`. La sesión se guarda en el almacenamiento local del navegador con Zustand; las rutas `/dashboard`, perfil y administración requieren un token válido.
 
-Los nombres, lugares de estacionamiento, horarios y estadísticas son datos de ejemplo. La aplicación no consulta disponibilidad real ni controla accesos físicos. El enlace **Cerrar sesión** regresa al inicio mediante navegación interna.
+El dashboard obtiene la cuenta y el perfil desde `me`. El formulario de perfil guarda sus cambios en GraphQL. La sección de administración solo se muestra a cuentas con rol `ADMIN` y permite desactivar otras cuentas. Las contraseñas no se guardan en el frontend.
+
+Para activar el backend, completa `MONGODB_URI`, `JWT_SECRET` y `ADMIN_PASSWORD` en el `.env` de la carpeta del servidor, inicia MongoDB y ejecuta allí `npm run seed:admin` y `npm run dev`. Luego, en otra terminal, inicia este frontend con `npm run dev`. La URL GraphQL por defecto es `http://localhost:4000/`.
 
 ## Correspondencia con la evaluación
 
@@ -80,7 +83,7 @@ Los nombres, lugares de estacionamiento, horarios y estadísticas son datos de e
 | Configuración base | 15 % | `react-router` en dependencias; `BrowserRouter` en `src/main.jsx`; vistas en `src/pages/` |
 | Declaración de rutas | 20 % | Las seis rutas y el comodín en `src/App.jsx` |
 | Enlaces en la landing | 25 % | `Link` hacia Login, Quiénes Somos, Términos y Condiciones |
-| Login → Dashboard | 25 % | Formulario con `preventDefault()` y `useNavigate()` |
+| Login → Dashboard | 25 % | Login/registro GraphQL, Zustand y rutas protegidas |
 | Regreso y 404 | 15 % | Volver al inicio, Cerrar sesión y `NotFound.jsx` |
 
 ## Verificación y evidencias
@@ -111,7 +114,7 @@ La app usa `BrowserRouter`. Un hosting que sirva `dist/` debe devolver `index.ht
 
 ## Evidencias incluidas
 
-La carpeta entrega/evidencias contiene siete capturas del navegador integrado y verificacion.json con las comprobaciones realizadas y sus limites. Estas capturas no incluyen la barra de direcciones. Para cumplir ese detalle de la actividad, abre INICIAR.bat y toma las capturas finales en tu navegador mostrando la URL. La compilacion de produccion se verifico correctamente.
+La carpeta entrega/evidencias contiene capturas previas a la integración con GraphQL. Para nuevas evidencias, inicia primero el backend y el frontend, crea una cuenta de prueba y captura las pantallas con la barra de direcciones visible.
 ## Repositorio de GitHub
 
 Nombre del repositorio: **proyecto-toledo**. La aplicación se llama **ParkSmart Campus**.
@@ -138,3 +141,6 @@ git push -u origin main
 Si ya tienes un commit preparado, basta con `git push -u origin main`. Estos comandos requieren Git instalado y acceso a la cuenta del repositorio. El remoto `origin` ya está configurado en la copia local; puedes comprobarlo con `git remote -v`.
 
 Subir el código a GitHub no publica automáticamente la aplicación como sitio web. Para ejecutar la aplicación se usa Vite, como se explica arriba.
+
+Las cuentas solo pueden registrarse e iniciar sesión con los dominios institucionales @cbtis122.edu.mx o @dgeti.sems.gob.mx; el backend aplica la misma regla. Configura ADMIN_EMAIL con uno de esos dominios antes de crear el administrador. La portada usa una fotografía del portal oficial y enlaza a la ubicación del plantel. No se encontró un plano oficial verificable del estacionamiento, así que no se muestran cajones ni disponibilidad inventados.
+

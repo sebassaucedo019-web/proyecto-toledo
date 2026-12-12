@@ -4,23 +4,23 @@ import { Header, Footer } from '../components/Layout';
 import './InfoPages.css';
 
 const values = [
-  { icon: MapPin, title: 'Menos vueltas, más tiempo', text: 'Proponemos una forma sencilla de consultar un lugar asignado y ubicarlo antes de llegar al campus.' },
-  { icon: Users, title: 'Un espacio para todos', text: 'Diseñamos pensando en estudiantes, personal y quienes organizan el acceso al estacionamiento.' },
-  { icon: Leaf, title: 'Movilidad con propósito', text: 'Buscamos fomentar recorridos más ordenados y un uso responsable de los espacios compartidos.' },
+  { icon: MapPin, title: 'Llegar con más claridad', text: 'Exploramos una forma sencilla de presentar la ubicación del plantel y orientar el recorrido.' },
+  { icon: Users, title: 'Diseñado para la comunidad', text: 'La propuesta considera a estudiantes, personal y quienes organizan el acceso al estacionamiento.' },
+  { icon: Leaf, title: 'Movilidad con propósito', text: 'Buscamos promover recorridos más ordenados y un uso responsable de los espacios compartidos.' },
 ];
 
 export default function QuienesSomos() {
   return (
     <>
       <Header />
-      <main className="info-page container">
+      <main id="main-content" tabIndex={-1} className="info-page container">
         <Link to="/" className="info-back">← Volver al inicio</Link>
         <section className="info-about-hero">
           <div>
             <span className="eyebrow">CONOCE EL PROYECTO</span>
             <h1>Un campus conectado.<br /><span>Un lugar para ti.</span></h1>
             <p className="info-lead">Somos el equipo detrás de ParkSmart Campus, un proyecto académico que explora cómo mejorar la experiencia de estacionamiento en el CBTis 122.</p>
-            <Link to="/login" className="button button-primary">Explorar la demostración <ArrowUpRight size={18} aria-hidden="true" /></Link>
+            <Link to="/vista-previa" className="button button-primary">Ver panel de ejemplo <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>
           <div className="info-campus-card">
             <div className="info-campus-icon"><GraduationCap size={38} strokeWidth={1.5} aria-hidden="true" /></div>
