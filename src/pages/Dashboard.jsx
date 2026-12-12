@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowUpRight, BadgeCheck, Building2, CarFront, CircleHelp, Clock3,
-  ExternalLink, Mail, MapPin, RefreshCw, Save, ShieldCheck, UserRound,
+  ExternalLink, Mail, MapPin, QrCode, RefreshCw, Save, ShieldCheck, UserRound,
   Users, XCircle
 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { Footer, Header } from '../components/Layout';
 import { useAuthStore } from '../store/useAuthStore';
 import ParkingMap from '../components/ParkingMap';
@@ -34,9 +35,22 @@ export default function Dashboard({ preview = false }) {
   const [loading, setLoading] = useState(!preview);
   const [saving, setSaving] = useState(false);
   const [selectedDemoSpace, setSelectedDemoSpace] = useState(null);
+  const [demoPassSpace, setDemoPassSpace] = useState(null);
   const [accountToDeactivate, setAccountToDeactivate] = useState(null);
   const [deactivating, setDeactivating] = useState(false);
   const isAdmin = user?.role === 'ADMIN';
+  const demoPassCode = demoPassSpace
+    ? `PS-DEMO-122-${String(demoPassSpace).padStart(2, '0')}`
+    : '';
+  const demoPassPayload = demoPassSpace
+    ? JSON.stringify({
+      app: 'ParkSmart Campus',
+      type: 'demo-pass',
+      code: demoPassCode,
+      space: String(demoPassSpace).padStart(2, '0'),
+      validForAccess: false
+    })
+    : '';
 
   async function refresh() {
     setLoading(true);
@@ -155,10 +169,10 @@ export default function Dashboard({ preview = false }) {
               <div><span className="dash-overline">PROPUESTA PARKSMART</span><h2 id="parking-title">Vista del estacionamiento</h2></div>
               <span className="dash-concept-tag">Mapa conceptual</span>
             </div>
-            <ParkingMap interactive={preview} selectedSpace={selectedDemoSpace} onSelect={setSelectedDemoSpace} />
+            <ParkingMap interactive={preview} selectedSpace={selectedDemoSpace} onSelect={space => { setSelectedDemoSpace(space); setDemoPassSpace(null); }} />
             <div className="dash-map-caption"><span><span className="legend-dot occupied-dot" /> Ocupado en el ejemplo</span><span><span className="legend-dot available-dot" /> Libre en el diagrama</span>{selectedDemoSpace && <span><span className="legend-dot" /> Selección actual</span>}</div>
             <p className="dash-disclaimer">Diagrama esquemático creado para mostrar la interfaz. No es un plano oficial ni indica disponibilidad real del plantel.</p>
-            {preview && <div className="dash-demo-selection"><span className="dash-selection-icon"><CarFront size={18} /></span><div><span className="dash-overline">PRUEBA VISUAL</span><strong>{selectedDemoSpace ? `Cajón de ejemplo ${String(selectedDemoSpace).padStart(2, '0')}` : 'Selecciona un cajón libre'}</strong><small>Esta acción no crea ni guarda una reserva.</small></div><button type="button" className="button button-primary button-small" disabled={!selectedDemoSpace} onClick={() => setNotice(`Selección visual del cajón ${String(selectedDemoSpace).padStart(2, '0')}; no se creó una reserva.`)}>Probar selección</button></div>}
+            {preview && <div className="dash-demo-selection"><span className="dash-selection-icon"><CarFront size={18} /></span><div><span className="dash-overline">PRUEBA VISUAL</span><strong>{selectedDemoSpace ? `Cajón de ejemplo ${String(selectedDemoSpace).padStart(2, '0')}` : 'Selecciona un cajón libre'}</strong><small>Genera un QR de muestra; no crea una reserva ni abre el acceso.</small></div><button type="button" className="button button-primary button-small" disabled={!selectedDemoSpace} onClick={() => { setDemoPassSpace(selectedDemoSpace); setNotice(`QR de demostración generado para el cajón ${String(selectedDemoSpace).padStart(2, '0')}. No autoriza el acceso.`); }}>Generar QR de prueba</button></div>}
           </article>
 
           <aside className="dash-campus-card">
@@ -169,6 +183,27 @@ export default function Dashboard({ preview = false }) {
             <a href={campusMapUrl} target="_blank" rel="noreferrer" className="button button-secondary dash-map-link">Abrir ubicación <ExternalLink size={16} /></a>
             <div className="dash-data-note"><Clock3 size={16} /><span><strong>Disponibilidad sin conectar</strong><small>Las reservas y el estado de cajones aún no son datos operativos.</small></span></div>
           </aside>
+        </section>
+
+        <section className={`dash-qr-card${preview ? ' is-demo' : ''}`} aria-labelledby="qr-title">
+          <div className="dash-qr-copy">
+            <div className="dash-card-heading">
+              <div className="dash-heading-icon"><QrCode size={20} /></div>
+              <div><span className="dash-overline">PASE DIGITAL</span><h2 id="qr-title">Acceso con QR</h2></div>
+            </div>
+            <p>{preview
+              ? 'Explora cómo se vería un pase QR. El contenido es ficticio y sirve únicamente para probar el diseño.'
+              : 'El pase QR aparecerá cuando el backend pueda emitir y verificar reservas de forma segura.'}</p>
+            {preview && <div className="dash-qr-token"><span>CÓDIGO DE PRUEBA</span><strong>{demoPassCode || 'Selecciona un cajón y genera un QR'}</strong></div>}
+            <div className="dash-qr-disclaimer"><ShieldCheck size={16} /><span>{preview
+              ? 'Este código incluye validForAccess: false. No funciona como boleto ni permite entrar al estacionamiento.'
+              : 'Tu cuenta no tiene un pase activo. Los códigos reales necesitarán validación del servidor.'}</span></div>
+          </div>
+          <div className="dash-qr-visual" aria-live="polite">
+            {preview && demoPassSpace
+              ? <QRCodeSVG value={demoPassPayload} size={208} level="Q" marginSize={4} title="QR de demostración ParkSmart, no válido para acceso" />
+              : <div className="dash-qr-placeholder"><QrCode size={42} /><strong>{preview ? 'Tu QR aparecerá aquí' : 'Pase no disponible'}</strong><span>{preview ? 'Selecciona un cajón libre y genera el QR de prueba.' : 'La emisión se habilitará al conectar el backend.'}</span></div>}
+          </div>
         </section>
 
         <section className="dash-account-section" aria-labelledby="account-title">
