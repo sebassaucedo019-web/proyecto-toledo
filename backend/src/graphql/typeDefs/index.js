@@ -74,7 +74,7 @@ export const typeDefs = `#graphql
   }
 
   type AuthPayload {
-    token: String!
+    token: String
     user: User!
   }
 
@@ -100,8 +100,8 @@ export const typeDefs = `#graphql
   type Mutation {
     register(name: String!, lastName: String!, username: String!, email: String!, password: String!, controlNumber: String, phone: String): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
-    verifyEmail(token: String!): Boolean!
-    requestVerificationCode: Boolean!
+    verifyEmail(email: String!, token: String!): Boolean!
+    requestVerificationCode(email: String!): Boolean!
     updateMyProfile(name: String, lastName: String, phone: String, controlNumber: String): User!
     deactivateUser: Boolean!
     registerVehicle(brand: String!, model: String!, color: String!, plates: String!, type: String!): Vehicle!

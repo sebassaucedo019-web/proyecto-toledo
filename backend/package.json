@@ -9,7 +9,7 @@
     "seed:admin": "node src/scripts/seedAdmin.js",
     "seed:parking": "node src/scripts/seedParking.js",
     "expire:reservations": "node src/scripts/expireReservations.js",
-    "test": "node --experimental-vm-modules node_modules/.bin/jest --forceExit"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {
     "@apollo/server": "^4.10.0",
@@ -24,6 +24,8 @@
     "nodemailer": "^6.10.1"
   },
   "devDependencies": {
+    "jest": "^30.5.2",
+    "mongodb-memory-server-core": "^10.4.3",
     "nodemon": "^3.0.3"
   }
 }

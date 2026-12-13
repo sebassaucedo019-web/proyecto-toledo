@@ -6,7 +6,9 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   lastName: { type: String, required: true },
   username: { type: String, required: true, unique: true },
-  email: { 
+  email: {
+    trim: true,
+    lowercase: true,
     type: String, 
     required: true, 
     unique: true,
@@ -23,7 +25,8 @@ const userSchema = new mongoose.Schema({
   phone: { type: String },
   isActive: { type: Boolean, default: true },
   emailVerified: { type: Boolean, default: false },
-  verificationCode: { type: String },
+  verificationCode: { type: String, select: false },
+  verificationSentAt: { type: Date },
   verificationCodeExpires: { type: Date },
   verificationAttempts: { type: Number, default: 0 },
   loginAttempts: { type: Number, default: 0 },

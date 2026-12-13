@@ -1,3 +1,4 @@
+import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import { GraphQLError } from 'graphql';
 import { config } from '../config/env.js';
@@ -16,7 +17,7 @@ export const verifyToken = (token) => {
   }
 };
 
-export const checkAuth = (context) => {
+export const checkAuth = async (context) => {
   const authHeader = context.req.headers.authorization || '';
   if (!authHeader.startsWith('Bearer ')) {
     throw new GraphQLError('No se proporcionó token de autenticación', {
@@ -24,7 +25,12 @@ export const checkAuth = (context) => {
     });
   }
   const token = authHeader.split(' ')[1];
-  return verifyToken(token);
+  const payload = verifyToken(token);
+  const user = await User.findOne({ _id: payload.id, isActive: true, emailVerified: true }).select('_id role');
+  if (!user) throw new GraphQLError('La cuenta requiere iniciar sesión de nuevo.', {
+    extensions: { code: 'UNAUTHENTICATED' }
+  });
+  return { id: user.id, role: user.role };
 };
 
 export const checkRole = (user, allowedRoles) => {
