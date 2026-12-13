@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { graphqlRequest, GraphQLError } from '../api/graphqlClient';
 import { isInstitutionalEmail, institutionalEmailHint } from '../api/institutionalEmail';
-import { LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION } from '../api/operations';
+import { GOOGLE_LOGIN_MUTATION, LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION } from '../api/operations';
 
 function checkAccount(user) {
   if (!user?.id || !user.isActive || !isInstitutionalEmail(user.email)) {
@@ -15,7 +15,15 @@ function checkAccount(user) {
 export const useAuthStore = create(persist((set, get) => ({
   token: null,
   user: null,
-  logout: () => set({ token: null, user: null }),
+  logout() {
+    window.google?.accounts?.id?.disableAutoSelect();
+    set({ token: null, user: null });
+  },
+  async authenticateGoogle(credential) {
+    const { loginWithGoogle } = await graphqlRequest({ query: GOOGLE_LOGIN_MUTATION, variables: { credential } });
+    if (!loginWithGoogle?.token) throw new Error('No se recibió una sesión válida. Vuelve a intentarlo.');
+    set({ token: loginWithGoogle.token, user: null });
+  },
   async authenticate(mode, values) {
     if (!['login', 'register'].includes(mode)) throw new Error('Acción de acceso no válida.');
     const email = values.email.trim().toLowerCase();

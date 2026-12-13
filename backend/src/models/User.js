@@ -27,7 +27,8 @@ const userSchema = new mongoose.Schema({
       message: props => `El correo debe ser del dominio institucional (@${config.institutionalDomain})`
     }
   },
-  password: { type: String, required: true },
+  googleSubject: { type: String, unique: true, sparse: true },
+  password: { type: String, required() { return !this.googleSubject; } },
   role: { type: String, enum: ['STUDENT', 'GUARD', 'ADMIN'], default: 'STUDENT' },
   controlNumber: { type: String, sparse: true },
   phone: { type: String },
@@ -45,6 +46,7 @@ userSchema.pre('save', async function() {
 });
 
 userSchema.methods.comparePassword = async function(candidatePassword) {
+  if (this.googleSubject || !this.password) return false;
   return await bcrypt.compare(candidatePassword, this.password);
 };
 

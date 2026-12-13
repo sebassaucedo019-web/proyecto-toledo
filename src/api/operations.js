@@ -5,6 +5,10 @@ const VEHICLE = 'id brand model color plate: plates type';
 const SPOT = 'id number: spotNumber zone type status';
 const BOOKING = `id status createdAt: startTime expiresAt: endTime spot { ${SPOT} } vehicle { ${VEHICLE} }`;
 
+export const GOOGLE_CONFIG_QUERY = 'query GoogleConfig { googleClientId }';
+export const GOOGLE_LOGIN_MUTATION = `mutation GoogleLogin($credential: String!) {
+  loginWithGoogle(credential: $credential) { token }
+}`;
 export const LOGIN_MUTATION = `mutation Login($email: String!, $password: String!) {
   login(email: $email, password: $password) { token }
 }`;

@@ -3,8 +3,8 @@ import jwt from 'jsonwebtoken';
 import { GraphQLError } from 'graphql';
 import { config } from '../config/env.js';
 
-export const generateToken = (user) => {
-  return jwt.sign({ id: user._id, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
+export const generateToken = (user, provider = 'password') => {
+  return jwt.sign({ id: user._id, role: user.role, provider }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
 };
 
 export const verifyToken = (token) => {
@@ -26,7 +26,12 @@ export const checkAuth = async (context) => {
   }
   const token = authHeader.split(' ')[1];
   const payload = verifyToken(token);
-  const user = await User.findOne({ _id: payload.id, isActive: true }).select('_id role');
+  const user = await User.findOne({ _id: payload.id, isActive: true }).select('_id role googleSubject');
+  if ((config.googleClientId || user?.googleSubject) && payload.provider !== 'google') {
+    throw new GraphQLError('Vuelve a entrar con tu cuenta institucional de Google.', {
+      extensions: { code: 'UNAUTHENTICATED' },
+    });
+  }
   if (!user) throw new GraphQLError('La cuenta requiere iniciar sesión de nuevo.', {
     extensions: { code: 'UNAUTHENTICATED' }
   });

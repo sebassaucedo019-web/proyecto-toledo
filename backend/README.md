@@ -23,7 +23,9 @@ En Render, la API usa `PORT` y escucha en `0.0.0.0`; `GET /health` confirma que 
 
 ## Acceso institucional
 
-El registro y el inicio de sesión solo aceptan direcciones del dominio definido en `INSTITUTIONAL_EMAIL_DOMAIN`. No se envían códigos de correo. El sistema valida el dominio escrito, pero no confirma que la persona controle ese buzón. La cuenta queda creada y con sesión iniciada inmediatamente. La contraseña se almacena con hash.
+Configura [Continuar con Google](../README.md#continuar-con-google) con `GOOGLE_CLIENT_ID`. La consulta pública `googleClientId` devuelve el ID del cliente web. La mutación `loginWithGoogle(credential: String!)` recibe el ID token de Google Identity Services. La API comprueba la firma, el emisor, la audiencia, la vigencia, el correo verificado y el dominio de Google Workspace antes de emitir su propio JWT. El primer acceso vincula el correo institucional con el identificador estable de Google.
+
+Al configurar Google, la API bloquea las mutaciones de contraseña `register` y `login`. Si se omite el ID, el formulario anterior solo comprueba el dominio escrito. Una cuenta vinculada con Google no puede volver a autenticarse por contraseña.
 
 Para crear la primera cuenta administradora en una base Atlas, configura `ADMIN_USERNAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` y ejecuta `npm run seed:admin` desde `backend`. En el arranque local, ParkSmart prepara automáticamente la cuenta configurada.
 

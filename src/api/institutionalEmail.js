@@ -10,3 +10,4 @@ export const institutionalEmailHint = domains.length
   ? 'Usa tu correo institucional de ' + domains.map(domain => '@' + domain).join(' o ') + '.'
   : 'El acceso institucional está pendiente de configuración.';
 export const emailExample = domains.length ? 'nombre@' + domains[0] : 'Correo institucional';
+export const institutionalDomain = domains[0];

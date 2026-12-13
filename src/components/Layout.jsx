@@ -28,13 +28,11 @@ export function Header() {
           <NavLink to="/" end>Inicio</NavLink>
           <Link to="/#como-funciona">Cómo funciona</Link>
           <NavLink to="/quienes-somos">Quiénes somos</NavLink>
-          {!signedIn && <Link className="mobile-only" to="/registro">Crear cuenta</Link>}
         </nav>
         <div className="header-actions">
-          {signedIn ? <Link className="button button-primary" to="/dashboard">Mi panel <ArrowUpRight size={17} /></Link> : <>
-            <Link to="/login" className="login-link">Iniciar sesión</Link>
-            <Link to="/registro" className="button button-primary">Crear cuenta <ArrowUpRight size={17} /></Link>
-          </>}
+          <Link className="button button-primary" to={signedIn ? '/dashboard' : '/login'}>
+            {signedIn ? 'Mi panel' : 'Entrar'} <ArrowUpRight size={17} />
+          </Link>
           <button className="icon-button mobile-only" aria-controls="public-menu" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={open ? 'Cerrar menú' : 'Abrir menú'}>{open ? <X /> : <Menu />}</button>
         </div>
       </div>

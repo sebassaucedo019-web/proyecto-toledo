@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import mongoose from 'mongoose';
 import { ApolloServer } from '@apollo/server';
+import { OAuth2Client } from 'google-auth-library';
 
 jest.setTimeout(180000);
 
@@ -54,6 +55,7 @@ beforeAll(async () => {
     MONGODB_URI: uri,
     JWT_SECRET: randomBytes(32).toString('hex'),
     INSTITUTIONAL_EMAIL_DOMAIN: domain,
+    GOOGLE_CLIENT_ID: '',
     QR_TTL_MINUTES: '15',
     RESERVATION_TTL_MINUTES: '30',
   });
@@ -319,4 +321,44 @@ test('el registro no depende de correo saliente', async () => {
   expect(result.errors).toBeUndefined();
   expect(result.data.register.token).toBeTruthy();
   expect((await login('sin-correo')).data.login.token).toBeTruthy();
+});
+
+test('Google exige identidad institucional y reemplaza el acceso manual', async () => {
+  const { config } = await import('../src/config/env.js');
+  const clientId = '123-test.apps.googleusercontent.com';
+  const signIn = () => run('mutation($credential:String!){loginWithGoogle(credential:$credential){token user{id role email}}}', { credential: 'solo-pruebas' });
+  const account = { email: address('google'), sub: 'google-1', hd: domain, email_verified: true };
+  const verify = jest.spyOn(OAuth2Client.prototype, 'verifyIdToken');
+  const useClaims = claims => verify.mockResolvedValue({ getPayload: () => claims });
+  try {
+    expect(codeOf(await signIn())).toBe('GOOGLE_UNAVAILABLE');
+    config.googleClientId = clientId;
+    expect((await run('{googleClientId}')).data.googleClientId).toBe(clientId);
+    expect(codeOf(await login('ADMIN'))).toBe('GOOGLE_REQUIRED');
+    expect(codeOf(await signup('manual'))).toBe('GOOGLE_REQUIRED');
+    expect(codeOf(await run('{me{id}}', {}, student))).toBe('UNAUTHENTICATED');
+    verify.mockRejectedValue(new Error('invalid'));
+    expect(codeOf(await signIn())).toBe('GOOGLE_INVALID');
+    expect(verify).toHaveBeenCalledWith({ idToken: 'solo-pruebas', audience: clientId });
+    for (const invalid of [{hd: undefined}, {hd:'otro.edu.mx'}, {email_verified:false}, {email:'externo@gmail.com'}]) {
+      useClaims({ ...account, ...invalid });
+      expect(codeOf(await signIn())).toBe('EMAIL_NOT_ALLOWED');
+    }
+    useClaims(account);
+    const first = (await signIn()).data.loginWithGoogle;
+    expect(first.user.role).toBe('STUDENT');
+    expect((await run('{me{id}}', {}, first.token)).data.me.id).toBe(first.user.id);
+    expect((await signIn()).data.loginWithGoogle.user.id).toBe(first.user.id);
+    useClaims({ ...account, sub:'otro' });
+    expect(codeOf(await signIn())).toBe('GOOGLE_CONFLICT');
+    useClaims({ ...account, sub:'google-admin', email:address('ADMIN').toLowerCase() });
+    const previous = await mongoose.models.User.findOne({role:'ADMIN'});
+    expect((await signIn()).data.loginWithGoogle.user).toMatchObject({id:previous.id, role:'ADMIN'});
+    await mongoose.models.User.updateOne({ _id: first.user.id }, { isActive:false });
+    useClaims(account);
+    expect(codeOf(await signIn())).toBe('USER_DEACTIVATED');
+  } finally {
+    verify.mockRestore();
+    config.googleClientId = null;
+  }
 });

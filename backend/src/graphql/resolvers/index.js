@@ -13,10 +13,12 @@ import { config } from '../../config/env.js';
 import { generateAccessQr, validateAccessQr } from '../../services/passes.js';
 
 import { staffQueries, staffMutations } from '../../services/staff.js';
+import { loginWithGoogle, requireManualAccess } from '../../services/googleAuth.js';
 
 export const resolvers = {
   Query: {
     ...staffQueries,
+    googleClientId: () => config.googleClientId,
     mySchedule: async (_, __, context) => {
       const userAuth = await checkAuth(context);
       checkRole(userAuth, ['STUDENT']);
@@ -108,6 +110,7 @@ export const resolvers = {
 
   Mutation: {
     ...staffMutations,
+    loginWithGoogle: (_, { credential }) => loginWithGoogle(credential),
     updateMySchedule: async (_, { term, group, classes }, context) => {
       const userAuth = await checkAuth(context);
       checkRole(userAuth, ['STUDENT']);
@@ -148,6 +151,7 @@ export const resolvers = {
       return { term: user.scheduleTerm, group: user.scheduleGroup, classes: user.schedule };
     },
     register: async (_, args) => {
+      requireManualAccess();
       args = { ...args, email: args.email.trim().toLowerCase() };
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(args.email) || !args.email.endsWith('@' + config.institutionalDomain)) {
         throw new GraphQLError('Usa tu correo institucional.', { extensions: { code: 'EMAIL_NOT_ALLOWED' } });
@@ -167,6 +171,7 @@ export const resolvers = {
       return { token: generateToken(user), user: { ...user.toObject(), password: undefined } };
     },
     login: async (_, { email, password }) => {
+      requireManualAccess();
       const normalizedEmail = email.trim().toLowerCase();
       if (!normalizedEmail.endsWith('@' + config.institutionalDomain)) {
         throw new GraphQLError('Usa tu correo institucional.', { extensions: { code: 'EMAIL_NOT_ALLOWED' } });

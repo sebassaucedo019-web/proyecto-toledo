@@ -17,7 +17,7 @@ Abre la URL que muestra la terminal, normalmente `http://127.0.0.1:5173/`. En Wi
 ### Base de datos, acceso y roles
 
 - La API usa `backend/.env`. El arranque local genera una clave de sesión y configura `mongodb://127.0.0.1:27027/parksmart` únicamente si esas variables están vacías. Si ya tienes un `MONGODB_URI` propio, se usa esa conexión. Para trabajar con los mismos datos que otra persona, ambas instalaciones deben apuntar a la misma base. Cambiar la URI no migra registros.
-- El registro y el inicio de sesión aceptan únicamente el dominio institucional configurado. La cuenta se crea y abre sesión al instante, sin enviar códigos. El sistema valida el dominio escrito, no la titularidad del buzón.
+- Con Google configurado, el acceso y el registro se realizan desde el mismo botón. La API verifica que la identidad pertenezca al dominio institucional. Sin el ID de cliente, se conserva el formulario anterior, que solo revisa el dominio escrito.
 - Configura `ADMIN_USERNAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` para la cuenta administrativa autorizada. El arranque local la prepara para iniciar sesión. Con Atlas, ejecuta `npm run seed:admin --prefix backend` con la base ya iniciada. Desde Administración se registran las zonas y cajones reales y se asigna el rol de guardia a cuentas activas.
 - El inventario inicial está vacío. La portada consulta el número de cajones disponibles para estudiantes y el mapa requiere iniciar sesión. Los recuentos reflejan los movimientos registrados, sin sensores físicos. El mapa es un esquema por zona y número, no un plano oficial.
 - Para iniciar únicamente la interfaz, usa `npm run dev:web`. En un servidor independiente se puede iniciar la [API](backend/README.md) desde `backend/` con `npm start`. Usa `PARKSMART_HOST` para configurar la interfaz de red si debes desplegar la API tras un proxy. Por defecto escucha en el equipo local.
@@ -30,6 +30,15 @@ VITE_INSTITUTIONAL_EMAIL_DOMAINS=cbtis122.edu.mx
 ```
 
 Las credenciales del servidor deben permanecer fuera del repositorio. Verifica que `FRONTEND_ORIGINS` incluya el origen de la interfaz.
+
+## Continuar con Google
+
+1. Abre [Google Auth Platform](https://console.cloud.google.com/auth/clients) y elige el proyecto de ParkSmart. Crea un cliente OAuth de tipo **Aplicación web** o selecciona el que ya tenga la aplicación.
+2. En **Orígenes autorizados de JavaScript**, agrega `https://parksmart-campus-web-qzoo.onrender.com` sin ruta ni barra final. Para desarrollo agrega `http://localhost:5173` y `http://127.0.0.1:5173` con el puerto que uses. Este flujo usa una ventana emergente y no requiere una ruta de redirección.
+3. En Render, abre **parksmart-campus-api-qzoo → Environment** y añade `GOOGLE_CLIENT_ID` con el ID público terminado en `.apps.googleusercontent.com`. Guarda y despliega la API. Para trabajar localmente usa la misma variable en `backend/.env` y reinicia la API. El frontend obtiene el ID público de la API.
+4. Comprueba que el personal pueda entrar con la cuenta de Google institucional que corresponde a su correo de ParkSmart. Abre `/login` y selecciona la cuenta. Una cuenta nueva obtiene el rol de estudiante. El perfil, los vehículos y las reservas de una cuenta previa se conservan. Las sesiones anteriores con contraseña requieren iniciar sesión de nuevo.
+
+Si el proyecto de Google está en pruebas, revisa qué cuentas pueden usarlo en la configuración de audiencia. No se requiere el secreto del cliente en ParkSmart.
 
 ## Despliegue en Render
 

@@ -125,6 +125,7 @@ export const typeDefs = `#graphql
   }
 
   type Query {
+    googleClientId: String
     me: User
     users: [User!]!
     myVehicles: [Vehicle!]!
@@ -143,6 +144,7 @@ export const typeDefs = `#graphql
   }
 
   type Mutation {
+    loginWithGoogle(credential: String!): AuthPayload!
     register(name: String!, lastName: String!, username: String!, email: String!, password: String!, controlNumber: String, phone: String): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
     updateMyProfile(name: String, lastName: String, phone: String, controlNumber: String): User!

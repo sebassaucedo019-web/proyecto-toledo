@@ -5,12 +5,23 @@ import { Link } from 'react-router';
 import { ArrowRight, ArrowUpRight, ChevronRight, MapPin, MapPinned, QrCode, Navigation, UserRound, ShieldCheck } from 'lucide-react';
 import { Header, Footer, directions } from '../components/Layout';
 import { useAuthStore } from '../store/useAuthStore';
+import { useGoogleAccess } from '../api/googleAccess';
+import GoogleAccess from '../components/GoogleAccess';
 
 const steps = [
   [UserRound, 'Entra con tu correo', 'Usa tu cuenta institucional y agrega los datos de tu vehículo.'],
   [MapPinned, 'Elige un cajón', 'Explora las zonas del mapa y reserva un espacio disponible.'],
   [QrCode, 'Muestra tu pase', 'Abre tu código QR para que el personal valide tu llegada.'],
 ];
+
+function AccountActions() {
+  const { clientId } = useGoogleAccess();
+  if (clientId) return <GoogleAccess clientId={clientId} landing />;
+  return <>
+    <Link className="button button-primary" to="/login">Iniciar sesión <ArrowRight size={19} /></Link>
+    {clientId === null && <Link className="button button-secondary" to="/registro"><UserRound size={19} /> Crear cuenta</Link>}
+  </>;
+}
 
 function Availability() {
   const [label, setLabel] = useState('Consultando…');
@@ -61,8 +72,9 @@ export default function LandingPage() {
               <h1>Estaciónate<br /><em>sin vueltas.</em></h1>
               <p>Encuentra tu lugar en el campus, reserva desde tu celular y lleva tu pase QR siempre a la mano.</p>
               <div className="hero-buttons">
-                <Link className="button button-primary" to={signedIn ? '/dashboard' : '/login'}>{signedIn ? 'Ir a mi panel' : 'Iniciar sesión'} <ArrowRight size={19} /></Link>
-                {!signedIn && <Link className="button button-secondary" to="/registro"><UserRound size={19} /> Crear cuenta</Link>}
+                {signedIn
+                  ? <Link className="button button-primary" to="/dashboard">Ir a mi panel <ArrowRight size={19} /></Link>
+                  : <AccountActions />}
               </div>
               <small><ShieldCheck size={16} /> Acceso con correo institucional</small>
             </div>
