@@ -1,0 +1,31 @@
+{
+  "name": "parksmart-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "seed:admin": "node src/scripts/seedAdmin.js",
+    "seed:parking": "node src/scripts/seedParking.js",
+    "expire:reservations": "node src/scripts/expireReservations.js",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.10.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1",
+    "express": "^4.18.2",
+    "graphql": "^16.8.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^7.10.0",
+    "mongoose": "^9.13.4",
+    "nodemailer": "^6.10.1"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "mongodb-memory-server-core": "^10.4.3",
+    "nodemon": "^3.0.3"
+  }
+}
