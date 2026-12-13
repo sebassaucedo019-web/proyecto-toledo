@@ -7,7 +7,7 @@ const sections = [
   { title: 'Explora el flujo completo', body: 'Desde el inicio puedes conocer el proyecto, crear una cuenta institucional o iniciar sesión y abrir tu panel personal. Cerrar sesión termina la sesión activa y te lleva de regreso al inicio.' },
   { title: 'Mapa conceptual', body: 'El diagrama de cajones sirve para presentar la propuesta visual. No es el plano del plantel y sus colores no reportan ocupación ni disponibilidad real.' },
   { title: 'Datos para la práctica', body: 'Usa datos propios solo en el entorno local y no incluyas contraseñas, tokens o información sensible en capturas. Los datos de ejemplo no corresponden a vehículos ni personas reales.' },
-  { title: 'Disponibilidad del prototipo', body: 'Las funciones de cuenta dependen de que el frontend, el servidor GraphQL y MongoDB estén disponibles. El prototipo no ofrece monitoreo continuo ni autoriza el uso de un cajón.' },
+  { title: 'Disponibilidad del prototipo', body: 'Si el servicio no está disponible, puedes explorar la demo sin cuenta. Las reservas de ejemplo se pierden al recargar o salir y no autorizan el uso de un cajón.' },
 ];
 
 export default function Condiciones() {

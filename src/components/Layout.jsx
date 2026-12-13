@@ -1,35 +1,43 @@
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
-import { ArrowUpRight, LogOut, ParkingCircle } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
-import { useNavigate } from 'react-router';
+
+export const directions = 'https://www.google.com/maps/search/?api=1&query=CBTis+122+Chihuahua';
 
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="ParkSmart Campus, inicio">
-      <span className="brand-symbol"><ParkingCircle size={28} strokeWidth={2} /></span>
-      <span>ParkSmart<span className="brand-campus">CAMPUS</span></span>
+      <img src="/favicon.svg" alt="" width="40" height="40" />
+      <span>Park<span>Smart</span><small>CAMPUS</small></span>
     </Link>
   );
 }
 
-export function Header({ dashboard = false, preview = false }) {
-  const logout = useAuthStore(state => state.logout);
-  const navigate = useNavigate();
-  function signOut() { logout(); navigate('/', { replace: true }); }
+export function Header() {
+  const signedIn = useAuthStore(state => !!state.token);
+  const [open, setOpen] = useState(false);
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={event => {
+      if (event.key === 'Escape') setOpen(false);
+    }}>
       <a href="#main-content" className="skip-link">Saltar al contenido</a>
       <div className="container header-inner">
         <Brand />
-        <nav aria-label="Navegación principal" className="header-nav">
-          {dashboard && preview ? (
-            <><span className="header-panel-label">Vista previa</span><Link to="/" className="button button-secondary button-small">Volver al inicio</Link></>
-          ) : dashboard ? (
-            <><span className="header-panel-label">Mi estacionamiento</span><button type="button" onClick={signOut} className="button button-secondary button-small"><LogOut size={16} /> Cerrar sesión</button></>
-          ) : (
-            <><NavLink to="/quienes-somos" className={({ isActive }) => `nav-about${isActive ? ' active' : ''}`}>Quiénes somos</NavLink><Link to="/login" className="button button-primary button-small">Iniciar sesión <ArrowUpRight size={17} /></Link></>
-          )}
+        <nav id="public-menu" aria-label="Navegación principal" className={open ? 'expanded' : ''} onClick={() => setOpen(false)}>
+          <NavLink to="/" end>Inicio</NavLink>
+          <Link to="/#como-funciona">Cómo funciona</Link>
+          <NavLink to="/quienes-somos">Quiénes somos</NavLink>
+          <Link className="mobile-only" to="/vista-previa">Explorar demo</Link>
+          {!signedIn && <Link className="mobile-only" to="/registro">Crear cuenta</Link>}
         </nav>
+        <div className="header-actions">
+          {signedIn ? <Link className="button button-primary" to="/dashboard">Mi panel <ArrowUpRight size={17} /></Link> : <>
+            <Link to="/login" className="login-link">Iniciar sesión</Link>
+            <Link to="/registro" className="button button-primary">Crear cuenta <ArrowUpRight size={17} /></Link>
+          </>}
+          <button className="icon-button mobile-only" aria-controls="public-menu" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={open ? 'Cerrar menú' : 'Abrir menú'}>{open ? <X /> : <Menu />}</button>
+        </div>
       </div>
     </header>
   );
@@ -39,10 +47,14 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <div><Brand /><p>Un mejor inicio para tu día en el campus.</p></div>
-        <nav aria-label="Enlaces legales"><Link to="/terminos">Términos</Link><Link to="/condiciones">Condiciones</Link></nav>
+        <Brand />
+        <span>Proyecto académico · CBTis 122</span>
+        <nav aria-label="Enlaces legales">
+          <Link to="/terminos">Términos</Link>
+          <Link to="/condiciones">Condiciones</Link>
+          <Link to="/politica-de-uso">Política de uso</Link>
+        </nav>
       </div>
-      <div className="container footer-bottom"><span>© {new Date().getFullYear()} ParkSmart Campus</span><span>Proyecto académico · CBTis 122</span></div>
     </footer>
   );
 }
