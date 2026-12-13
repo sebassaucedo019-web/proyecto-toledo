@@ -1,7 +1,16 @@
 import mongoose from 'mongoose';
+const vehicleSnapshotSchema = new mongoose.Schema({
+  brand: String,
+  model: String,
+  color: String,
+  plates: String,
+  type: String,
+}, { _id: false });
+
 const reservationSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   vehicleId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vehicle' },
+  vehicleSnapshot: { type: vehicleSnapshotSchema },
   spotId: { type: mongoose.Schema.Types.ObjectId, ref: 'ParkingSpot', required: true },
   currentQrId: { type: mongoose.Schema.Types.ObjectId, ref: 'QRCode' },
   status: { type: String, enum: ['ACTIVE', 'CHECKED_IN', 'COMPLETED', 'CANCELLED', 'EXPIRED'], default: 'ACTIVE' },

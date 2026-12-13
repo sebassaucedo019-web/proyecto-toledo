@@ -7,11 +7,15 @@ dotenv.config();
 
 const seedAdmin = async () => {
   try {
+    if (!config.admin.username || !config.admin.email || !config.admin.password) {
+      throw new Error('Configura ADMIN_USERNAME, ADMIN_EMAIL y ADMIN_PASSWORD en backend/.env.');
+    }
     await mongoose.connect(config.mongoUri);
     const existingAdmin = await User.findOne({ email: config.admin.email });
     if (existingAdmin) {
-      console.log('✅ El administrador ya existe.');
-      process.exit(0);
+      if (existingAdmin.role !== 'ADMIN') throw new Error('El correo ya está asignado a una cuenta que no es administradora.');
+      console.log('El administrador ya existe.');
+      return;
     }
 
     await User.create({
@@ -21,13 +25,14 @@ const seedAdmin = async () => {
       email: config.admin.email,
       password: config.admin.password,
       role: 'ADMIN',
-      isActive: true
+      isActive: true,
     });
-    console.log('✅ Administrador creado exitosamente.');
-    process.exit(0);
+    console.log('Administrador creado y listo para iniciar sesión.');
   } catch (error) {
-    console.error('❌ Error al crear administrador:', error);
-    process.exit(1);
+    console.error('Error al crear administrador:', error.message);
+    process.exitCode = 1;
+  } finally {
+    await mongoose.disconnect();
   }
 };
 seedAdmin();

@@ -4,10 +4,10 @@ import { Header, Footer } from '../components/Layout';
 import './InfoPages.css';
 
 const sections = [
-  { title: 'Un proyecto para aprender', body: 'ParkSmart Campus es un prototipo académico que presenta una propuesta de gestión de estacionamiento. No es un sistema oficial del plantel y la interfaz no controla accesos, barreras ni sensores.' },
-  { title: 'Acceso institucional', body: 'Los formularios aceptan los dominios institucionales configurados para el proyecto. La confirmación de que cada persona controla ese correo requiere habilitar un servicio de verificación por email.' },
-  { title: 'Información ilustrativa', body: 'El diagrama de cajones y los estados visuales son una muestra de diseño. No representan el plano oficial, disponibilidad real ni una asignación de espacio.' },
-  { title: 'Uso responsable', body: 'Utiliza la aplicación para explorar la propuesta y sus pantallas educativas. Las indicaciones reales de acceso y estacionamiento corresponden siempre al personal y a las normas del plantel.' },
+  { title: 'Tu cuenta', body: 'Usa el dominio institucional permitido para crear tu cuenta. El sistema revisa el dominio del correo, pero no confirma que controles ese buzón. Mantén tu contraseña en privado.' },
+  { title: 'Reservas', body: 'Elige un vehículo registrado y un cajón disponible. Solo puedes tener una reserva vigente. Cancélala si no vas a utilizar el espacio.' },
+  { title: 'Mapa y disponibilidad', body: 'El mapa agrupa los cajones publicados por zona y número. Los estados provienen de los registros del sistema y pueden diferir de la ocupación física. Consulta la señalización del plantel.' },
+  { title: 'Entrada y salida', body: 'El personal valida el pase y registra tu salida. El QR es personal y de un solo uso. Las normas del plantel y las indicaciones del personal tienen prioridad.' },
 ];
 
 export default function Terminos() {
@@ -21,13 +21,13 @@ export default function Terminos() {
             <span className="info-document-icon"><FileText size={26} aria-hidden="true" /></span>
             <span className="eyebrow">INFORMACIÓN DEL PROYECTO</span>
             <h1>Términos de uso</h1>
-            <p className="info-lead">Conoce el alcance de esta versión y recorre ParkSmart con claridad.</p>
-            <span className="info-document-tag">Versión académica · 2026</span>
-            <aside className="info-note"><strong>Una experiencia de demostración</strong><p>Explora el diseño. No uses el mapa como guía de estacionamiento.</p></aside>
+            <p className="info-lead">Consulta las reglas para reservar un cajón y utilizar tu pase.</p>
+            <span className="info-document-tag">ParkSmart Campus · CBTis 122</span>
+            <aside className="info-note"><strong>Uso del pase QR</strong><p>Muestra tu pase vigente al personal de acceso. Al renovarlo se invalida el anterior.</p></aside>
           </header>
           <div className="info-document-content">
             {sections.map((section, index) => <section className="info-document-section" key={section.title}><span className="info-section-number">0{index + 1}</span><div><h2>{section.title}</h2><p>{section.body}</p></div></section>)}
-            <div className="info-related"><div><strong>¿Cómo funciona esta versión?</strong><span>Consulta las condiciones de la demostración.</span></div><Link to="/condiciones" className="info-related-link">Ver condiciones <ArrowUpRight size={18} aria-hidden="true" /></Link></div>
+            <div className="info-related"><div><strong>¿Cómo funciona esta versión?</strong><span>Consulta las condiciones del servicio.</span></div><Link to="/condiciones" className="info-related-link">Ver condiciones <ArrowUpRight size={18} aria-hidden="true" /></Link></div>
           </div>
         </div>
       </main>

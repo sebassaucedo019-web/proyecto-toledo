@@ -4,15 +4,45 @@ import Vehicle from '../../models/Vehicle.js';
 import ParkingLot from '../../models/ParkingLot.js';
 import ParkingSpot from '../../models/ParkingSpot.js';
 import Reservation from '../../models/Reservation.js';
-import Notification from '../../models/Notification.js';
 import AccessLog from '../../models/AccessLog.js';
+import Notification from '../../models/Notification.js';
+import CampusLocation from '../../models/CampusLocation.js';
+import { saveNotification, saveAccessLog } from '../../services/activity.js';
 import { generateToken, checkAuth, checkRole } from '../../utils/auth.js';
 import { config } from '../../config/env.js';
-import { sendCode, requestVerificationCode, verifyEmail } from '../../services/verification.js';
 import { generateAccessQr, validateAccessQr } from '../../services/passes.js';
+
+import { staffQueries, staffMutations } from '../../services/staff.js';
 
 export const resolvers = {
   Query: {
+    ...staffQueries,
+    mySchedule: async (_, __, context) => {
+      const userAuth = await checkAuth(context);
+      checkRole(userAuth, ['STUDENT']);
+      const user = await User.findById(userAuth.id).select('scheduleTerm scheduleGroup schedule');
+      return { term: user?.scheduleTerm || '', group: user?.scheduleGroup || '', classes: user?.schedule || [] };
+    },
+    parkingRecommendation: async (_, { roomCode }, context) => {
+      const userAuth = await checkAuth(context);
+      checkRole(userAuth, ['STUDENT']);
+      const code = String(roomCode || '').trim().toUpperCase();
+      const location = await CampusLocation.findOne({ code }).populate('lotId');
+      if (!location || !location.lotId?.isActive) return null;
+      const spot = await ParkingSpot.findOne({
+        lotId: location.lotId._id,
+        zone: location.zone,
+        type: { $ne: 'STAFF' },
+        status: 'AVAILABLE',
+      }).sort({ spotNumber: 1 }).populate('lotId');
+      return {
+        roomCode: location.code,
+        locationName: location.name,
+        lotName: location.lotId.name,
+        zone: location.zone,
+        spot,
+      };
+    },
     me: async (_, __, context) => {
       const userAuth = await checkAuth(context);
       const user = await User.findById(userAuth.id).select('-password');
@@ -28,15 +58,20 @@ export const resolvers = {
       const userAuth = await checkAuth(context);
       return await Vehicle.find({ userId: userAuth.id, isActive: true });
     },
-    parkingLots: async () => {
+    parkingLots: async (_, __, context) => {
+      await checkAuth(context);
       return await ParkingLot.find({ isActive: true });
     },
-    parkingSpots: async (_, { zone }) => {
-      const query = zone ? { zone } : {};
+    parkingSpots: async (_, { zone }, context) => {
+      await checkAuth(context);
+      const lotIds = await ParkingLot.find({ isActive: true }).distinct('_id');
+      const query = { lotId: { $in: lotIds }, ...(zone && { zone }) };
       return await ParkingSpot.find(query).populate('lotId');
     },
-    availableSpots: async () => {
-      return await ParkingSpot.find({ status: 'AVAILABLE' }).populate('lotId');
+    availableSpots: async (_, __, context) => {
+      await checkAuth(context);
+      const lotIds = await ParkingLot.find({ isActive: true }).distinct('_id');
+      return await ParkingSpot.find({ lotId: { $in: lotIds }, type: { $ne: 'STAFF' }, status: 'AVAILABLE' }).populate('lotId');
     },
     myActiveReservation: async (_, __, context) => {
       const userAuth = await checkAuth(context);
@@ -51,10 +86,14 @@ export const resolvers = {
       return await Notification.find({ userId: userAuth.id }).sort({ createdAt: -1 });
     },
     parkingStatistics: async () => {
-      const total = await ParkingSpot.countDocuments();
-      const available = await ParkingSpot.countDocuments({ status: 'AVAILABLE' });
-      const occupied = await ParkingSpot.countDocuments({ status: 'OCCUPIED' });
-      return JSON.stringify({ total, available, occupied, percentage: total ? ((occupied/total)*100).toFixed(2) : 0 });
+      const lotIds = await ParkingLot.find({ isActive: true }).distinct('_id');
+      const eligible = { lotId: { $in: lotIds }, type: { $ne: 'STAFF' } };
+      const studentTotal = await ParkingSpot.countDocuments(eligible);
+      const studentAvailable = await ParkingSpot.countDocuments({ ...eligible, status: 'AVAILABLE' });
+      const total = await ParkingSpot.countDocuments({ lotId: { $in: lotIds } });
+      const available = await ParkingSpot.countDocuments({ lotId: { $in: lotIds }, status: 'AVAILABLE' });
+      const occupied = await ParkingSpot.countDocuments({ lotId: { $in: lotIds }, status: 'OCCUPIED' });
+      return JSON.stringify({ studentTotal, studentAvailable, total, available, occupied, percentage: total ? ((occupied/total)*100).toFixed(2) : 0 });
     },
     accessLogs: async (_, __, context) => {
       const userAuth = await checkAuth(context);
@@ -68,41 +107,78 @@ export const resolvers = {
   },
 
   Mutation: {
+    ...staffMutations,
+    updateMySchedule: async (_, { term, group, classes }, context) => {
+      const userAuth = await checkAuth(context);
+      checkRole(userAuth, ['STUDENT']);
+      const normalizedTerm = String(term || '').trim();
+      const normalizedGroup = String(group || '').trim().toUpperCase();
+      if (!/^\d{4}-[12]$/.test(normalizedTerm) || !/^[A-Z0-9][A-Z0-9 -]{0,11}$/.test(normalizedGroup)) {
+        throw new GraphQLError('Revisa el periodo y grupo escolar.', { extensions: { code: 'BAD_USER_INPUT' } });
+      }
+      if (!Array.isArray(classes) || classes.length > 60) {
+        throw new GraphQLError('El horario debe tener hasta 60 clases.', { extensions: { code: 'BAD_USER_INPUT' } });
+      }
+      const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+      const normalizedClasses = classes.map(item => {
+        const subject = String(item.subject || '').trim().replace(/\s+/g, ' ');
+        const roomCode = String(item.roomCode || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        const startTime = String(item.startTime || '').trim();
+        const endTime = String(item.endTime || '').trim();
+        if (!subject || subject.length > 80 || !roomCode || roomCode.length > 20 ||
+          !/^[A-Z0-9][A-Z0-9 ._/-]*$/.test(roomCode) || !Number.isInteger(item.dayOfWeek) ||
+          item.dayOfWeek < 0 || item.dayOfWeek > 5 || !timePattern.test(startTime) ||
+          !timePattern.test(endTime) || startTime >= endTime) {
+          throw new GraphQLError('Revisa las materias, aulas, días y horas del horario.', { extensions: { code: 'BAD_USER_INPUT' } });
+        }
+        return { subject, roomCode, dayOfWeek: item.dayOfWeek, startTime, endTime };
+      }).sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
+      for (let index = 1; index < normalizedClasses.length; index++) {
+        const previous = normalizedClasses[index - 1];
+        const current = normalizedClasses[index];
+        if (current.dayOfWeek === previous.dayOfWeek && current.startTime < previous.endTime) {
+          throw new GraphQLError('Hay clases que se traslapan en el horario.', { extensions: { code: 'SCHEDULE_CONFLICT' } });
+        }
+      }
+      const user = await User.findByIdAndUpdate(userAuth.id, {
+        scheduleTerm: normalizedTerm,
+        scheduleGroup: normalizedGroup,
+        schedule: normalizedClasses,
+      }, { returnDocument: 'after', runValidators: true }).select('scheduleTerm scheduleGroup schedule');
+      return { term: user.scheduleTerm, group: user.scheduleGroup, classes: user.schedule };
+    },
     register: async (_, args) => {
       args = { ...args, email: args.email.trim().toLowerCase() };
       if (!/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(args.email) || !args.email.endsWith('@' + config.institutionalDomain)) {
-        throw new GraphQLError('Correo no permitido', { extensions: { code: 'EMAIL_NOT_ALLOWED' } });
+        throw new GraphQLError('Usa tu correo institucional.', { extensions: { code: 'EMAIL_NOT_ALLOWED' } });
       }
+
       const existingUser = await User.findOne({ $or: [{ email: args.email }, { username: args.username }] });
-      if (existingUser) throw new GraphQLError('El correo o usuario ya existe', { extensions: { code: 'EMAIL_ALREADY_EXISTS' } });
-
+      if (existingUser) {
+        throw new GraphQLError('El correo o usuario ya existe', { extensions: { code: 'EMAIL_ALREADY_EXISTS' } });
+      }
       const user = await User.create(args);
-      await sendCode(user);
-
-      await Notification.create({
+      await saveNotification({
         userId: user._id,
         message: 'Bienvenido a ParkSmart Campus.',
         type: 'RESERVATION_CONFIRMED'
       });
 
-      return { token: null, user };
+      return { token: generateToken(user), user: { ...user.toObject(), password: undefined } };
     },
     login: async (_, { email, password }) => {
-      const user = await User.findOne({ email: email.trim().toLowerCase() });
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail.endsWith('@' + config.institutionalDomain)) {
+        throw new GraphQLError('Usa tu correo institucional.', { extensions: { code: 'EMAIL_NOT_ALLOWED' } });
+      }
+      const user = await User.findOne({ email: normalizedEmail });
       if (!user || !user.isActive) throw new GraphQLError('Credenciales inválidas o cuenta desactivada', { extensions: { code: 'UNAUTHENTICATED' } });
 
       const isMatch = await user.comparePassword(password);
       if (!isMatch) throw new GraphQLError('Credenciales inválidas', { extensions: { code: 'UNAUTHENTICATED' } });
 
-      if (!user.emailVerified) {
-        await sendCode(user, { reuse: true });
-        throw new GraphQLError('Correo no verificado. Solicita un código de verificación.', { extensions: { code: 'EMAIL_NOT_VERIFIED' } });
-      }
-
       return { token: generateToken(user), user: { ...user.toObject(), password: undefined } };
     },
-    verifyEmail,
-    requestVerificationCode,
     updateMyProfile: async (_, args, context) => {
       const userAuth = await checkAuth(context);
       const user = await User.findByIdAndUpdate(userAuth.id, args, { returnDocument: 'after' }).select('-password');
@@ -110,6 +186,12 @@ export const resolvers = {
     },
     deactivateUser: async (_, __, context) => {
       const userAuth = await checkAuth(context);
+      if (userAuth.role === 'ADMIN') {
+        throw new GraphQLError('La cuenta administradora no se puede desactivar desde su propia sesión.', { extensions: { code: 'FORBIDDEN' } });
+      }
+      if (await Reservation.exists({ userId: userAuth.id, status: { $in: ['ACTIVE', 'CHECKED_IN'] } })) {
+        throw new GraphQLError('Cancela o completa tu reserva antes de desactivar la cuenta.', { extensions: { code: 'ACCOUNT_BUSY' } });
+      }
       await User.findByIdAndUpdate(userAuth.id, { isActive: false });
       return true;
     },
@@ -149,7 +231,12 @@ export const resolvers = {
     createReservation: async (_, { spotId, vehicleId }, context) => {
       const userAuth = await checkAuth(context);
 
-      if (vehicleId && !await Vehicle.exists({ _id: vehicleId, userId: userAuth.id, isActive: true })) {
+      checkRole(userAuth, ['STUDENT']);
+      if (!vehicleId) {
+        throw new GraphQLError('Registra un vehículo antes de reservar.', { extensions: { code: 'VEHICLE_REQUIRED' } });
+      }
+      const vehicle = await Vehicle.findOne({ _id: vehicleId, userId: userAuth.id, isActive: true });
+      if (!vehicle) {
         throw new GraphQLError('Vehículo no disponible', { extensions: { code: 'NOT_FOUND' } });
       }
       const existingReservation = await Reservation.exists({
@@ -164,8 +251,9 @@ export const resolvers = {
         );
       }
 
+      const lotIds = await ParkingLot.find({ isActive: true }).distinct('_id');
       const spot = await ParkingSpot.findOneAndUpdate(
-        { _id: spotId, status: 'AVAILABLE' },
+        { _id: spotId, lotId: { $in: lotIds }, type: { $ne: 'STAFF' }, status: 'AVAILABLE' },
         { status: 'RESERVED' },
         { returnDocument: 'after' }
       );
@@ -178,7 +266,8 @@ export const resolvers = {
       let reservation;
       try {
         reservation = await Reservation.create({
-          userId: userAuth.id, vehicleId: vehicleId || undefined,
+          userId: userAuth.id, vehicleId,
+          vehicleSnapshot: { brand: vehicle.brand, model: vehicle.model, color: vehicle.color, plates: vehicle.plates, type: vehicle.type },
           spotId: spot._id, status: 'ACTIVE', startTime: now, endTime
         });
       } catch (error) {
@@ -190,7 +279,7 @@ export const resolvers = {
         throw error;
       }
 
-      await Notification.create({
+      await saveNotification({
         userId: userAuth.id,
         message: `Reservación confirmada para el espacio ${spot.spotNumber}.`,
         type: 'RESERVATION_CONFIRMED'
@@ -201,14 +290,20 @@ export const resolvers = {
     cancelReservation: async (_, { reservationId }, context) => {
       const userAuth = await checkAuth(context);
       const reservation = await Reservation.findOneAndUpdate(
-        { _id: reservationId, userId: userAuth.id, status: 'ACTIVE' }, { status: 'CANCELLED' }
+        { _id: reservationId, ...(userAuth.role === 'ADMIN' ? {} : { userId: userAuth.id }), status: 'ACTIVE' }, { status: 'CANCELLED' }
       );
       if (!reservation) throw new GraphQLError('Reservación no encontrada o ya procesada', { extensions: { code: 'NOT_FOUND' } });
 
-      await ParkingSpot.findByIdAndUpdate(reservation.spotId, { status: 'AVAILABLE' });
+      try {
+        const released = await ParkingSpot.updateOne({ _id: reservation.spotId, status: 'RESERVED' }, { status: 'AVAILABLE' });
+        if (!released.matchedCount) throw new Error('No se pudo liberar el cajón.');
+      } catch (error) {
+        await Reservation.updateOne({ _id: reservation._id, status: 'CANCELLED' }, { status: 'ACTIVE' });
+        throw error;
+      }
 
-      await Notification.create({
-        userId: userAuth.id,
+      await saveNotification({
+        userId: reservation.userId,
         message: 'Tu reservación ha sido cancelada y el espacio liberado.',
         type: 'RESERVATION_CANCELLED'
       });
@@ -225,15 +320,21 @@ export const resolvers = {
       );
       if (!reservation || reservation.status !== 'CHECKED_IN') throw new GraphQLError('No hay una entrada registrada para esta reservación', { extensions: { code: 'NOT_FOUND' } });
 
-      await ParkingSpot.findByIdAndUpdate(reservation.spotId, { status: 'AVAILABLE' });
+      try {
+        const released = await ParkingSpot.updateOne({ _id: reservation.spotId, status: 'OCCUPIED' }, { status: 'AVAILABLE' });
+        if (!released.matchedCount) throw new Error('No se pudo liberar el cajón.');
+      } catch (error) {
+        await Reservation.updateOne({ _id: reservation._id, status: 'COMPLETED' }, { status: 'CHECKED_IN' });
+        throw error;
+      }
 
-      await AccessLog.create({
+      await saveAccessLog({
         userId: reservation.userId,
         spotId: reservation.spotId,
         action: 'EXIT'
       });
 
-      await Notification.create({
+      await saveNotification({
         userId: reservation.userId,
         message: 'Salida registrada. ¡Gracias por usar ParkSmart!',
         type: 'EXIT_REGISTERED'
@@ -246,16 +347,6 @@ export const resolvers = {
       await Notification.findOneAndUpdate({ _id: notificationId, userId: userAuth.id }, { isRead: true });
       return true;
     },
-    createParkingSpot: async (_, args, context) => {
-      const userAuth = await checkAuth(context);
-      checkRole(userAuth, ['ADMIN']);
-      return await ParkingSpot.create(args);
-    },
-    updateParkingSpot: async (_, { id, status }, context) => {
-      const userAuth = await checkAuth(context);
-      checkRole(userAuth, ['ADMIN']);
-      return await ParkingSpot.findByIdAndUpdate(id, { status }, { returnDocument: 'after' });
-    }
   },
 
   // Field resolvers para mapear _id → id y relaciones
@@ -274,9 +365,15 @@ export const resolvers = {
   Reservation: {
     id: (parent) => parent._id.toString(),
     spot: async (parent) => {
-      return await ParkingSpot.findById(parent.spotId);
+      return await ParkingSpot.findById(parent.spotId).populate('lotId');
     },
     vehicle: async (parent) => {
+      if (parent.vehicleSnapshot && parent.vehicleId) {
+        const snapshot = typeof parent.vehicleSnapshot.toObject === 'function'
+          ? parent.vehicleSnapshot.toObject()
+          : parent.vehicleSnapshot;
+        return { _id: parent.vehicleId._id || parent.vehicleId, ...snapshot };
+      }
       return parent.vehicleId ? await Vehicle.findById(parent.vehicleId) : null;
     }
   },

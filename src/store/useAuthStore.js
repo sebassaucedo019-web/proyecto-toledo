@@ -2,10 +2,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { graphqlRequest, GraphQLError } from '../api/graphqlClient';
 import { isInstitutionalEmail, institutionalEmailHint } from '../api/institutionalEmail';
-import { LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION, VERIFY_EMAIL, RESEND_CODE } from '../api/operations';
+import { LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION } from '../api/operations';
 
 function checkAccount(user) {
-  if (!user?.id || !user.isActive || !user.emailVerified || !isInstitutionalEmail(user.email)) {
+  if (!user?.id || !user.isActive || !isInstitutionalEmail(user.email)) {
     throw new GraphQLError('Se necesita una cuenta institucional activa.', 'UNAUTHENTICATED');
   }
   const { firstName, lastName, phone, controlNumber, ...account } = user;
@@ -16,31 +16,20 @@ export const useAuthStore = create(persist((set, get) => ({
   token: null,
   user: null,
   logout: () => set({ token: null, user: null }),
-  async resendCode(email) {
-    const response = await graphqlRequest({ query: RESEND_CODE, variables: { email } });
-    if (!response.requestVerificationCode) throw new Error('No se pudo reenviar el código.');
-  },
   async authenticate(mode, values) {
+    if (!['login', 'register'].includes(mode)) throw new Error('Acción de acceso no válida.');
     const email = values.email.trim().toLowerCase();
     if (!isInstitutionalEmail(email)) throw new Error(institutionalEmailHint);
-    const query = { login: LOGIN_MUTATION, register: REGISTER_MUTATION, verifyEmail: VERIFY_EMAIL }[mode];
-    const input = { ...values, email };
+    const query = mode === 'register' ? REGISTER_MUTATION : LOGIN_MUTATION;
     let result;
     try {
-      const response = await graphqlRequest({ query, variables: input });
+      const response = await graphqlRequest({ query, variables: { ...values, email } });
       result = response[mode];
     } catch (error) {
-      if (error.code === 'EMAIL_NOT_VERIFIED' && mode !== 'verifyEmail') return false;
       if (mode === 'login' && error.code === 'UNAUTHENTICATED') throw new Error('Correo o contraseña incorrectos.');
       throw error;
     }
-    if (mode === 'register') return false;
-    if (mode === 'verifyEmail') {
-      if (result !== true) throw new Error('No pudimos verificar tu correo.');
-      return 'verified';
-    }
     if (!result?.token) throw new Error('No se recibió una sesión válida. Vuelve a intentarlo.');
-    // La ruta protegida valida el token con me antes de dibujar el panel.
     set({ token: result.token, user: null });
     return true;
   },

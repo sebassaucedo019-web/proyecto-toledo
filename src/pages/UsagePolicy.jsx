@@ -7,7 +7,7 @@ const policies = [
   ['Cuenta personal', 'Usa tu correo institucional. Mantén tu contraseña en privado y cierra sesión al terminar en una computadora compartida.'],
   ['Uso del estacionamiento', 'Registra únicamente vehículos que puedas utilizar. Si tus planes cambian, cancela tu reserva para liberar el cajón. Respeta la señalización y los espacios accesibles.'],
   ['Pases de acceso', 'Muestra tu QR solo al personal autorizado. Si vence, solicita uno nuevo desde tu reserva. Las indicaciones del plantel tienen prioridad.'],
-  ['Uso de datos', 'Tu perfil y tus reservaciones se consultan con tu sesión. El lector procesa las imágenes en el dispositivo y envía solo el código para validarlo. En la demo usa datos ficticios.'],
+  ['Uso de datos', 'Tu perfil y tus reservaciones se consultan con tu sesión. El lector procesa las imágenes en el dispositivo y envía solo el código para validarlo.'],
 ];
 
 export default function UsagePolicy() {

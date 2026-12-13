@@ -7,7 +7,11 @@ import { config } from './config/env.js';
 import { typeDefs } from './graphql/typeDefs/index.js';
 import { resolvers } from './graphql/resolvers/index.js';
 import Reservation from './models/Reservation.js';
+import ParkingSpot from './models/ParkingSpot.js';
+import ParkingLot from './models/ParkingLot.js';
+import CampusLocation from './models/CampusLocation.js';
 import { expireReservations } from './services/expiration.js';
+import mongoose from 'mongoose';
 
 const app = express();
 app.use(cors({ origin: config.frontendOrigins, credentials: true }));
@@ -31,16 +35,21 @@ app.use('/graphql', expressMiddleware(server, {
   context: async ({ req }) => ({ req }),
 }));
 
+app.get('/health', (_, res) => {
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({ status: connected ? 'ok' : 'database_unavailable' });
+});
+
 await connectDB();
 // No aceptar solicitudes antes de que la restricción de reservas esté vigente.
 try {
-  await Reservation.createIndexes();
+  await Promise.all([Reservation.createIndexes(), ParkingSpot.createIndexes(), ParkingLot.createIndexes(), CampusLocation.createIndexes()]);
 } catch (error) {
-  console.error('No se creó el índice de reservas. Revisa si hay reservas vigentes duplicadas.', error.code);
+  console.error('No se pudieron validar los índices de reservas y cajones. Revisa registros duplicados.', error.code);
   throw error;
 }
 
-app.listen(config.port, () => {
+app.listen(config.port, process.env.PARKSMART_HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1'), () => {
   console.log('Servidor GraphQL listo en http://localhost:' + config.port + '/graphql');
 });
 

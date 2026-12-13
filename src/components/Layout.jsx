@@ -28,7 +28,6 @@ export function Header() {
           <NavLink to="/" end>Inicio</NavLink>
           <Link to="/#como-funciona">Cómo funciona</Link>
           <NavLink to="/quienes-somos">Quiénes somos</NavLink>
-          <Link className="mobile-only" to="/vista-previa">Explorar demo</Link>
           {!signedIn && <Link className="mobile-only" to="/registro">Crear cuenta</Link>}
         </nav>
         <div className="header-actions">
@@ -48,7 +47,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container footer-inner">
         <Brand />
-        <span>Proyecto académico · CBTis 122</span>
+        <span>Estacionamiento · CBTis 122</span>
         <nav aria-label="Enlaces legales">
           <Link to="/terminos">Términos</Link>
           <Link to="/condiciones">Condiciones</Link>

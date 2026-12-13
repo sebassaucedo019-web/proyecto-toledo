@@ -5,11 +5,8 @@ import mongoose from 'mongoose';
 import { ApolloServer } from '@apollo/server';
 
 jest.setTimeout(180000);
-const inbox = new Map();
-const deliver = jest.fn(async (email, code) => inbox.set(email, code));
-jest.unstable_mockModule('../src/services/emailService.js', () => ({ sendVerificationEmail: deliver }));
 
-let db, api, guard, student, lot;
+let db, api, guard, student, admin, lot, studentVehicle;
 const domain = 'campus.example.invalid';
 const password = randomBytes(14).toString('hex');
 const address = (name) => name + '@' + domain;
@@ -31,20 +28,14 @@ const login = (name) =>
   });
 const signup = (name) =>
   run(
-    'mutation($user:String!,$email:String!,$password:String!){register(username:$user,email:$email,password:$password,name:"Prueba",lastName:"Local"){token user{id emailVerified}}}',
+    'mutation($user:String!,$email:String!,$password:String!){register(username:$user,email:$email,password:$password,name:"Prueba",lastName:"Local"){token user{id}}}',
     { user: name, email: address(name), password },
   );
-const verify = (name, code) =>
-  run('mutation($email:String!,$code:String!){verifyEmail(email:$email,token:$code)}', {
-    email: address(name),
-    code,
-  });
-const resend = (name) =>
-  run('mutation($email:String!){requestVerificationCode(email:$email)}', { email: address(name) });
 const place = (number) =>
   mongoose.models.ParkingSpot.create({ lotId: lot.id, spotNumber: number, zone: 'A' });
 const reserve = (spot) =>
-  run('mutation($spot:ID!){createReservation(spotId:$spot){id}}', { spot: spot.id }, student);
+  run('mutation($spot:ID!,$vehicle:ID!){createReservation(spotId:$spot,vehicleId:$vehicle){id}}',
+    { spot: spot.id, vehicle: studentVehicle.id }, student);
 const cancel = (id) => run('mutation($id:ID!){cancelReservation(reservationId:$id)}', { id }, student);
 const issue = async (id) =>
   (await run('mutation($id:ID!){generateAccessQr(reservationId:$id){qrData expiresAt}}', { id }, student))
@@ -63,8 +54,6 @@ beforeAll(async () => {
     MONGODB_URI: uri,
     JWT_SECRET: randomBytes(32).toString('hex'),
     INSTITUTIONAL_EMAIL_DOMAIN: domain,
-    MAX_VERIFICATION_ATTEMPTS: '3',
-    VERIFICATION_CODE_TTL_MINUTES: '15',
     QR_TTL_MINUTES: '15',
     RESERVATION_TTL_MINUTES: '30',
   });
@@ -75,7 +64,7 @@ beforeAll(async () => {
   api = new ApolloServer({ typeDefs, resolvers });
   await api.start();
   lot = await mongoose.models.ParkingLot.create({ name: 'Pruebas', totalSpots: 8 });
-  for (const role of ['STUDENT', 'GUARD']) {
+  for (const role of ['STUDENT', 'GUARD', 'ADMIN']) {
     await mongoose.models.User.create({
       name: 'Prueba',
       lastName: 'Local',
@@ -83,11 +72,15 @@ beforeAll(async () => {
       username: role,
       email: address(role),
       password,
-      emailVerified: true,
     });
   }
+  admin = (await login('ADMIN')).data.login.token;
   guard = (await login('GUARD')).data.login.token;
   student = (await login('STUDENT')).data.login.token;
+  const studentAccount = await mongoose.models.User.findOne({ role: 'STUDENT' });
+  studentVehicle = await mongoose.models.Vehicle.create({
+    userId: studentAccount._id, brand: 'Nissan', model: 'Versa', color: 'Azul', plates: 'TEST-01',
+  });
 });
 
 afterAll(async () => {
@@ -96,42 +89,85 @@ afterAll(async () => {
   await db?.stop();
 });
 
-test('registro sin sesión, verificación de un solo uso e inicio de sesión', async () => {
+test('registro institucional crea la cuenta y sesión sin código', async () => {
   const result = await signup('alumno');
-  expect(result.data.register.token).toBeNull();
-  expect(result.data.register.user.emailVerified).toBe(false);
-  const code = inbox.get(address('alumno'));
-  expect(code).toMatch(/^\d{6}$/);
-  expect(codeOf(await login('alumno'))).toBe('EMAIL_NOT_VERIFIED');
-  expect((await verify('alumno', code)).data.verifyEmail).toBe(true);
-  expect((await verify('alumno', code)).errors).toBeDefined();
+  expect(result.errors).toBeUndefined();
+  expect(result.data.register.token).toBeTruthy();
   expect((await login('alumno')).data.login.user.id).toBe(result.data.register.user.id);
 });
 
-test('límite de intentos, reenvío y expiración', async () => {
-  await signup('prueba');
-  const email = address('prueba');
-  const original = inbox.get(email);
-  expect(codeOf(await resend('prueba'))).toBe('TOO_MANY_REQUESTS');
-  const other = original === '111111' ? '222222' : '111111';
-  for (let i = 0; i < 3; i++) expect((await verify('prueba', other)).errors).toBeDefined();
-  expect((await verify('prueba', original)).errors).toBeDefined();
-  await mongoose.models.User.updateOne({ email }, { verificationSentAt: new Date(Date.now() - 65000) });
-  expect((await resend('prueba')).data.requestVerificationCode).toBe(true);
-  const next = inbox.get(email);
-  expect(next).toMatch(/^\d{6}$/);
-  await mongoose.models.User.updateOne({ email }, { verificationCodeExpires: new Date(Date.now() - 1000) });
-  expect(codeOf(await verify('prueba', next))).toBe('VERIFICATION_EXPIRED');
+test('registro y acceso rechazan correos fuera del dominio institucional', async () => {
+  const registration = await run(
+    'mutation($user:String!,$email:String!,$password:String!){register(username:$user,email:$email,password:$password,name:"Prueba",lastName:"Local"){token}}',
+    { user: 'externo', email: 'externo@example.com', password },
+  );
+  expect(codeOf(registration)).toBe('EMAIL_NOT_ALLOWED');
+  const loginAttempt = await run(
+    'mutation($email:String!,$password:String!){login(email:$email,password:$password){token}}',
+    { email: 'externo@example.com', password },
+  );
+  expect(codeOf(loginAttempt)).toBe('EMAIL_NOT_ALLOWED');
 });
 
-test('un fallo de correo permite reintentar desde el inicio de sesión', async () => {
-  deliver.mockRejectedValueOnce(new Error('Servicio no disponible'));
-  expect(codeOf(await signup('recuperar'))).toBe('EMAIL_SEND_FAILED');
-  expect(codeOf(await login('recuperar'))).toBe('EMAIL_NOT_VERIFIED');
-  expect((await verify('recuperar', inbox.get(address('recuperar')))).data.verifyEmail).toBe(true);
+test('una cuenta antigua entra sin requerir verificación por código', async () => {
+  await mongoose.models.User.create({
+    name: 'Pendiente', lastName: 'Anterior', username: 'pendiente', email: address('pendiente'),
+    password,
+  });
+  const result = await login('pendiente');
+  expect(result.data.login.token).toBeTruthy();
+  expect((await mongoose.models.User.findOne({ username: 'pendiente' })).isActive).toBe(true);
 });
 
-test('dos confirmaciones simultáneas conservan una sola reserva y un solo lugar ocupado por la reserva', async () => {
+test('el alumno guarda su horario y obtiene un cajón libre asociado al aula', async () => {
+  const classes = [{ subject: 'Matemáticas', roomCode: 'J24', dayOfWeek: 0, startTime: '07:30', endTime: '08:30' }];
+  const saved = await run(
+    'mutation($term:String!,$group:String!,$classes:[ScheduleEntryInput!]!){updateMySchedule(term:$term,group:$group,classes:$classes){term group classes{subject roomCode dayOfWeek startTime endTime}}}',
+    { term: '2026-1', group: '2A', classes },
+    student,
+  );
+  expect(saved.data.updateMySchedule.group).toBe('2A');
+  expect(saved.data.updateMySchedule.classes[0].roomCode).toBe('J24');
+
+  const spot = await place('REC-01');
+  const mapped = await run(
+    'mutation($code:String!,$name:String!,$lot:ID!,$zone:String!){mapCampusLocation(code:$code,name:$name,lotId:$lot,zone:$zone){code zone lotId{id}}}',
+    { code: 'J24', name: 'Aula J24', lot: lot.id, zone: 'A' },
+    admin,
+  );
+  expect(mapped.data.mapCampusLocation.code).toBe('J24');
+  const recommendation = await run(
+    'query($room:String!){parkingRecommendation(roomCode:$room){roomCode locationName zone spot{id spotNumber zone lotId{id}}}}',
+    { room: 'J24' },
+    student,
+  );
+  expect(recommendation.data.parkingRecommendation.spot.id).toBe(spot.id);
+  expect(recommendation.data.parkingRecommendation.spot.zone).toBe('A');
+});
+
+test('el backend rechaza clases traslapadas en el horario', async () => {
+  const result = await run(
+    'mutation($classes:[ScheduleEntryInput!]!){updateMySchedule(term:"2026-1",group:"2A",classes:$classes){group}}',
+    { classes: [
+      { subject: 'Una', roomCode: 'A6', dayOfWeek: 1, startTime: '08:00', endTime: '09:00' },
+      { subject: 'Dos', roomCode: 'B12', dayOfWeek: 1, startTime: '08:30', endTime: '09:30' },
+    ] },
+    student,
+  );
+  expect(codeOf(result)).toBe('SCHEDULE_CONFLICT');
+});
+
+test('la simulación de estacionamiento crea exactamente 50 cajones en tres zonas y se puede repetir sin duplicar', async () => {
+  const { seedDemoParking } = await import('../src/scripts/seedParking.js');
+  const first = await seedDemoParking();
+  const second = await seedDemoParking();
+  expect(first.spots).toBe(50);
+  expect(first.lot.zones).toEqual(['Norte', 'Central', 'Talleres']);
+  expect(second.spots).toBe(50);
+  expect(await mongoose.models.CampusLocation.countDocuments({ lotId: first.lot._id })).toBe(3);
+  expect(await mongoose.models.ParkingSpot.countDocuments({ lotId: first.lot._id, status: 'AVAILABLE' })).toBe(50);
+});
+test('dos reservas simultáneas conservan un solo espacio ocupado', async () => {
   const spots = await Promise.all([place('A-01'), place('A-02')]);
   const results = await Promise.all(spots.map(reserve));
   const ok = results.filter((r) => r.data?.createReservation);
@@ -142,6 +178,40 @@ test('dos confirmaciones simultáneas conservan una sola reserva y un solo lugar
   );
   expect(states.sort()).toEqual(['AVAILABLE', 'RESERVED']);
   expect((await cancel(ok[0].data.createReservation.id)).data.cancelReservation).toBe(true);
+});
+
+test('el servidor exige vehículo y persiste una copia de la placa para el historial', async () => {
+  const spot = await place('A-00');
+  expect(codeOf(await run('mutation($spot:ID!){createReservation(spotId:$spot){id}}', { spot: spot.id }, student)))
+    .toBe('VEHICLE_REQUIRED');
+  const created = (await reserve(spot)).data.createReservation;
+  await mongoose.models.Vehicle.updateOne({ _id: studentVehicle._id }, { plates: 'TEST-02' });
+  const historyQuery = 'query{myActiveReservation{vehicle{id plates}spot{lotId{name}}}}';
+  const result = await run(historyQuery, {}, student);
+  expect(result.data.myActiveReservation.vehicle.id).toBe(studentVehicle.id);
+  expect(result.data.myActiveReservation.vehicle.plates).toBe('TEST-01');
+  expect(result.data.myActiveReservation.spot.lotId.name).toBe('Pruebas');
+  expect((await cancel(created.id)).data.cancelReservation).toBe(true);
+});
+
+test('dos administradores no pueden duplicar un cajón en el mismo lugar', async () => {
+  const lot = await mongoose.models.ParkingLot.create({ name: 'Zona sin duplicados', zones: ['A'] });
+  const mutation = 'mutation($id:ID!){createParkingSpot(lotId:$id,zone:"A",spotNumber:"A-99",type:"STANDARD"){id}}';
+  const results = await Promise.all([run(mutation, { id: lot.id }, admin), run(mutation, { id: lot.id }, admin)]);
+  expect(results.filter(result => result.data?.createParkingSpot)).toHaveLength(1);
+  expect(results.map(codeOf)).toContain('SPOT_EXISTS');
+  expect(await mongoose.models.ParkingSpot.countDocuments({ lotId: lot.id, zone: 'A', spotNumber: 'A-99' })).toBe(1);
+});
+
+test('cajones de estacionamientos inactivos no aparecen ni se reservan', async () => {
+  const totalBefore = JSON.parse((await run('{parkingStatistics}')).data.parkingStatistics).total;
+  const closed = await mongoose.models.ParkingLot.create({ name: 'Cerrado', isActive: false, zones: ['X'] });
+  const spot = await mongoose.models.ParkingSpot.create({ lotId: closed.id, zone: 'X', spotNumber: 'X-01' });
+  const data = await run('{availableSpots{id} parkingStatistics}', {}, student);
+  expect(data.data.availableSpots.some(item => item.id === spot.id)).toBe(false);
+  const after = JSON.parse(data.data.parkingStatistics);
+  expect(after.total).toBe(totalBefore);
+  expect(codeOf(await reserve(spot))).toBe('SPOT_UNAVAILABLE');
 });
 
 test('el pase renovado reemplaza al anterior y dos lectores registran una sola entrada', async () => {
@@ -185,4 +255,68 @@ test('una reserva vencida no permite entrar y libera su lugar una sola vez', asy
   const { expireReservations } = await import('../src/services/expiration.js');
   expect((await Promise.all([expireReservations(), expireReservations()])).sort()).toEqual([0, 1]);
   expect((await mongoose.models.ParkingSpot.findById(spot.id)).status).toBe('AVAILABLE');
+});
+
+test('sin sesión no se pueden consultar los cajones ni las reservas', async () => {
+  expect(codeOf(await run('{parkingSpots { id }}'))).toBe('UNAUTHENTICATED');
+  expect(codeOf(await run('{activeReservations { id }}', {}, student))).toBe('FORBIDDEN');
+  expect((await run('{activeReservations { id }}', {}, guard)).data.activeReservations).toBeDefined();
+});
+
+test('las zonas y sus cajones se guardan y solo los administra una cuenta autorizada', async () => {
+  const create = 'mutation { createParkingZone(name:"Norte"){id zones} }';
+  expect(codeOf(await run(create, {}, student))).toBe('FORBIDDEN');
+  const {id} = (await run(create, {}, admin)).data.createParkingZone;
+  const add = 'mutation($id: ID!){createParkingSpot(lotId:$id,zone:"Norte",spotNumber:"N-01",type:"STANDARD"){id}}';
+  const spot = (await run(add, {id}, admin)).data.createParkingSpot;
+  expect(codeOf(await run(add, {id}, admin))).toBe('SPOT_EXISTS');
+  const rename = 'mutation($id:ID!){renameParkingZone(lotId:$id,zone:"Norte",name:"Entrada norte"){zones}}';
+  expect((await run(rename,{id},admin)).data.renameParkingZone.zones).toEqual(['Entrada norte']);
+  expect((await mongoose.models.ParkingSpot.findById(spot.id)).zone).toBe('Entrada norte');
+  const totals = JSON.parse((await run('{parkingStatistics}')).data.parkingStatistics);
+  expect(totals.studentAvailable).toBeGreaterThan(0);
+});
+
+test('incidencias de vigilancia visibles en la bitácora', async () => {
+  const save = 'mutation {reportIncident(message:"Mantenimiento de señalización")}';
+  expect(codeOf(await run(save, {}, student))).toBe('FORBIDDEN');
+  expect((await run(save, {}, guard)).data.reportIncident).toBe(true);
+  const log = await run('{accessLogs {action reason}}', {}, admin);
+  expect(log.data.accessLogs.some(row => row.action === 'INCIDENT' && row.reason === 'Mantenimiento de señalización')).toBe(true);
+});
+
+test('solo administración cambia el acceso de otra cuenta, sin modificar el suyo', async () => {
+  await signup('personal');
+  const target = await mongoose.models.User.findOne({email:address('personal')});
+  const change = 'mutation($id:ID!){updateUserRole(userId:$id,role:"GUARD")}';
+  expect(codeOf(await run(change,{id:target.id},student))).toBe('FORBIDDEN');
+  expect((await run(change,{id:target.id},admin)).data.updateUserRole).toBe(true);
+  const adminId = (await mongoose.models.User.findOne({role:'ADMIN'})).id;
+  expect(codeOf(await run(change,{id:adminId},admin))).toBe('FORBIDDEN');
+  const toggle = 'mutation($id:ID!,$active:Boolean!){setUserActive(userId:$id, active:$active)}';
+  await run(toggle,{id:target.id,active:false},admin);
+  expect(codeOf(await login('personal'))).toBe('UNAUTHENTICATED');
+  await run(toggle,{id:target.id,active:true},admin);
+  expect((await login('personal')).data.login.token).toBeTruthy();
+});
+
+test('una cuenta no se puede desactivar con una reserva activa', async () => {
+  const user = await mongoose.models.User.findOne({ role: 'STUDENT' });
+  const spot = await place('A-98');
+  const reservation = (await reserve(spot)).data.createReservation;
+  expect(codeOf(await run('mutation {deactivateUser}', {}, student))).toBe('ACCOUNT_BUSY');
+  expect((await mongoose.models.User.findById(user._id)).isActive).toBe(true);
+  await cancel(reservation.id);
+});
+
+test('el administrador no puede dejar al sistema sin una cuenta administradora activa', async () => {
+  expect(codeOf(await run('mutation {deactivateUser}', {}, admin))).toBe('FORBIDDEN');
+  expect(await mongoose.models.User.countDocuments({ role: 'ADMIN', isActive: true })).toBeGreaterThan(0);
+});
+
+test('el registro no depende de correo saliente', async () => {
+  const result = await signup('sin-correo');
+  expect(result.errors).toBeUndefined();
+  expect(result.data.register.token).toBeTruthy();
+  expect((await login('sin-correo')).data.login.token).toBeTruthy();
 });

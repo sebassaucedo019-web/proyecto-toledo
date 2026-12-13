@@ -1,56 +1,55 @@
 # ParkSmart Campus - Backend
 
-API GraphQL para la gestión de estacionamiento del CBTis 122.
+API GraphQL para gestionar reservas y accesos al estacionamiento del CBTis 122. Consulta el [arranque local](../README.md) para iniciar MongoDB, la API y la interfaz.
+
+En Render, la API usa `PORT` y escucha en `0.0.0.0`; `GET /health` confirma que la API y la conexión con MongoDB están disponibles. El Blueprint de la raíz conecta `FRONTEND_ORIGINS` con el dominio público de la interfaz.
 
 ## Tecnologías
 - Node.js 20+ (ES Modules)
-- Apollo Server & GraphQL
-- MongoDB Atlas & Mongoose
-- JWT & bcryptjs
+- Apollo Server y GraphQL
+- MongoDB Atlas y Mongoose
+- JWT y bcryptjs
 
 ## Instalación
-1. Clona el repositorio y entra a la carpeta `backend`.
+1. Clona el repositorio y entra a `backend`.
 2. Ejecuta `npm ci`.
-3. Copia `.env.example` a `.env` y configura tus variables (especialmente `MONGODB_URI` y `JWT_SECRET`).
+3. Copia `.env.example` a `.env` y configura `MONGODB_URI`, `JWT_SECRET` y el dominio institucional.
 
-## Configuración de MongoDB Atlas
-1. Crea una cuenta en [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
-2. Crea un clúster gratuito (M0).
-3. En "Database Access", crea un usuario con contraseña.
-4. En "Network Access", permite únicamente las direcciones necesarias para el proyecto.
-5. En "Databases", haz clic en "Connect" > "Drivers" y copia la cadena de conexión.
-6. Pégala en tu `.env` reemplazando `<password>` con tu contraseña.
+## MongoDB Atlas
+1. Crea una cuenta y un clúster.
+2. En Database Access, crea un usuario de base de datos.
+3. En Network Access, permite únicamente las direcciones necesarias.
+4. Copia la cadena de conexión del driver y úsala como `MONGODB_URI` en `backend/.env`.
 
-## Correo y acceso
+## Acceso institucional
 
-El servidor necesita `EMAIL_SERVICE`, `EMAIL_USER` y `EMAIL_PASSWORD` para entregar códigos. Usa una cuenta de envío autorizada por el proveedor. Mantén las credenciales en el archivo local `backend/.env`. El dominio `INSTITUTIONAL_EMAIL_DOMAIN` debe coincidir con el configurado en React.
+El registro y el inicio de sesión solo aceptan direcciones del dominio definido en `INSTITUTIONAL_EMAIL_DOMAIN`. No se envían códigos de correo. El sistema valida el dominio escrito, pero no confirma que la persona controle ese buzón. La cuenta queda creada y con sesión iniciada inmediatamente. La contraseña se almacena con hash.
 
-El registro devuelve un usuario pendiente y un token nulo. Al confirmar el correo se puede iniciar sesión para obtener el token. Las cuentas antiguas sin verificar también reciben un código al iniciar sesión. Si el envío falla, vuelve a iniciar sesión con la cuenta ya registrada. No hace falta crearla otra vez.
+Para crear la primera cuenta administradora en una base Atlas, configura `ADMIN_USERNAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` y ejecuta `npm run seed:admin` desde `backend`. En el arranque local, ParkSmart prepara automáticamente la cuenta configurada.
 
-- `verifyEmail(email: String!, token: String!)` recibe el correo y el código de seis dígitos.
-- `requestVerificationCode(email: String!)` permite pedir otro código tras un minuto.
-- Por defecto el código vence a los 15 minutos y admite cinco intentos. Se puede ajustar con `VERIFICATION_CODE_TTL_MINUTES` y `MAX_VERIFICATION_ATTEMPTS`.
+## Reservas y pases
 
-## Reservas existentes y pases
+El servidor crea un índice único para limitar las reservas `ACTIVE` o `CHECKED_IN` a una por usuario. Si la base tiene duplicados, el arranque se detiene para que el responsable los revise; la aplicación no elige qué reservas borrar. Las reservas vencen automáticamente cada minuto.
 
-El arranque crea un índice único para limitar las reservas en estado `ACTIVE` o `CHECKED_IN` a una por usuario. Si ya hay duplicados en una base de datos, el arranque se detiene. Revisa esas reservas con el responsable antes de resolverlas. La aplicación no elige qué reservaciones borrar. El proceso de vencimiento se ejecuta cada minuto.
-
-Al actualizar desde la versión anterior, genera un QR nuevo para cualquier reserva pendiente. La reserva conserva la referencia al último pase emitido. Al renovar, el anterior deja de ser válido inmediatamente.
+Al renovar un pase QR, el anterior deja de ser válido. Para registros anteriores sin pase activo, genera uno nuevo desde la reserva.
 
 ## Pruebas
 
-Ejecuta `npm test` desde `backend`. Jest inicia MongoDB temporal en la máquina local con cuentas ficticias, simula el envío de correo y prueba las operaciones GraphQL. La primera ejecución puede descargar MongoDB 8.0.12. No requiere Atlas ni credenciales reales. La entrega del correo a un buzón real se debe comprobar con la configuración de despliegue.
+Ejecuta `npm test` desde `backend`. Jest usa una base MongoDB temporal y datos aislados de prueba; no necesita Atlas ni credenciales reales.
 
 ## Comandos
-- `npm run dev`: Inicia el servidor en modo desarrollo con Nodemon.
-- `npm run seed:admin`: Crea el usuario administrador inicial.
-- `npm run seed:parking`: Borra los espacios y estacionamientos existentes para cargar datos de prueba. Solo para una base desechable.
-- `npm start`: Inicia el servidor en modo producción.
+- `npm run dev`: inicia la API con Nodemon.
+- `npm run seed:admin`: crea la cuenta administradora inicial.
+- `npm start`: inicia el servidor.
+
+Desde Administración registra las zonas y los cajones reales. El inventario comienza vacío.
 
 ## GraphQL
-Accede a Apollo Sandbox en: http://localhost:4000/graphql
-Para operaciones protegidas, agrega este header en la pestaña "Headers" de Sandbox:
+
+Apollo Sandbox está disponible en `http://localhost:4000/graphql`. Para las operaciones protegidas, agrega el encabezado:
+
 ```json
 {
-  "Authorization": "Bearer TU_TOKEN_JWT_AQUI"
+  "Authorization": "Bearer TU_TOKEN_JWT"
 }
+```

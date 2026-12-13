@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router';
+import { Navigate, Routes, Route, useLocation } from 'react-router';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import QuienesSomos from './pages/QuienesSomos';
@@ -14,7 +14,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const titles = {
   '/': 'Estacionamiento escolar', '/login': 'Iniciar sesión', '/registro': 'Crear cuenta',
   '/quienes-somos': 'Quiénes somos', '/terminos': 'Términos', '/condiciones': 'Condiciones',
-  '/politica-de-uso': 'Política de uso', '/dashboard': 'Mi panel', '/vista-previa': 'Demostración',
+  '/politica-de-uso': 'Política de uso', '/dashboard': 'Mi panel',
 };
 
 export default function App() {
@@ -31,8 +31,8 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
         <Route path="/registro" element={<PublicOnlyRoute><Register /></PublicOnlyRoute>} />
-        <Route path="/dashboard/*" element={<ProtectedRoute><Dashboard key="private" /></ProtectedRoute>} />
-        <Route path="/vista-previa/*" element={<Dashboard key="preview" preview />} />
+        <Route path="/dashboard/*" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/vista-previa/*" element={<Navigate replace to="/dashboard" />} />
         <Route path="/quienes-somos" element={<QuienesSomos />} />
         <Route path="/terminos" element={<Terminos />} />
         <Route path="/condiciones" element={<Condiciones />} />

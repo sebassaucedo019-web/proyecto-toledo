@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DoorOpen, MapPinned, ShieldCheck } from 'lucide-react';
+import { DoorOpen, MapPin, MapPinned, Save, ShieldCheck } from 'lucide-react';
 import { useAction, useParking, useResource, useZone } from '../store/ParkingContext';
 import { Alert, Confirm, Loading, Modal, bookingStatus, formatDate, formatTime, roleName, spotName } from '../components/PanelControls';
 import { spaces } from '../components/ParkingMap';
@@ -67,14 +67,13 @@ function RegisterExit() {
 }
 
 export function Access() {
-  const { preview } = useParking();
   return <div className="account-grid"><Scanner /><div className="card-stack">
-    {preview ? <><ReservationList /><Incident /></> : <RegisterExit />}
+    <RegisterExit /><Incident />
   </div></div>;
 }
 
 function Accounts() {
-  const { user, preview } = useParking();
+  const { user } = useParking();
   const users = useResource('users');
   const [target, setTarget] = useState(null);
   const [search, setSearch] = useState('');
@@ -89,9 +88,9 @@ function Accounts() {
   }
   function confirm() {
     const { person, role } = target;
-    action.run(role ? 'updateUserRole' : 'deactivateUser', { userId: person.id, ...(role && { role }) }, () => {
+    action.run(role ? 'updateUserRole' : 'setUserActive', { userId: person.id, ...(role ? { role } : { active: !person.isActive }) }, () => {
       setTarget(null);
-      setNotice(role ? 'Rol actualizado.' : 'Cuenta desactivada.');
+      setNotice(role ? 'Rol actualizado.' : person.isActive ? 'Cuenta desactivada.' : 'Cuenta reactivada.');
     });
   }
   return <article className="panel-card">
@@ -103,29 +102,28 @@ function Accounts() {
     <Loading resource={users}>
       <p className="my-3">{count} activas · {list.length - count} desactivadas</p>
       <div className="table-wrap"><table>
-        <thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th>{preview && <th>Acción</th>}</tr></thead>
+        <thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead>
         <tbody>{list.map(person => {
           const name = [person.profile?.firstName, person.profile?.lastName].join(' ').trim();
           if (![name, person.username, person.email].join(' ').toLowerCase().includes(search.trim().toLowerCase())) return null;
-          const editable = preview && person.isActive && person.id !== user.id && !['1','2','3'].includes(person.id);
+          const editable = person.id !== user.id && person.role !== 'ADMIN';
           return <tr key={person.id}>
             <td>{name || '—'}</td><td>{person.username}</td><td>{person.email}</td>
-            <td>{editable ? <select aria-label={'Rol de ' + name} value={person.role === 'USER' ? 'STUDENT' : person.role} onChange={event => ask(person, event.target.value)}>
-              {['STUDENT','GUARD','ADMIN'].map(value => <option key={value} value={value}>{roleName[value]}</option>)}
+            <td>{editable && person.isActive ? <select aria-label={'Rol de ' + name} value={person.role === 'USER' ? 'STUDENT' : person.role} onChange={event => ask(person, event.target.value)}>
+              {['STUDENT','GUARD'].map(value => <option key={value} value={value}>{roleName[value]}</option>)}
             </select> : roleName[person.role]}</td>
             <td>{person.isActive ? 'Activa' : 'Desactivada'}</td>
-            {preview && <td>{editable ? <button className="text-link danger-text" onClick={() => ask(person)}>Desactivar</button> : person.id === user.id ? 'Tu cuenta' : '—'}</td>}
+            <td>{editable ? <button className="text-link" onClick={() => ask(person)}>{person.isActive ? 'Desactivar' : 'Reactivar'}</button> : person.id === user.id ? 'Tu cuenta' : '—'}</td>
           </tr>;
         })}</tbody>
       </table></div>
     </Loading>
-    {target && <Confirm title={target.role ? '¿Cambiar el rol?' : '¿Desactivar cuenta?'} text={target.person.username + (target.role ? ' tendrá el rol de ' + roleName[target.role] + '.' : ' perderá el acceso a ParkSmart.')}
-      label={target.role ? 'Cambiar rol' : 'Desactivar'} action={action} onClose={() => setTarget(null)} onConfirm={confirm} />}
+    {target && <Confirm title={target.role ? '¿Cambiar el rol?' : target.person.isActive ? '¿Desactivar cuenta?' : '¿Reactivar cuenta?'} text={target.person.username + (target.role ? ' tendrá el rol de ' + roleName[target.role] + '.' : target.person.isActive ? ' perderá el acceso a ParkSmart.' : ' podrá volver a iniciar sesión.')}
+      label={target.role ? 'Cambiar rol' : target.person.isActive ? 'Desactivar' : 'Reactivar'} action={action} onClose={() => setTarget(null)} onConfirm={confirm} />}
   </article>;
 }
 
 function Inventory() {
-  const { preview } = useParking();
   const [zone, setZone] = useState('');
   const { lots, lot, spots } = useZone(zone);
   const action = useAction();
@@ -139,23 +137,23 @@ function Inventory() {
       action.run('createParkingSpot', { input }, () => open(''));
     } else {
       const creating = editor === 'Zona nueva';
-      const args = { name: values.name.trim(), ...(creating ? {} : { lotId: lot.id }) };
-      action.run(creating ? 'createParkingLot' : 'updateParkingLot', args, result => { setZone(result.id); open(''); });
+      const args = { name: values.name.trim().replace(/\s+/g, ' '), lotId: lot?.lotId, ...(!creating && { zone: lot.zone }) };
+      action.run(creating ? 'createParkingZone' : 'renameParkingZone', args, result => { setZone(JSON.stringify([result.id, args.name])); open(''); });
     }
   }
   return <article className="panel-card">
     <div className="section-head">
       <div className="card-title"><MapPinned size={20} /><h2>Zonas y cajones</h2></div>
-      {preview && <button className="text-link" onClick={() => open('Zona nueva')}>Agregar zona</button>}
+      <button className="text-link" onClick={() => open('Zona nueva')}>Agregar zona</button>
     </div>
     <Loading resource={lots}>
-      {!lot && <p>No hay estacionamientos disponibles.</p>}
+      {!lot && <p>Agrega una zona para empezar a registrar los cajones del estacionamiento.</p>}
       {lot && <>
         <div className="flex flex-wrap gap-3 items-center my-4">
           <select aria-label="Zona" value={lot.id} onChange={event => setZone(event.target.value)}>
             {lots.data.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
-          {preview && <button className="text-link" onClick={() => open('Editar zona')}>Renombrar</button>}
+          {lot.zone && <button className="text-link" onClick={() => open('Editar zona')}>Renombrar</button>}
           <button className="button button-secondary button-small" onClick={() => open('Cajón nuevo')}>Agregar cajón</button>
         </div>
         {!editor && <Alert message={action.error} />}
@@ -176,14 +174,73 @@ function Inventory() {
       <form className="panel-form" onSubmit={save}>
         {editor === 'Cajón nuevo' ? <>
           <label>Número del cajón<input name="number" maxLength={8} required pattern=".*\S.*" /></label>
-          {!preview && !lot?.zone && <label>Zona<input name="zone" required maxLength={45} /></label>}
-          <label>Tipo<select name="type"><option value="STANDARD">General</option><option value={preview ? 'ACCESSIBLE' : 'DISABLED'}>Accesible</option>{!preview && <option value="STAFF">Personal</option>}</select></label>
-        </> : <label>Nombre de zona<input name="name" required pattern=".*\S.*" maxLength={45} defaultValue={editor === 'Editar zona' ? lot?.name : ''} /></label>}
+          {!lot?.zone && <label>Zona<input name="zone" required maxLength={45} /></label>}
+          <label>Tipo<select name="type"><option value="STANDARD">General</option><option value="DISABLED">Accesible</option><option value="STAFF">Personal</option></select></label>
+        </> : <label>Nombre de zona<input name="name" required pattern=".*\S.*" maxLength={45} defaultValue={editor === 'Editar zona' ? lot?.zone : ''} /></label>}
         <Alert message={action.error} />
         <button className="button button-primary" disabled={action.busy}>Guardar</button>
       </form>
     </Modal>}
   </article>;
+}
+
+function LocationMappings() {
+  const locations = useResource('campusLocations');
+  const lots = useResource('parkingLots');
+  const action = useAction();
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [target, setTarget] = useState('');
+  const zones = (lots.data || []).filter(item => item.zone);
+  const selected = zones.find(item => item.id === target);
+  const existing = locations.data?.find(item => item.code === code.trim().toUpperCase());
+
+  function save(event) {
+    event.preventDefault();
+    if (!selected) return;
+    action.run('mapCampusLocation', {
+      input: { code: code.trim().toUpperCase(), name: name.trim(), lotId: selected.lotId, zone: selected.zone },
+    }, () => { setCode(''); setName(''); setTarget(''); });
+  }
+
+  function edit(item) {
+    action.clear();
+    setCode(item.code);
+    setName(item.name);
+    setTarget(JSON.stringify([item.lotId.id, item.zone]));
+  }
+
+  return <div className="card-stack">
+    <article className="panel-card">
+      <div className="card-title"><MapPin size={20} /><h2>Aulas y zonas recomendadas</h2></div>
+      <p>Vincula el código que aparece en el horario con la zona de estacionamiento que queda mejor para esa clase. ParkSmart sugerirá un cajón libre de esa zona.</p>
+      <Loading resource={lots}>
+        {!zones.length ? <div className="empty">Primero registra zonas de estacionamiento.</div> : <form className="panel-form" onSubmit={save}>
+          <div className="pair">
+            <label>Código de aula<input value={code} onChange={event => setCode(event.target.value.toUpperCase())} required maxLength={20} placeholder="J24, LC4, SUM1" /></label>
+            <label>Nombre para mostrar<input value={name} onChange={event => setName(event.target.value)} required maxLength={80} placeholder="Aula J24" /></label>
+          </div>
+          <label>Zona sugerida<select value={target} onChange={event => setTarget(event.target.value)} required>
+            <option value="">Selecciona una zona</option>
+            {zones.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
+          </select></label>
+          <Alert message={action.error} />
+          <button className="button button-primary" disabled={action.busy || !selected}><Save size={17} />{action.busy ? 'Guardando…' : existing ? 'Actualizar vínculo' : 'Guardar vínculo'}</button>
+        </form>}
+      </Loading>
+    </article>
+    <article className="panel-card">
+      <h2>Vínculos registrados</h2>
+      <Loading resource={locations}>
+        {!locations.data?.length && <div className="empty">Aún no hay aulas vinculadas a una zona.</div>}
+        {locations.data?.map(item => <div className="list-item" key={item.id}>
+          <span className="list-icon"><MapPin size={20} /></span>
+          <div className="list-text"><strong>{item.code} · {item.name}</strong><p>{item.lotId?.name} · Zona {item.zone}</p></div>
+          <button className="text-link" onClick={() => edit(item)}>Editar</button>
+        </div>)}
+      </Loading>
+    </article>
+  </div>;
 }
 
 function AccessLog() {
@@ -194,7 +251,8 @@ function AccessLog() {
       {!logs.data?.length && <div className="empty">Sin movimientos registrados.</div>}
       {logs.data?.map(item => <div className="list-item" key={item.id}>
         <div className="list-text">
-          <strong>{item.reason || item.userId?.username || 'Control de acceso'}</strong>
+          <strong>{item.userId?.username || 'Control de acceso'}</strong>
+          {item.reason && <p>{item.reason}</p>}
           {item.spotId && <p>{spotName(item.spotId)}</p>}
           <p>{formatDate(item.createdAt)} · {formatTime(item.createdAt)}</p>
         </div>
@@ -205,10 +263,9 @@ function AccessLog() {
 }
 
 export function Administration() {
-  const { preview } = useParking();
   const stats = useResource('parkingStatistics');
   const [tab, setTab] = useState('Cuentas');
-  const panels = { Cuentas: Accounts, Estacionamiento: Inventory, ...(preview && { Reservas: ReservationList }), Bitácora: AccessLog };
+  const panels = { Cuentas: Accounts, Estacionamiento: Inventory, 'Aulas y zonas': LocationMappings, Reservas: ReservationList, Bitácora: AccessLog };
   const View = panels[tab];
   return <div className="card-stack">
     <Loading resource={stats}>

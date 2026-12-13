@@ -26,7 +26,7 @@ export const checkAuth = async (context) => {
   }
   const token = authHeader.split(' ')[1];
   const payload = verifyToken(token);
-  const user = await User.findOne({ _id: payload.id, isActive: true, emailVerified: true }).select('_id role');
+  const user = await User.findOne({ _id: payload.id, isActive: true }).select('_id role');
   if (!user) throw new GraphQLError('La cuenta requiere iniciar sesión de nuevo.', {
     extensions: { code: 'UNAUTHENTICATED' }
   });

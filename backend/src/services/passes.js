@@ -6,8 +6,7 @@ import { checkAuth, checkRole } from '../utils/auth.js';
 import QRCode from '../models/QRCode.js';
 import Reservation from '../models/Reservation.js';
 import ParkingSpot from '../models/ParkingSpot.js';
-import AccessLog from '../models/AccessLog.js';
-import Notification from '../models/Notification.js';
+import { saveAccessLog, saveNotification } from './activity.js';
 
 const error = (code, message) => new GraphQLError(message, { extensions: { code } });
 const invalid = () => error('INVALID_QR', 'El pase no está vigente.');
@@ -62,10 +61,26 @@ export async function validateAccessQr(_, { qrCode }, context) {
     { status: 'CHECKED_IN' },
   );
   if (!entered) throw invalid();
-  await QRCode.updateOne({ _id: qr._id }, { isValidated: true });
-  await ParkingSpot.updateOne({ _id: booking.spotId }, { status: 'OCCUPIED' });
-  await AccessLog.create({ userId: booking.userId, spotId: booking.spotId, qrId: qr._id, action: 'ENTRY' });
-  await Notification.create({
+  let qrClaimed = false;
+  try {
+    const claimedQr = await QRCode.updateOne({ _id: qr._id, isValidated: false }, { isValidated: true });
+    if (!claimedQr.matchedCount) throw error('QR_ALREADY_USED', 'El pase ya fue utilizado.');
+    qrClaimed = true;
+    const occupied = await ParkingSpot.updateOne(
+      { _id: booking.spotId, status: 'RESERVED' },
+      { status: 'OCCUPIED' },
+    );
+    if (!occupied.matchedCount) throw error('SPOT_UNAVAILABLE', 'No se pudo confirmar la entrada en el cajón.');
+  } catch (cause) {
+    if (qrClaimed) await QRCode.updateOne({ _id: qr._id }, { isValidated: false });
+    await Reservation.updateOne(
+      { _id: booking._id, status: 'CHECKED_IN', currentQrId: qr._id },
+      { status: 'ACTIVE' },
+    );
+    throw cause;
+  }
+  await saveAccessLog({ userId: booking.userId, spotId: booking.spotId, qrId: qr._id, action: 'ENTRY' });
+  await saveNotification({
     userId: booking.userId,
     message: 'Entrada registrada exitosamente.',
     type: 'ENTRY_REGISTERED',

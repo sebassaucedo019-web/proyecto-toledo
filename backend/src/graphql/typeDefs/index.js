@@ -11,7 +11,6 @@ export const typeDefs = `#graphql
     controlNumber: String
     phone: String
     isActive: Boolean!
-    emailVerified: Boolean
   }
 
   type Vehicle {
@@ -26,8 +25,10 @@ export const typeDefs = `#graphql
   type ParkingLot {
     id: ID!
     name: String!
+    demoKey: String
     description: String
     totalSpots: Int!
+    zones: [String!]!
     isActive: Boolean!
   }
 
@@ -38,6 +39,45 @@ export const typeDefs = `#graphql
     zone: String!
     type: String!
     status: String!
+  }
+
+  type ScheduleEntry {
+    id: ID!
+    subject: String!
+    roomCode: String!
+    dayOfWeek: Int!
+    startTime: String!
+    endTime: String!
+  }
+
+  type MySchedule {
+    term: String!
+    group: String!
+    classes: [ScheduleEntry!]!
+  }
+
+  input ScheduleEntryInput {
+    subject: String!
+    roomCode: String!
+    dayOfWeek: Int!
+    startTime: String!
+    endTime: String!
+  }
+
+  type CampusLocation {
+    id: ID!
+    code: String!
+    name: String!
+    lotId: ParkingLot!
+    zone: String!
+  }
+
+  type ParkingRecommendation {
+    roomCode: String!
+    locationName: String!
+    lotName: String!
+    zone: String!
+    spot: ParkingSpot
   }
 
   type Reservation {
@@ -70,6 +110,7 @@ export const typeDefs = `#graphql
     spotId: ParkingSpot
     qrId: ID
     action: String!
+    reason: String
     timestamp: DateTime!
   }
 
@@ -95,15 +136,23 @@ export const typeDefs = `#graphql
     myNotifications: [Notification!]!
     parkingStatistics: String
     accessLogs: [AccessLog!]!
+    activeReservations: [Reservation!]!
+    mySchedule: MySchedule!
+    parkingRecommendation(roomCode: String!): ParkingRecommendation
+    campusLocations: [CampusLocation!]!
   }
 
   type Mutation {
     register(name: String!, lastName: String!, username: String!, email: String!, password: String!, controlNumber: String, phone: String): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
-    verifyEmail(email: String!, token: String!): Boolean!
-    requestVerificationCode(email: String!): Boolean!
     updateMyProfile(name: String, lastName: String, phone: String, controlNumber: String): User!
+    updateMySchedule(term: String!, group: String!, classes: [ScheduleEntryInput!]!): MySchedule!
     deactivateUser: Boolean!
+    setUserActive(userId: ID!, active: Boolean!): Boolean!
+    updateUserRole(userId: ID!, role: String!): Boolean!
+    reportIncident(message: String!): Boolean!
+    createParkingZone(lotId: ID, name: String!): ParkingLot!
+    renameParkingZone(lotId: ID!, zone: String!, name: String!): ParkingLot!
     registerVehicle(brand: String!, model: String!, color: String!, plates: String!, type: String!): Vehicle!
     updateVehicle(id: ID!, brand: String, model: String, color: String, plates: String): Vehicle!
     deleteVehicle(id: ID!): Boolean!
@@ -115,5 +164,6 @@ export const typeDefs = `#graphql
     markNotificationAsRead(notificationId: ID!): Boolean!
     createParkingSpot(lotId: ID!, spotNumber: String!, zone: String!, type: String!): ParkingSpot!
     updateParkingSpot(id: ID!, status: String!): ParkingSpot!
+    mapCampusLocation(code: String!, name: String!, lotId: ID!, zone: String!): CampusLocation!
   }
 `;

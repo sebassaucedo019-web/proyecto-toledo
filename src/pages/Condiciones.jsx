@@ -4,10 +4,10 @@ import { Header, Footer } from '../components/Layout';
 import './InfoPages.css';
 
 const sections = [
-  { title: 'Explora el flujo completo', body: 'Desde el inicio puedes conocer el proyecto, crear una cuenta institucional o iniciar sesión y abrir tu panel personal. Cerrar sesión termina la sesión activa y te lleva de regreso al inicio.' },
-  { title: 'Mapa conceptual', body: 'El diagrama de cajones sirve para presentar la propuesta visual. No es el plano del plantel y sus colores no reportan ocupación ni disponibilidad real.' },
-  { title: 'Datos para la práctica', body: 'Usa datos propios solo en el entorno local y no incluyas contraseñas, tokens o información sensible en capturas. Los datos de ejemplo no corresponden a vehículos ni personas reales.' },
-  { title: 'Disponibilidad del prototipo', body: 'Si el servicio no está disponible, puedes explorar la demo sin cuenta. Las reservas de ejemplo se pierden al recargar o salir y no autorizan el uso de un cajón.' },
+  { title: 'Acceso institucional', body: 'Necesitas una dirección con el dominio institucional permitido. Los permisos de estudiante, guardia y administración dependen de tu cuenta.' },
+  { title: 'Estado de la reserva', body: 'Tu reserva queda registrada cuando aparece en tu panel. Si no registras la entrada antes de la hora indicada, el sistema libera el cajón.' },
+  { title: 'Uso de datos', body: 'El sistema guarda tus datos de cuenta, vehículos, reservas y movimientos de acceso. No compartas tu contraseña ni tu pase QR.' },
+  { title: 'Interrupciones', body: 'Si pierdes la conexión, vuelve a consultar tu panel antes de repetir una operación. Acude al personal del estacionamiento si necesitas ayuda al entrar o salir.' },
 ];
 
 export default function Condiciones() {
@@ -19,11 +19,11 @@ export default function Condiciones() {
         <div className="info-document-layout">
           <header className="info-document-header">
             <span className="info-document-icon"><CircleCheck size={26} aria-hidden="true" /></span>
-            <span className="eyebrow">ANTES DE EXPLORAR</span>
+            <span className="eyebrow">CUENTAS Y RESERVAS</span>
             <h1>Condiciones<br />del servicio</h1>
-            <p className="info-lead">Qué puedes hacer en el prototipo y qué esperar de la demostración.</p>
-            <span className="info-document-tag">Versión académica · 2026</span>
-            <aside className="info-note"><strong>Tu recorrido, sin complicaciones</strong><p>El botón de regreso al inicio siempre está a tu alcance.</p></aside>
+            <p className="info-lead">Cómo se confirma tu reserva y qué hacer si pierdes la conexión.</p>
+            <span className="info-document-tag">ParkSmart Campus · CBTis 122</span>
+            <aside className="info-note"><strong>Al terminar</strong><p>Si utilizas un equipo compartido, recuerda cerrar tu sesión.</p></aside>
           </header>
           <div className="info-document-content">
             {sections.map((section, index) => <section className="info-document-section" key={section.title}><span className="info-section-number">0{index + 1}</span><div><h2>{section.title}</h2><p>{section.body}</p></div></section>)}

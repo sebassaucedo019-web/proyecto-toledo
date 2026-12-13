@@ -5,7 +5,7 @@ import { Alert, Confirm, Loading, Modal, bookingStatus, formatDate, formatTime, 
 import { useAction, useParking, useResource } from '../store/ParkingContext';
 
 export function Account() {
-  const { user, preview } = useParking();
+  const { user } = useParking();
   const action = useAction();
   const [saved, setSaved] = useState(false);
   const { firstName, lastName, phone } = user.profile || {};
@@ -34,7 +34,7 @@ export function Account() {
         <label>Teléfono (opcional)<input name="phone" type="tel" defaultValue={phone} autoComplete="tel" maxLength={20} /></label>
         <label>Número de control (opcional)<input name="controlNumber" defaultValue={user.profile?.controlNumber} maxLength={24} /></label>
         <Alert message={action.error} />
-        {saved && <Alert success message={preview ? 'Perfil actualizado solo en esta demo.' : 'Guardamos tus cambios.'} />}
+        {saved && <Alert success message="Guardamos tus cambios." />}
         <button className="button button-primary" disabled={action.busy}><Save size={17} /> {action.busy ? 'Guardando…' : 'Guardar cambios'}</button>
       </form>
     </article>

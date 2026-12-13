@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { QRCodeSVG } from 'qrcode.react';
-import { ArrowRight, BadgeCheck, CarFront, Clock3, MapPin, MapPinned, Navigation, QrCode, ScanLine, Ticket } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Building2, CarFront, Clock3, MapPin, MapPinned, Navigation, QrCode, ScanLine, Ticket } from 'lucide-react';
 import { directions } from '../components/Layout';
 import ParkingMap from '../components/ParkingMap';
+import CampusOverview from '../components/CampusOverview';
 import { useParking, useResource, useAction, useZone } from '../store/ParkingContext';
 import { Alert, Confirm, Loading, Modal, formatTime, spotName } from '../components/PanelControls';
+import { nextClass } from '../utils/schedule';
 
 function DigitalPass({ booking, onRefresh }) {
   const action = useAction();
-  const { pass, preview } = useParking();
+  const { pass } = useParking();
   const [now, setNow] = useState(Date.now);
   const inside = booking.status === 'CHECKED_IN';
   const ticket = pass?.reservationId === booking.id ? pass : null;
@@ -29,9 +31,9 @@ function DigitalPass({ booking, onRefresh }) {
   if (expired) return <div className="pass-message"><Clock3 /><strong>Tu reservación venció</strong><p>Si sigue activa, cancélala para liberar el cajón.</p><button className="text-link" onClick={onRefresh}>Actualizar</button></div>;
   return <>
     {remaining > 0 ? <div className="qr-area">
-      <QRCodeSVG title={preview ? 'Pase de muestra sin validez' : 'Pase personal de acceso'} value={ticket.token} size={236} level="M" marginSize={4} />
+      <QRCodeSVG title="Pase personal de acceso" value={ticket.token} size={236} level="M" marginSize={4} />
       <strong><Clock3 size={16} /> Vence en {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</strong>
-      <p>{preview ? 'Cambia a Guardia en la barra de demo para simular la entrada.' : 'Muestra este pase al personal de acceso. Es de un solo uso.'}</p>
+      <p>Muestra este pase al personal de acceso. Es de un solo uso.</p>
     </div> : <>
       <p>{ticket ? 'Tu pase venció. Genera otro mientras tu reserva esté activa.' : 'Genera tu pase cuando estés cerca de la entrada.'}</p>
       <button className="button button-primary w-full" disabled={action.busy} onClick={() => action.run('generateAccessQr', { reservationId: booking.id })}><QrCode size={18} />{action.busy ? 'Generando…' : 'Generar pase QR'}</button>
@@ -68,7 +70,7 @@ function Reservation({ booking }) {
 }
 
 function Book({ spot, onBooked }) {
-  const { base, preview } = useParking();
+  const { base } = useParking();
   const cars = useResource('myVehicles');
   const [vehicleId, setVehicleId] = useState('');
   const [confirm, setConfirm] = useState(false);
@@ -97,25 +99,62 @@ function Book({ spot, onBooked }) {
       <div className="summary-row"><MapPin size={19} />{spotName(spot)}</div>
       <div className="summary-row"><CarFront size={19} />{vehicle.brand} {vehicle.model} · {vehicle.plate}</div>
       {spot.type === 'ACCESSIBLE' && <p>Este espacio está destinado a personas con movilidad reducida.</p>}
-      <p>{preview ? 'Esta reserva de ejemplo dura 30 minutos y solo funciona en la demo.' : 'Revisa tu selección. Al confirmar podrás generar tu pase de entrada.'}</p>
+      <p>Revisa tu selección. Al confirmar podrás generar tu pase de entrada.</p>
       <Alert message={action.error} />
       <button className="button button-primary w-full mt-5" disabled={action.busy} onClick={reserve}>{action.busy ? 'Reservando…' : 'Confirmar reserva'}</button>
     </Modal>}
   </article>;
 }
 
+function ParkingSuggestion({ schedule, upcoming, recommendation, base, onChoose }) {
+  if (schedule.loading && !schedule.data) return <article className="panel-card">Buscando tu próxima clase…</article>;
+  if (!schedule.data?.classes?.length) return <article className="panel-card suggestion-card">
+    <div className="card-title"><Building2 size={20} /><h2>Recomendación por horario</h2></div>
+    <p>Agrega tus clases para sugerirte una zona cercana a tu aula.</p>
+    <Link className="text-link" to={base + '/horario'}>Configurar mi horario <ArrowRight size={16} /></Link>
+  </article>;
+  if (!upcoming) return <article className="panel-card suggestion-card"><h2>Recomendación por horario</h2><p>No hay clases próximas en tu horario registrado.</p></article>;
+  if (recommendation.error) return <Alert message={recommendation.error} />;
+  if (recommendation.loading && !recommendation.data) return <article className="panel-card">Buscando cajón para {upcoming.roomCode}…</article>;
+  if (!recommendation.data) return <article className="panel-card suggestion-card">
+    <div className="card-title"><Building2 size={20} /><h2>Recomendación por horario</h2></div>
+    <p>Tu próxima clase es {upcoming.subject}, {upcoming.dayName} a las {upcoming.startTime}, en {upcoming.roomCode}.</p>
+    <Alert message={`El aula ${upcoming.roomCode} todavía no está vinculada a una zona. El administrador puede configurarla en “Aulas y zonas”.`} />
+  </article>;
+  const data = recommendation.data;
+  return <article className="panel-card suggestion-card">
+    <div className="card-title"><Building2 size={20} /><h2>Cajón sugerido</h2></div>
+    <p>{upcoming.subject} · {upcoming.dayName} {upcoming.startTime} · {data.locationName}</p>
+    {data.spot ? <>
+      <div className="choice"><MapPin size={20} /><div><small>{data.lotName} · Zona {data.zone}</small><strong>Cajón {data.spot.number}</strong></div></div>
+      <p>La zona está vinculada a tu aula. Confirma que el cajón siga libre antes de reservar.</p>
+      <button className="button button-secondary w-full" onClick={onChoose}>Ver cajón sugerido</button>
+    </> : <Alert message={`No hay cajones libres en la zona ${data.zone}, vinculada a ${data.locationName}.`} />}
+  </article>;
+}
+
 export default function Parking({ passOnly = false, staff = false }) {
-  const { base, refresh, preview } = useParking();
+  const { base, refresh } = useParking();
   const [zone, setZone] = useState('');
   const [selected, setSelected] = useState(null);
   const { lot, lots, spots } = useZone(zone, !passOnly);
+  const demoZones = (lots.data || []).filter(item => item.demoKey);
   const active = useResource('myActiveReservation', {}, !staff);
+  const booking = active.data;
+  const schedule = useResource('mySchedule', {}, !staff && !passOnly && !booking);
+  const upcoming = nextClass(schedule.data?.classes);
+  const recommendation = useResource('parkingRecommendation', { roomCode: upcoming?.roomCode || '' }, !!upcoming && !staff && !passOnly && !booking);
   const list = spots.data || [];
   const available = list.filter(spot => spot.status === 'AVAILABLE' && (staff || spot.type !== 'STAFF'));
   const choice = available.find(spot => spot.id === selected);
-  const booking = active.data;
+  function chooseRecommendation() {
+    const spot = recommendation.data?.spot;
+    if (!spot?.lotId?.id) return;
+    setZone(JSON.stringify([spot.lotId.id, spot.zone]));
+    setSelected(spot.id);
+    if (window.matchMedia('(max-width: 760px)').matches) document.querySelector('.map-panel')?.scrollIntoView({ block: 'start' });
+  }
   useEffect(() => {
-    if (preview) return;
     function refreshVisible() { if (!document.hidden) refresh(); }
     const interval = setInterval(refreshVisible, 60000);
     document.addEventListener('visibilitychange', refreshVisible);
@@ -123,7 +162,7 @@ export default function Parking({ passOnly = false, staff = false }) {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', refreshVisible);
     };
-  }, [preview, refresh]);
+  }, [refresh]);
 
   if (passOnly) return <div className="pass-only">
     <Loading resource={active}>
@@ -146,6 +185,7 @@ export default function Parking({ passOnly = false, staff = false }) {
             {lots.data.map(item => <button key={item.id} aria-pressed={lot.id === item.id}
               onClick={() => { setZone(item.id); setSelected(null); }}>{item.name}</button>)}
           </div>
+          {lot.demoKey && <CampusOverview zones={demoZones} selected={lot.id} onSelect={id => { setZone(id); setSelected(null); }} />}
           <Loading resource={spots}>
             {list.length ? <ParkingMap spots={list} selected={choice?.id} mine={booking?.spot?.id}
               onSelect={id => {
@@ -163,10 +203,12 @@ export default function Parking({ passOnly = false, staff = false }) {
       </Loading>
     </article>
     <aside className="card-stack">
-      {staff ? <Link to={base + '/acceso'} className="button button-primary"><ScanLine size={19} /> Control de acceso</Link> :
+      {staff ? <Link to={base + '/acceso'} className="button button-primary"><ScanLine size={19} /> Control de acceso</Link> : <>
+        {!booking && <ParkingSuggestion schedule={schedule} upcoming={upcoming} recommendation={recommendation} base={base} onChoose={chooseRecommendation} />}
         <Loading resource={active}>
           {booking ? <Reservation booking={booking} /> : <Book spot={choice} onBooked={() => setSelected(null)} />}
-        </Loading>}
+        </Loading>
+      </>}
       <a className="location-link" href={directions} target="_blank" rel="noreferrer">
         <span><strong>CBTis 122</strong><small>Abrir ubicación en Maps</small></span>
         <Navigation size={20} />

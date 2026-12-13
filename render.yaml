@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: parksmart-campus-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: PARKSMART_HOST
+        value: 0.0.0.0
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INSTITUTIONAL_EMAIL_DOMAIN
+        value: cbtis122.edu.mx
+      - key: FRONTEND_ORIGINS
+        fromService:
+          type: web
+          name: parksmart-campus-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: QR_TTL_MINUTES
+        value: "15"
+      - key: RESERVATION_TTL_MINUTES
+        value: "30"
+
+  - type: web
+    name: parksmart-campus-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_ORIGIN
+        fromService:
+          type: web
+          name: parksmart-campus-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_INSTITUTIONAL_EMAIL_DOMAINS
+        value: cbtis122.edu.mx

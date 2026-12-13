@@ -11,15 +11,20 @@ const notices = {
 function groupZones({ parkingLots, parkingSpots }) {
   return parkingLots.flatMap(lot => {
     const zones = new Map();
-    for (const spot of parkingSpots) {
-      if (spot.lotId?.id !== lot.id) continue;
-      if (!zones.has(spot.zone)) {
-        zones.set(spot.zone, {
-          id: JSON.stringify([lot.id, spot.zone]), lotId: lot.id, zone: spot.zone,
-          name: parkingLots.length > 1 ? lot.name + ' · ' + spot.zone : spot.zone, spots: [],
+    const addZone = zone => {
+      if (!zones.has(zone)) {
+        zones.set(zone, {
+          id: JSON.stringify([lot.id, zone]), lotId: lot.id, zone,
+          name: parkingLots.length > 1 ? lot.name + ' · ' + zone : zone, spots: [],
+          demoKey: lot.demoKey, description: lot.description, totalSpots: lot.totalSpots,
         });
       }
-      const section = zones.get(spot.zone);
+      return zones.get(zone);
+    };
+    for (const zone of lot.zones || []) addZone(zone);
+    for (const spot of parkingSpots) {
+      if (spot.lotId?.id !== lot.id) continue;
+      const section = addZone(spot.zone);
       section.spots.push({ ...spot, type: spot.type === 'DISABLED' ? 'ACCESSIBLE' : spot.type, lot: { id: lot.id, name: section.name } });
     }
     if (!zones.size) return [{ id: lot.id, lotId: lot.id, name: lot.name, spots: [] }];
@@ -28,11 +33,11 @@ function groupZones({ parkingLots, parkingSpots }) {
 }
 
 export async function readParking(request, name, variables) {
-  if (!Object.hasOwn(queries, name)) throw new Error('Esta consulta solo está disponible en la demo.');
+  if (!Object.hasOwn(queries, name)) throw new Error('Consulta no disponible.');
   const data = await request(queries[name], variables);
   if (name === 'parkingLots') return groupZones(data);
   const result = data[name];
-  if (result == null && name !== 'myActiveReservation') throw new Error('No se recibieron datos para esta sección.');
+  if (result == null && !['myActiveReservation', 'parkingRecommendation'].includes(name)) throw new Error('No se recibieron datos para esta sección.');
   if (name === 'users') return result.map(user => ({ ...user, profile: { firstName: user.firstName, lastName: user.lastName } }));
   if (name === 'parkingStatistics') {
     try { return JSON.parse(result); } catch { throw new Error('No se pudieron leer las estadísticas.'); }
@@ -42,7 +47,7 @@ export async function readParking(request, name, variables) {
 }
 
 export async function writeParking(request, name, args) {
-  if (!Object.hasOwn(mutations, name)) throw new Error('Esta acción solo está disponible en la demo.');
+  if (!Object.hasOwn(mutations, name)) throw new Error('Acción no disponible.');
   // La reserva puede haber cambiado en otra pestaña desde que se abrió el formulario.
   if (name === 'createReservation' || name === 'deleteVehicle') {
     const active = await readParking(request, 'myActiveReservation', {});

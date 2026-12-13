@@ -11,7 +11,7 @@
 .book-box { scroll-margin-bottom:100px }
 .stall:has(small) { background:#e6edea; border-color:#bccbc4; color:var(--muted) }
 .workspace-body { margin-left:var(--rail) }
-.panel-top,.panel-campus,.panel-tools,.top-user,.section-head,.panel-title,.list-item,.preview-bar,.summary-row,.location-link,.choice,.zone-picker,.card-title,.legend,.legend span { display:flex; align-items:center; gap:12px }
+.panel-top,.panel-campus,.panel-tools,.top-user,.section-head,.panel-title,.list-item,.summary-row,.location-link,.choice,.zone-picker,.card-title,.legend,.legend span { display:flex; align-items:center; gap:12px }
 .panel-top { min-height:80px; background:#fff; padding-inline:clamp(22px,3vw,52px); border-bottom:1px solid var(--line) }
 .panel-campus { gap:7px; font-weight:600 }
 .panel-campus svg,.card-title svg,.location-link svg,.list-icon,.empty svg,.choice svg,.qr-area strong,.pass-message svg,.empty-choice svg { color:var(--green) }
@@ -26,11 +26,6 @@
 .refresh-icon { animation:refresh .55s ease }
 @keyframes refresh { from { transform:rotate(-180deg) } }
 .panel-main { max-width:1300px; margin-inline:auto; padding:28px clamp(22px,3vw,52px) 58px }
-.preview-bar { padding:10px 15px; background:#fff9ea; border:1px solid #e8dfc6; color:#725528; line-height:1.5; font-size:13px; border-radius:13px; margin-bottom:26px }
-.preview-bar > div { flex:1 }
-.preview-bar strong { margin-right:6px }
-.preview-bar button { font-weight:600; text-decoration:underline; text-underline-offset:3px }
-.workspace .preview-bar select { min-height:34px; padding-block:5px; font-size:13px; color:inherit; border-color:#e4d7b9 }
 .panel-title,.section-head,.location-link { justify-content:space-between; flex-wrap:wrap }
 .panel-title { margin:8px 0 26px }
 .panel-title h1 { font-size:clamp(28px,2.5vw,36px); overflow-wrap:anywhere }
@@ -115,6 +110,46 @@
 .stat-grid small { font-size:14px }
 .inventory { grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:20px; padding-top:16px }
 .inventory .status { min-height:44px; border-radius:10px; background:var(--paper); color:var(--muted) }
+.schedule-entries { display:grid; gap:12px }
+.schedule-entry { display:grid; grid-template-columns:1.2fr 1fr .9fr .8fr .8fr auto; gap:10px; align-items:end; padding:14px; border:1px solid var(--line); border-radius:13px; background:#fbfdfc }
+.schedule-entry .icon-button { min-height:44px }
+.schedule-preview { display:grid; gap:12px; border:1px solid var(--line); border-radius:12px; padding:14px; background:#fbfdfc }
+.schedule-preview summary { color:var(--green); font-weight:600; cursor:pointer }
+.schedule-preview img { width:100%; height:auto; border-radius:8px; background:white }
+.schedule-note { display:flex; align-items:flex-start; gap:12px; color:var(--muted) }
+.schedule-note svg { flex:none; color:var(--green); margin-top:2px }
+.schedule-note p { margin:0 }
+.campus-overview { display:grid; gap:13px; margin:17px 0 20px; padding:16px; border:1px solid #d9e5df; border-radius:15px; background:linear-gradient(140deg,#f1f7f3,#f8faf8) }
+.campus-overview-head,.campus-zone-title { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.campus-overview-head h3 { margin-top:3px; font-size:16px; font-weight:650 }
+.campus-overview .eyebrow { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#60786c; font-weight:700 }
+.simulation-pill { border-radius:99px; padding:6px 10px; color:#165d43; background:#d9f0e3; font-size:11px; font-weight:700 }
+.campus-diagram { display:grid; grid-template-columns:minmax(150px,1fr) minmax(170px,1.1fr) minmax(100px,.72fr); gap:11px; min-height:245px; padding:12px; border:1px solid #dbe4df; border-radius:13px; background:#eaf0eb }
+.campus-parking-zones { display:grid; align-content:center; gap:8px }
+.campus-zone { display:grid; gap:7px; padding:9px; text-align:left; border:1px solid #b4c7bc; border-radius:10px; background:#f9fcfa; color:var(--ink); transition:border-color .15s,transform .15s,box-shadow .15s }
+.campus-zone:hover { border-color:#4d9673; transform:translateX(2px) }
+.campus-zone.selected { border-color:#17764f; box-shadow:0 0 0 2px #17855327; background:#fff }
+.campus-zone-title strong { font-size:12px }
+.campus-zone-title small,.campus-zone > small { font-size:10px; color:var(--muted) }
+.mini-stalls { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px }
+.mini-stall { height:9px; border-radius:2px; background:#79c39b; border:1px solid #5baa7f }
+.mini-stall.RESERVED { background:#e6bb62; border-color:#d2a443 }
+.mini-stall.OCCUPIED { background:#889da2; border-color:#71898e }
+.mini-stall.MAINTENANCE,.mini-stall.DISABLED { background:#d0d8d4; border-color:#aab7b0 }
+.campus-gate { display:flex; align-items:center; justify-content:center; gap:7px; border-top:2px dashed #95a99d; padding-top:7px; color:#526b5e; font-size:10px; font-weight:650 }
+.campus-gate svg { color:#178553 }
+.campus-buildings { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr auto; gap:8px; align-content:center; padding:9px; border:1px dashed #b5c6ba; border-radius:11px; background:#e1eadf }
+.campus-building { display:flex; min-height:54px; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid #b9c8c0; border-radius:8px; background:#fff; text-align:center; color:#385b4c }
+.campus-building span { font-size:11px; font-weight:700 }
+.campus-building small { font-size:9px; color:var(--muted) }
+.building-a { grid-column:1; grid-row:1 }
+.building-b { grid-column:2; grid-row:1 }
+.workshops { grid-column:1 / 3; grid-row:2 }
+.campus-walk { grid-column:1 / 3; display:flex; justify-content:center; align-items:center; gap:6px; padding-top:3px; color:#60786c; font-size:10px }
+.campus-field { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:5px solid #fff; border-radius:48% / 24%; background:repeating-linear-gradient(0deg,#32815e 0 12px,#2b7656 12px 24px); color:white; box-shadow:inset 0 0 0 1px #1f6848; text-align:center }
+.campus-field strong { font-size:13px }
+.campus-field small { font-size:9px; opacity:.88 }
+.campus-overview > p { margin:0; font-size:10px; color:var(--muted) }
 .table-wrap { width:100%; overflow-x:auto }
 table { width:100%; text-align:left; border-collapse:collapse; font-size:13px; white-space:nowrap }
 th,td { border-bottom:1px solid var(--line); padding:13px 11px }
@@ -147,10 +182,10 @@ th { background:var(--paper); color:var(--muted) }
 }
 @media (max-width:760px) {
   .parking-grid,.account-grid { grid-template-columns:minmax(0,1fr); gap:16px }
-  .preview-bar { flex-wrap:wrap; font-size:12px; gap:8px; padding:9px 12px; margin-bottom:20px }
-  .preview-bar > div { flex-basis:100% }
-  .preview-bar button { margin-left:auto }
-  .workspace .preview-bar select { flex:1; min-height:38px; font-size:16px }
+  .schedule-entry { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end }
+  .schedule-entry .icon-button { justify-self:start }
+  .campus-diagram { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); min-height:0 }
+  .campus-field { grid-column:1 / 3; min-height:82px; border-radius:14px; background:repeating-linear-gradient(90deg,#32815e 0 22px,#2b7656 22px 44px) }
   .panel-main { padding:18px 16px calc(100px + env(safe-area-inset-bottom)) }
   .panel-title { margin-bottom:18px }
   .panel-title p { font-size:14px }
@@ -172,6 +207,10 @@ th { background:var(--paper); color:var(--muted) }
 @media (max-width:480px) {
   .panel-card:not(.booking-card) { padding:15px }
   .mobile-dock { padding-inline:5px; gap:1px }
+  .campus-overview { padding:11px; gap:9px }
+  .campus-diagram { gap:7px; padding:8px }
+  .campus-zone { padding:7px }
+  .simulation-pill { font-size:10px; padding:5px 7px }
   .panel-card h2 { font-size:17px }
   .lot-map { padding:8px; margin-block:14px }
   .stall { height:65px; font-size:10px }

@@ -1,30 +1,24 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { readParking, writeParking } from '../api/parking';
-import { createDemo } from '../api/demo';
 import { useAuthStore } from './useAuthStore';
 
 const ParkingContext = createContext(null);
 export const useParking = () => useContext(ParkingContext);
 
-export function ParkingProvider({ preview, children }) {
-  const [demo] = useState(() => preview ? createDemo() : null);
-  const [role, setRole] = useState('STUDENT');
+export function ParkingProvider({ children }) {
   const [revision, setRevision] = useState(0);
   const [pass, setPass] = useState(null);
-  const { request, user: account, updateProfile } = useAuthStore();
-  const user = demo ? demo.account(role) : account;
+  const { request, user, updateProfile } = useAuthStore();
   const refresh = useCallback(() => setRevision(value => value + 1), []);
 
   const read = useCallback(async (name, args) => {
-    if (demo) return demo.run(name, args);
     return readParking(request, name, args);
-  }, [request, demo]);
+  }, [request]);
 
   async function mutate(name, args = {}) {
     let result;
     try {
-      if (demo) result = demo.run(name, { ...args, id: user.id });
-      else if (name === 'updateMyProfile') return await updateProfile(args.input);
+      if (name === 'updateMyProfile') return await updateProfile(args.input);
       else result = await writeParking(request, name, args);
     } catch (error) {
       if (['SPOT_UNAVAILABLE', 'RESERVATION_EXPIRED', 'RESERVATION_ALREADY_EXISTS'].includes(error.code)) refresh();
@@ -39,8 +33,8 @@ export function ParkingProvider({ preview, children }) {
     }
     return result;
   }
-  const base = preview ? '/vista-previa' : '/dashboard';
-  return <ParkingContext.Provider value={{ user, preview, base, setRole, read, mutate, revision, refresh, pass }}>
+  const base = '/dashboard';
+  return <ParkingContext.Provider value={{ user, base, read, mutate, revision, refresh, pass }}>
     {children}
   </ParkingContext.Provider>;
 }
@@ -89,10 +83,8 @@ export function useAction() {
 }
 
 export function useZone(zone, enabled = true) {
-  const { preview } = useParking();
   const lots = useResource('parkingLots', {}, enabled);
   const lot = lots.data?.find(item => item.id === zone) || lots.data?.[0];
-  const sample = useResource('parkingSpots', { lotId: lot?.id }, preview && !!lot);
-  const spots = preview ? sample : { data: lot?.spots, loading: lots.loading, error: lots.error, retry: lots.retry };
+  const spots = { data: lot?.spots, loading: lots.loading, error: lots.error, retry: lots.retry };
   return { lots, lot, spots };
 }

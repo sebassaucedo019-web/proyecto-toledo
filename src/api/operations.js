@@ -1,6 +1,6 @@
 // Los alias mantienen estables los nombres de la interfaz.
 const PROFILE = 'firstName: name lastName phone controlNumber';
-const USER = `id username email role isActive emailVerified ${PROFILE}`;
+const USER = `id username email role isActive ${PROFILE}`;
 const VEHICLE = 'id brand model color plate: plates type';
 const SPOT = 'id number: spotNumber zone type status';
 const BOOKING = `id status createdAt: startTime expiresAt: endTime spot { ${SPOT} } vehicle { ${VEHICLE} }`;
@@ -9,27 +9,44 @@ export const LOGIN_MUTATION = `mutation Login($email: String!, $password: String
   login(email: $email, password: $password) { token }
 }`;
 export const REGISTER_MUTATION = `mutation Register($firstName: String!, $lastName: String!, $username: String!, $email: String!, $password: String!, $phone: String, $controlNumber: String) {
-  register(name: $firstName, lastName: $lastName, username: $username, email: $email, password: $password, phone: $phone, controlNumber: $controlNumber) { user { emailVerified } }
+  register(name: $firstName, lastName: $lastName, username: $username, email: $email, password: $password, phone: $phone, controlNumber: $controlNumber) { token }
 }`;
-export const VERIFY_EMAIL = 'mutation Verify($email: String!, $code: String!) { verifyEmail(email: $email, token: $code) }';
-export const RESEND_CODE = 'mutation Resend($email: String!) { requestVerificationCode(email: $email) }';
 export const ME_QUERY = `query Me { me { ${USER} } }`;
 export const UPDATE_PROFILE_MUTATION = `mutation Profile($firstName: String, $lastName: String, $phone: String, $controlNumber: String) {
   updateMyProfile(name: $firstName, lastName: $lastName, phone: $phone, controlNumber: $controlNumber) { ${PROFILE} }
 }`;
 
 export const queries = {
-  parkingLots: `query Inventory { parkingLots { id name } parkingSpots { ${SPOT} lotId { id } } }`,
+  parkingLots: `query Inventory { parkingLots { id name demoKey description totalSpots zones } parkingSpots { ${SPOT} lotId { id } } }`,
+  mySchedule: 'query MySchedule { mySchedule { term group classes { id subject roomCode dayOfWeek startTime endTime } } }',
+  parkingRecommendation: `query Recommendation($roomCode: String!) {
+    parkingRecommendation(roomCode: $roomCode) {
+      roomCode locationName lotName zone spot { id number: spotNumber zone type status lotId { id } }
+    }
+  }`,
+  campusLocations: 'query CampusLocations { campusLocations { id code name zone lotId { id name } } }',
   myVehicles: `query Vehicles { myVehicles { ${VEHICLE} } }`,
   myActiveReservation: `query Active { myActiveReservation { ${BOOKING} } }`,
   myReservationHistory: `query History { myReservationHistory { ${BOOKING} } }`,
   myNotifications: 'query Notifications { myNotifications { id type message createdAt isRead } }',
   users: `query Users { users { ${USER} } }`,
   parkingStatistics: 'query Stats { parkingStatistics }',
-  accessLogs: 'query Logs { accessLogs { id action createdAt: timestamp userId { username } spotId { number: spotNumber zone } } }',
+  activeReservations: `query ActiveBookings { activeReservations { ${BOOKING} } }`,
+  accessLogs: 'query Logs { accessLogs { id action reason createdAt: timestamp userId { username } spotId { number: spotNumber zone } } }',
 };
 
 export const mutations = {
+  updateMySchedule: `mutation SaveSchedule($term: String!, $group: String!, $classes: [ScheduleEntryInput!]!) {
+    updateMySchedule(term: $term, group: $group, classes: $classes) { term group classes { id subject roomCode dayOfWeek startTime endTime } }
+  }`,
+  mapCampusLocation: `mutation MapCampusLocation($code: String!, $name: String!, $lotId: ID!, $zone: String!) {
+    mapCampusLocation(code: $code, name: $name, lotId: $lotId, zone: $zone) { id code name zone lotId { id name } }
+  }`,
+  updateUserRole: 'mutation ChangeRole($userId:ID!,$role:String!){updateUserRole(userId:$userId,role:$role)}',
+  setUserActive: 'mutation AccountStatus($userId:ID!,$active:Boolean!){setUserActive(userId:$userId,active:$active)}',
+  reportIncident: 'mutation Report($message:String!){reportIncident(message:$message)}',
+  createParkingZone: 'mutation NewZone($lotId:ID,$name:String!){createParkingZone(lotId:$lotId,name:$name){id}}',
+  renameParkingZone: 'mutation RenameZone($lotId:ID!,$zone:String!,$name:String!){renameParkingZone(lotId:$lotId,zone:$zone,name:$name){id}}',
   registerVehicle: `mutation AddCar($brand: String!, $model: String!, $color: String!, $plate: String!, $type: String!) {
     registerVehicle(brand: $brand, model: $model, color: $color, plates: $plate, type: $type) { ${VEHICLE} }
   }`,

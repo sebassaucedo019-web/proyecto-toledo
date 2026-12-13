@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ImageUp, ScanLine } from 'lucide-react';
-import { useAction, useParking } from '../store/ParkingContext';
+import { useAction } from '../store/ParkingContext';
 import { Alert } from './PanelControls';
 
 async function decode(source) {
@@ -67,7 +67,6 @@ function CameraReader({ onResult, onClose }) {
 }
 
 export default function Scanner() {
-  const { preview, pass } = useParking();
   const action = useAction();
   const fileRef = useRef(null);
   const [camera, setCamera] = useState(false);
@@ -106,7 +105,7 @@ export default function Scanner() {
   function validate(event) {
     event.preventDefault();
     if (!token.trim()) return;
-    if (!preview && !/^[a-f0-9]{24}\|[a-f0-9]{32}$/i.test(token.trim())) {
+    if (!/^[a-f0-9]{24}\|[a-f0-9]{32}$/i.test(token.trim())) {
       setResult({ message: 'El formato del pase no es válido.' });
       return;
     }
@@ -125,8 +124,6 @@ export default function Scanner() {
         <button disabled={reading || action.busy} className="button button-secondary" onClick={() => fileRef.current.click()}><ImageUp size={18} />{reading ? 'Leyendo…' : 'Subir imagen'}</button>
         <input type="file" ref={fileRef} hidden accept="image/*" onChange={fromFile} />
       </div>
-      {preview && (pass ? <button className="text-link" onClick={() => capture(pass.token)}>Usar el pase de la demo</button> :
-        <p>En modo Estudiante, reserva un lugar y genera un pase. Luego vuelve a Guardia.</p>)}
       <form className="panel-form" onSubmit={validate}>
         <label>Código del pase<input value={token} placeholder="Escanea o pega el código" maxLength={2048} type="password" autoComplete="off" disabled={action.busy || reading} onChange={event => { setResult(null); action.clear(); setToken(event.target.value); }} /></label>
         <button disabled={!token.trim() || action.busy || reading} className="button button-primary">{action.busy ? 'Validando…' : 'Validar entrada'}</button>

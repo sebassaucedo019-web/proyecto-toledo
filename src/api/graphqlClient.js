@@ -1,4 +1,7 @@
-const endpoint = import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:4000/graphql';
+const configuredOrigin = import.meta.env.VITE_API_ORIGIN?.trim().replace(/\/+$/, '');
+const endpoint = import.meta.env.VITE_GRAPHQL_URL || (configuredOrigin
+  ? configuredOrigin + '/graphql'
+  : 'http://localhost:4000/graphql');
 
 export class GraphQLError extends Error {
   constructor(message, code) {
@@ -18,10 +21,11 @@ const messages = {
   NOT_FOUND: 'El elemento que buscas ya no está disponible.',
   EMAIL_NOT_ALLOWED: 'Ingresa tu correo institucional.',
   EMAIL_ALREADY_EXISTS: 'Ese usuario o correo ya está registrado.',
-  EMAIL_NOT_VERIFIED: 'Confirma tu correo con el código que recibiste.',
-  INVALID_VERIFICATION_CODE: 'El código es incorrecto o ya venció.',
-  VERIFICATION_EXPIRED: 'El código venció o agotaste los intentos. Solicita uno nuevo.',
-  EMAIL_SEND_FAILED: 'No se pudo enviar el código. Intenta iniciar sesión más tarde para solicitar otro.',
+  ACCOUNT_BUSY: 'La cuenta tiene una reserva vigente. Termina la reserva antes de modificarla.',
+  ZONE_EXISTS: 'Ya existe una zona con ese nombre.',
+  SCHEDULE_CONFLICT: 'Hay clases que se traslapan. Ajusta las horas del horario.',
+  SPOT_EXISTS: 'Ya existe ese cajón en esta zona.',
+  VEHICLE_REQUIRED: 'Registra un vehículo antes de reservar.',
   VEHICLE_IN_USE: 'El vehículo tiene una reserva vigente.',
   INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
   USER_DEACTIVATED: 'Esta cuenta está desactivada.',
@@ -32,7 +36,6 @@ const messages = {
   QR_ALREADY_USED: 'Este pase ya fue utilizado.',
   INVALID_QR: 'El código no corresponde a un pase válido.',
   GRAPHQL_VALIDATION_FAILED: 'Esta función todavía no está disponible en el servicio.',
-  TOO_MANY_REQUESTS: 'Espera un minuto antes de volver a solicitar el código.',
 };
 
 export async function graphqlRequest({ query, variables = {}, token }) {

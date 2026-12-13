@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router';
 import {
-  Bell, CarFront, History, LogOut, MapPinned, Menu, Navigation,
-  QrCode, RefreshCw, ScanLine, ShieldCheck, UserRound, X, ArrowLeft,
+  Bell, CalendarDays, CarFront, History, LogOut, MapPinned, Menu, Navigation,
+  QrCode, RefreshCw, ScanLine, ShieldCheck, UserRound, X,
 } from 'lucide-react';
 import { Brand, directions } from '../components/Layout';
 import { ParkingProvider, useParking, useResource } from '../store/ParkingContext';
@@ -10,6 +10,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { roleName } from '../components/PanelControls';
 import Parking from './Parking';
 import { Account, Vehicles, Notifications, Records } from './Account';
+import Schedule from './Schedule';
 import { Access, Administration } from './Staff';
 import './Dashboard.css';
 
@@ -18,6 +19,7 @@ const links = [
   ['pase', 'Mi pase QR', QrCode],
   ['vehiculos', 'Vehículos', CarFront],
   ['historial', 'Historial', History],
+  ['horario', 'Mi horario', CalendarDays],
   ['avisos', 'Notificaciones', Bell],
   ['perfil', 'Mi perfil', UserRound],
   ['acceso', 'Control de acceso', ScanLine],
@@ -25,7 +27,7 @@ const links = [
 ];
 
 function Panel() {
-  const { user, base, preview, setRole, refresh, revision } = useParking();
+  const { user, base, refresh, revision } = useParking();
   const logout = useAuthStore(state => state.logout);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -37,7 +39,7 @@ function Panel() {
   const sections = {
     '': <Parking staff={staff} />,
     perfil: <Account />,
-    ...(student && { pase: <Parking passOnly />, vehiculos: <Vehicles />, historial: <Records />, avisos: <Notifications notes={notes} /> }),
+    ...(student && { pase: <Parking passOnly />, vehiculos: <Vehicles />, historial: <Records />, horario: <Schedule />, avisos: <Notifications notes={notes} /> }),
     ...(staff && { acceso: <Access /> }),
     ...(user.role === 'ADMIN' && { admin: <Administration /> }),
   };
@@ -48,14 +50,8 @@ function Panel() {
   const name = user.profile?.firstName || user.username;
   const initials = (name.slice(0, 1) + (user.profile?.lastName?.slice(0, 1) || '')).toUpperCase();
 
-  function changeRole(event) {
-    const role = event.target.value;
-    setRole(role);
-    navigate(base + ({ STUDENT: '', GUARD: '/acceso', ADMIN: '/admin' })[role], { replace: true });
-    setOpen(false);
-  }
   function exit() {
-    if (!preview) logout();
+    logout();
     navigate('/', { replace: true });
   }
   function navItem([id, title, Icon], compact = false) {
@@ -75,7 +71,7 @@ function Panel() {
         <nav aria-label="Panel principal">{pages.map(page => navItem(page))}</nav>
         <div className="rail-end">
           <a href={directions} target="_blank" rel="noreferrer"><Navigation size={18} /> Cómo llegar</a>
-          <button onClick={exit}>{preview ? <ArrowLeft size={18} /> : <LogOut size={18} />}{preview ? 'Salir de la demo' : 'Cerrar sesión'}</button>
+          <button onClick={exit}><LogOut size={18} />Cerrar sesión</button>
         </div>
       </aside>
       <div className="workspace-body">
@@ -92,15 +88,6 @@ function Panel() {
           </div>
         </header>
         <main className="panel-main" id="main-content" tabIndex={-1}>
-          {preview && <div className="preview-bar">
-            <div><strong>Demo</strong> <span>Datos de ejemplo. Sin validez de acceso.</span></div>
-            <select aria-label="Explorar demo como" value={user.role} onChange={changeRole}>
-              <option value="STUDENT">Estudiante</option>
-              <option value="GUARD">Guardia</option>
-              <option value="ADMIN">Administrador</option>
-            </select>
-            <button onClick={exit}>Salir</button>
-          </div>}
           <div className="panel-title">
             <div>
               <h1>{section ? current[1] : 'Hola, ' + name}</h1>
@@ -118,6 +105,6 @@ function Panel() {
   );
 }
 
-export default function Dashboard({ preview = false }) {
-  return <ParkingProvider preview={preview}><Panel /></ParkingProvider>;
+export default function Dashboard() {
+  return <ParkingProvider><Panel /></ParkingProvider>;
 }

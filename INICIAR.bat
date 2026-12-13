@@ -7,7 +7,14 @@ if errorlevel 1 (
   exit /b 1
 )
 if not exist "node_modules\vite" (
-  call npm.cmd install
+  call npm.cmd ci
+  if errorlevel 1 (
+    pause
+    exit /b 1
+  )
+)
+if not exist "backend\node_modules\mongoose" (
+  call npm.cmd ci --prefix backend
   if errorlevel 1 (
     pause
     exit /b 1

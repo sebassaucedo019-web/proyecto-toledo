@@ -85,6 +85,7 @@ main:focus { outline: none }
 .hero-art { position: relative; isolation: isolate; margin-right: -6%; margin-left: 2% }
 .hero-art::before { content: ''; position: absolute; inset: -24% -13%; background: radial-gradient(#75b49a 1px, transparent 1.4px) 0 0/22px 22px; opacity: .34; mask-image: radial-gradient(ellipse,#000 43%, transparent 73%); z-index: -1 }
 .hero-art > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 28px 22px #193c2d20) drop-shadow(0 6px 6px #193c2d10) }
+.hero-art-note { position: absolute; z-index: 2; top: 2%; right: 2%; max-width: min(78%, 330px); padding: 8px 12px; border: 1px solid #dcece4; border-radius: 999px; background: #ffffffec; color: #45645c; box-shadow: 0 6px 18px #14372f12; font-size: 11px; font-weight: 600; line-height: 1.35; text-align: center }
 .route-trace { position: absolute; inset: -11% -9%; width: 118%; height: 122%; z-index: -1 }
 .hero-ticket { display: flex; gap: 14px; align-items: center; position: absolute; bottom: 1%; left: 2%; background: #fff; border: 1px solid #e5eeea; box-shadow: 0 16px 40px #14372f1c,0 3px 8px #14372f0b; border-radius: 17px; padding: 15px 17px; transition: transform .25s }
 .hero-ticket:hover { transform: translateY(-4px) }
@@ -133,6 +134,7 @@ main:focus { outline: none }
   .hero-buttons { margin-top: 24px }
   .hero-copy > small { font-size: 12px; margin-top: 16px }
   .hero-art { width: min(100%,525px); margin: auto }
+  .hero-art-note { top: 1%; right: 1%; max-width: 82%; padding: 6px 9px; font-size: 9px }
   .hero-ticket { left: 4%; bottom: -5% }
   .steps { grid-template-columns: 1fr }
   .steps li { display: grid; grid-template-columns: auto 1fr; gap: 5px 16px }

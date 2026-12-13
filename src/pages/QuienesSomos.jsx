@@ -5,7 +5,7 @@ import './InfoPages.css';
 
 const values = [
   { icon: MapPin, title: 'Llegar con más claridad', text: 'Exploramos una forma sencilla de presentar la ubicación del plantel y orientar el recorrido.' },
-  { icon: Users, title: 'Diseñado para la comunidad', text: 'La propuesta considera a estudiantes, personal y quienes organizan el acceso al estacionamiento.' },
+  { icon: Users, title: 'Diseñado para la comunidad', text: 'Estudiantes y personal de acceso consultan la misma información de reservas.' },
   { icon: Leaf, title: 'Movilidad con propósito', text: 'Buscamos promover recorridos más ordenados y un uso responsable de los espacios compartidos.' },
 ];
 
@@ -19,8 +19,8 @@ export default function QuienesSomos() {
           <div>
             <span className="eyebrow">CONOCE EL PROYECTO</span>
             <h1>Un campus conectado.<br /><span>Un lugar para ti.</span></h1>
-            <p className="info-lead">Somos el equipo detrás de ParkSmart Campus, un proyecto académico que explora cómo mejorar la experiencia de estacionamiento en el CBTis 122.</p>
-            <Link to="/vista-previa" className="button button-primary">Ver panel de ejemplo <ArrowUpRight size={18} aria-hidden="true" /></Link>
+            <p className="info-lead">Somos el equipo detrás de ParkSmart Campus, una aplicación para organizar las reservas y los accesos al estacionamiento del CBTis 122.</p>
+            <Link to="/dashboard" className="button button-primary">Ir a mi panel <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>
           <div className="info-campus-card">
             <div className="info-campus-icon"><GraduationCap size={38} strokeWidth={1.5} aria-hidden="true" /></div>
@@ -42,7 +42,7 @@ export default function QuienesSomos() {
           </div>
         </section>
         <section className="info-team-section" aria-labelledby="info-team-title">
-          <div><span className="eyebrow">TRABAJO EN EQUIPO</span><h2 id="info-team-title">Aprender construyendo.</h2><p>Combinamos diseño, programación y pruebas para conectar las pantallas en una aplicación de React. Esta versión demuestra el flujo de navegación con información de ejemplo.</p></div>
+          <div><span className="eyebrow">TRABAJO EN EQUIPO</span><h2 id="info-team-title">Aprender construyendo.</h2><p>Combinamos diseño, programación y pruebas para conectar las pantallas en una aplicación de React. Cada reserva y cada registro de entrada o salida actualiza el estado del cajón.</p></div>
           <ul className="info-team-roles">
             <li><Palette size={20} aria-hidden="true" /><div><strong>Diseño de experiencia</strong><span>Interfaces claras, accesibles y adaptables.</span></div></li>
             <li><Code2 size={20} aria-hidden="true" /><div><strong>Desarrollo web</strong><span>Componentes y navegación con React Router.</span></div></li>

@@ -1,6 +1,6 @@
 import Reservation from '../models/Reservation.js';
 import ParkingSpot from '../models/ParkingSpot.js';
-import Notification from '../models/Notification.js';
+import { saveNotification } from './activity.js';
 
 export async function expireReservations(now = new Date()) {
   let count = 0;
@@ -11,8 +11,13 @@ export async function expireReservations(now = new Date()) {
       { status: 'EXPIRED' },
     );
     if (!reservation) return count;
-    await ParkingSpot.updateOne({ _id: reservation.spotId, status: 'RESERVED' }, { status: 'AVAILABLE' });
-    await Notification.create({
+    try {
+      await ParkingSpot.updateOne({ _id: reservation.spotId, status: 'RESERVED' }, { status: 'AVAILABLE' });
+    } catch (error) {
+      await Reservation.updateOne({ _id: reservation._id, status: 'EXPIRED' }, { status: 'ACTIVE' });
+      throw error;
+    }
+    await saveNotification({
       userId: reservation.userId,
       message: 'Tu reservación ha expirado y el espacio fue liberado.',
       type: 'EXPIRED',

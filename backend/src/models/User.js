@@ -2,6 +2,14 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { config } from '../config/env.js';
 
+const scheduleEntrySchema = new mongoose.Schema({
+  subject: { type: String, required: true, trim: true, maxlength: 80 },
+  roomCode: { type: String, required: true, trim: true, uppercase: true, maxlength: 20 },
+  dayOfWeek: { type: Number, required: true, min: 0, max: 5 },
+  startTime: { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ },
+  endTime: { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ },
+});
+
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   lastName: { type: String, required: true },
@@ -23,12 +31,10 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['STUDENT', 'GUARD', 'ADMIN'], default: 'STUDENT' },
   controlNumber: { type: String, sparse: true },
   phone: { type: String },
+  scheduleTerm: { type: String, trim: true, maxlength: 12, default: '' },
+  scheduleGroup: { type: String, trim: true, uppercase: true, maxlength: 12, default: '' },
+  schedule: { type: [scheduleEntrySchema], default: [] },
   isActive: { type: Boolean, default: true },
-  emailVerified: { type: Boolean, default: false },
-  verificationCode: { type: String, select: false },
-  verificationSentAt: { type: Date },
-  verificationCodeExpires: { type: Date },
-  verificationAttempts: { type: Number, default: 0 },
   loginAttempts: { type: Number, default: 0 },
   lockUntil: { type: Date }
 }, { timestamps: true });
