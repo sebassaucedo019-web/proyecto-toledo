@@ -1,9 +1,12 @@
-const ALLOWED_DOMAINS = ['cbtis122.edu.mx', 'dgeti.sems.gob.mx'];
+const domains = (import.meta.env.VITE_INSTITUTIONAL_EMAIL_DOMAINS ?? 'cbtis122.edu.mx')
+  .split(',').map(domain => domain.trim().toLowerCase().replace(/^@/, '')).filter(Boolean);
 
 export function isInstitutionalEmail(value) {
   const email = String(value || '').trim().toLowerCase();
-  const at = email.lastIndexOf('@');
-  return at > 0 && ALLOWED_DOMAINS.includes(email.slice(at + 1));
+  return /^[^\s@]+@[^\s@]+$/.test(email) && domains.includes(email.split('@')[1]);
 }
 
-export const institutionalEmailHint = 'Usa tu correo institucional (@cbtis122.edu.mx o @dgeti.sems.gob.mx).';
+export const institutionalEmailHint = domains.length
+  ? 'Usa tu correo institucional de ' + domains.map(domain => '@' + domain).join(' o ') + '.'
+  : 'El acceso institucional está pendiente de configuración.';
+export const emailExample = domains.length ? 'nombre@' + domains[0] : 'Correo institucional';
