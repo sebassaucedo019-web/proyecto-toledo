@@ -2,6 +2,8 @@ const configuredOrigin = import.meta.env.VITE_API_ORIGIN?.trim().replace(/\/+$/,
 const endpoint = import.meta.env.VITE_GRAPHQL_URL || (configuredOrigin
   ? configuredOrigin + '/graphql'
   : 'http://localhost:4000/graphql');
+const usesRender = /^https:\/\/[a-z0-9-]+\.onrender\.com\//i.test(endpoint);
+let lastResponseAt = 0;
 
 export class GraphQLError extends Error {
   constructor(message, code) {
@@ -40,7 +42,9 @@ const messages = {
 
 export async function graphqlRequest({ query, variables = {}, token }) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 18000);
+  // Render Free puede tardar un minuto en arrancar tras 15 minutos sin tráfico.
+  const mayBeAsleep = usesRender && Date.now() - lastResponseAt >= 15 * 60_000;
+  const timeout = setTimeout(() => controller.abort(), mayBeAsleep ? 90_000 : 18_000);
   let response, payload;
   try {
     response = await fetch(endpoint, {
@@ -51,6 +55,7 @@ export async function graphqlRequest({ query, variables = {}, token }) {
       cache: 'no-store',
     });
     payload = await response.json().catch(() => null);
+    if (payload?.data || payload?.errors) lastResponseAt = Date.now();
   } catch {
     throw new GraphQLError('No pudimos conectar con ParkSmart. Vuelve a intentarlo en un momento.', 'NETWORK_ERROR');
   } finally {
