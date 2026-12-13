@@ -22,7 +22,7 @@ La demo vive en memoria. Al recargar o salir se reinicia. Las cuentas, plazas y 
 
 ### Conectar la API de ParkSmart
 
-El frontend y el backend se ejecutan en terminales separadas. Esta rama se adapta al [PR #2](https://github.com/sebassaucedo019-web/proyecto-toledo/pull/2) en el commit `34c43e5`. Si aún no tienes la carpeta `backend/` en tu rama, puedes ejecutar el servidor desde una copia separada de `backend/parksmart-api`.
+En `main` y `desarrollo` la interfaz está en la raíz y la API en [backend/](backend/README.md). Ejecuta cada proceso en una terminal distinta. Si trabajas con ramas separadas, usa la copia de la API que contiene las correcciones de verificación del correo y de reservas.
 
 1. En la copia del backend, abre la carpeta `backend/`, instala las dependencias con `npm ci` y configura su propio `.env` según las instrucciones del servidor. Usa una base de desarrollo aislada.
 2. Antes de iniciar el servicio revisa que `FRONTEND_ORIGINS` incluya el origen exacto de Vite, por ejemplo `http://127.0.0.1:5173`. Ejecuta `npm run dev` en esa carpeta.
@@ -55,12 +55,12 @@ Las mismas secciones de ejemplo usan el prefijo `/vista-previa`. Para desplegar 
 
 ## Integración del frontend
 
-- `src/api/operations.js` define las operaciones. El login y el registro solicitan el token. La ruta privada obtiene la cuenta mediante `me` antes de mostrar el panel.
+- `src/api/operations.js` define las operaciones. El registro deja pendiente la verificación del correo. Después de confirmarlo, el inicio de sesión devuelve el token y la ruta privada consulta `me` antes de mostrar el panel.
 - `src/api/parking.js` adapta los nombres y tipos del servidor, agrupa los cajones por zona y procesa las estadísticas. `src/api/demo.js` suministra los datos de ejemplo sin hacer peticiones.
 - `src/store/useAuthStore.js` conserva el token de sesión. `src/store/ParkingContext.jsx` administra las consultas del panel y mantiene el pase QR en memoria.
-- El registro admite el dominio configurado. Verificar que el usuario controla el correo depende de que el servidor implemente `verifyEmail`. La API de la revisión declara esa operación sin resolverla.
-- En la sesión real la lista de usuarios es de solo lectura. `deactivateUser` desactiva la cuenta del solicitante. La edición de roles y zonas, las incidencias, la lista global de reservas y la bitácora estructurada están en la demo hasta que la API ofrezca esas funciones. Los cajones sí se pueden agregar y cambiar de estado desde Administración.
-- El guardia registra la salida con el folio que Mi pase QR muestra después de la entrada. Antes de usar pases para accesos reales, el servidor debe comprobar el secreto del QR, su vigencia y su consumo único, y liberar las reservas vencidas. Las reglas de acceso deben aplicarse en el servidor.
+- El registro solicita un código al correo institucional. La sesión se crea al iniciar sesión después de verificarlo. Si el código vence, se puede pedir otro. La API requiere configurar el proveedor de correo.
+- En la sesión real la lista de usuarios es de solo lectura. `deactivateUser` desactiva la cuenta del solicitante. La edición de roles y zonas, las incidencias y la lista global de reservas están en la demo hasta que la API ofrezca esas funciones. En Administración se pueden agregar cajones, editar su estado y consultar la bitácora real de entradas y salidas.
+- El guardia registra la salida con el folio que Mi pase QR muestra después de la entrada. Al generar un pase nuevo, el anterior deja de ser válido. La API limita las reservas vigentes a una por alumno.
 
 ## Trabajo con Git
 

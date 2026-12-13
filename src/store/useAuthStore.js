@@ -2,10 +2,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { graphqlRequest, GraphQLError } from '../api/graphqlClient';
 import { isInstitutionalEmail, institutionalEmailHint } from '../api/institutionalEmail';
-import { LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION, VERIFY_EMAIL } from '../api/operations';
+import { LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION, VERIFY_EMAIL, RESEND_CODE } from '../api/operations';
 
 function checkAccount(user) {
-  if (!user?.id || !user.isActive || !isInstitutionalEmail(user.email)) {
+  if (!user?.id || !user.isActive || !user.emailVerified || !isInstitutionalEmail(user.email)) {
     throw new GraphQLError('Se necesita una cuenta institucional activa.', 'UNAUTHENTICATED');
   }
   const { firstName, lastName, phone, controlNumber, ...account } = user;
@@ -16,6 +16,10 @@ export const useAuthStore = create(persist((set, get) => ({
   token: null,
   user: null,
   logout: () => set({ token: null, user: null }),
+  async resendCode(email) {
+    const response = await graphqlRequest({ query: RESEND_CODE, variables: { email } });
+    if (!response.requestVerificationCode) throw new Error('No se pudo reenviar el código.');
+  },
   async authenticate(mode, values) {
     const email = values.email.trim().toLowerCase();
     if (!isInstitutionalEmail(email)) throw new Error(institutionalEmailHint);
@@ -30,6 +34,7 @@ export const useAuthStore = create(persist((set, get) => ({
       if (mode === 'login' && error.code === 'UNAUTHENTICATED') throw new Error('Correo o contraseña incorrectos.');
       throw error;
     }
+    if (mode === 'register') return false;
     if (mode === 'verifyEmail') {
       if (result !== true) throw new Error('No pudimos verificar tu correo.');
       return 'verified';

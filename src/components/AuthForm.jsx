@@ -21,6 +21,8 @@ function Field({ name, label, icon: Icon, children, hint, ...props }) {
 
 export default function AuthForm({ registration = false }) {
   const authenticate = useAuthStore(state => state.authenticate);
+  const resendCode = useAuthStore(state => state.resendCode);
+  const [resent, setResent] = useState(false);
   const [reveal, setReveal] = useState(false);
   const [verify, setVerify] = useState('');
   const [verified, setVerified] = useState(false);
@@ -28,9 +30,25 @@ export default function AuthForm({ registration = false }) {
   const [error, setError] = useState('');
   const mode = verify ? 'verifyEmail' : registration ? 'register' : 'login';
 
+  async function resend() {
+    if (busy) return;
+    setBusy(true);
+    setResent(false);
+    setError('');
+    try {
+      await resendCode(verify);
+      setResent(true);
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
     if (busy) return;
+    setResent(false);
     setError('');
     const values = Object.fromEntries(new FormData(event.currentTarget));
     for (const key of Object.keys(values)) {
@@ -72,12 +90,12 @@ export default function AuthForm({ registration = false }) {
         <div className="auth-inner">
           <span className="eyebrow">ParkSmart Campus</span>
           <h1 id="form-title">{verify ? 'Confirma tu correo' : registration ? 'Crea tu cuenta' : 'Bienvenido de nuevo'}</h1>
-          <p>{verify ? 'Escribe el código enviado a ' + verify + '.' : registration ? 'Regístrate con tu correo del plantel.' : 'Inicia sesión con tu cuenta institucional.'}</p>
+          {!verified && <p>{verify ? 'Escribe el último código enviado a ' + verify + '.' : registration ? 'Regístrate con tu correo del plantel.' : 'Inicia sesión con tu cuenta institucional.'}</p>}
           {verified ? <div className="auth-form">
             <p className="alert-success">Correo verificado. Inicia sesión para continuar.</p>
             <Link className="button button-primary" onClick={() => { setVerified(false); setVerify(''); }} to="/login">Iniciar sesión</Link>
           </div> : <form onSubmit={submit} key={mode} className="auth-form">
-            {verify ? <Field name="code" label="Código de verificación" icon={KeyRound} autoComplete="one-time-code" maxLength={64} autoFocus /> : <>
+            {verify ? <Field name="code" label="Código de verificación" icon={KeyRound} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="6 dígitos" autoFocus /> : <>
               {registration && <>
                 <div className="pair">
                   <Field name="firstName" label="Nombre" icon={UserRound} autoComplete="given-name" maxLength={60} />
@@ -98,11 +116,15 @@ export default function AuthForm({ registration = false }) {
               {registration && <Field name="confirm" label="Confirma la contraseña" icon={LockKeyhole} type={reveal ? 'text' : 'password'} autoComplete="new-password" minLength={6} maxLength={72} placeholder="Repite tu contraseña" />}
             </>}
             {error && <p className="alert-error" role="alert">{error}</p>}
+            {resent && <p className="alert-success" role="status">Código reenviado. Revisa tu correo y la carpeta de spam.</p>}
             <button type="submit" className="button button-primary" disabled={busy}>
               {busy ? 'Un momento…' : verify ? 'Verificar correo' : registration ? 'Crear cuenta' : 'Iniciar sesión'} <ArrowRight size={18} />
             </button>
           </form>}
-          {verify ? <button className="text-link" disabled={busy} onClick={() => { setVerify(''); setError(''); }}>Cambiar correo</button> :
+          {verify ? !verified && <div className="flex flex-wrap justify-between gap-3 mt-4">
+            <button className="text-link" disabled={busy} onClick={resend}>Reenviar código</button>
+            <button className="text-link" disabled={busy} onClick={() => { setVerify(''); setResent(false); setError(''); }}>Cambiar correo</button>
+          </div> :
             <p className="auth-switch">{registration ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'} <Link to={registration ? '/login' : '/registro'}>{registration ? 'Inicia sesión' : 'Crear cuenta'}</Link></p>}
           <Link className="auth-demo" to="/vista-previa">Explorar demo sin cuenta <ArrowRight size={15} /></Link>
         </div>

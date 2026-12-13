@@ -193,8 +193,12 @@ function AccessLog() {
     <Loading resource={logs}>
       {!logs.data?.length && <div className="empty">Sin movimientos registrados.</div>}
       {logs.data?.map(item => <div className="list-item" key={item.id}>
-        <div className="list-text"><strong>{item.reason || 'Control de acceso'}</strong><p>{formatDate(item.createdAt)} · {formatTime(item.createdAt)}</p></div>
-        <span className="status">{({ SUCCESS: 'Aceptado', FAILED: 'Rechazado', INCIDENT: 'Reporte' })[item.status] || item.status}</span>
+        <div className="list-text">
+          <strong>{item.reason || item.userId?.username || 'Control de acceso'}</strong>
+          {item.spotId && <p>{spotName(item.spotId)}</p>}
+          <p>{formatDate(item.createdAt)} · {formatTime(item.createdAt)}</p>
+        </div>
+        <span className="status">{({ ENTRY: 'Entrada', EXIT: 'Salida', SUCCESS: 'Aceptado', FAILED: 'Rechazado', INCIDENT: 'Reporte' })[item.action || item.status] || item.status}</span>
       </div>)}
     </Loading>
   </article>;
@@ -204,7 +208,7 @@ export function Administration() {
   const { preview } = useParking();
   const stats = useResource('parkingStatistics');
   const [tab, setTab] = useState('Cuentas');
-  const panels = { Cuentas: Accounts, Estacionamiento: Inventory, ...(preview && { Reservas: ReservationList, Bitácora: AccessLog }) };
+  const panels = { Cuentas: Accounts, Estacionamiento: Inventory, ...(preview && { Reservas: ReservationList }), Bitácora: AccessLog };
   const View = panels[tab];
   return <div className="card-stack">
     <Loading resource={stats}>

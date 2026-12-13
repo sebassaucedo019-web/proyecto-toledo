@@ -20,6 +20,9 @@ const messages = {
   EMAIL_ALREADY_EXISTS: 'Ese usuario o correo ya está registrado.',
   EMAIL_NOT_VERIFIED: 'Confirma tu correo con el código que recibiste.',
   INVALID_VERIFICATION_CODE: 'El código es incorrecto o ya venció.',
+  VERIFICATION_EXPIRED: 'El código venció o agotaste los intentos. Solicita uno nuevo.',
+  EMAIL_SEND_FAILED: 'No se pudo enviar el código. Intenta iniciar sesión más tarde para solicitar otro.',
+  VEHICLE_IN_USE: 'El vehículo tiene una reserva vigente.',
   INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
   USER_DEACTIVATED: 'Esta cuenta está desactivada.',
   SPOT_UNAVAILABLE: 'Este cajón ya no está disponible. Elige otro.',
@@ -29,7 +32,7 @@ const messages = {
   QR_ALREADY_USED: 'Este pase ya fue utilizado.',
   INVALID_QR: 'El código no corresponde a un pase válido.',
   GRAPHQL_VALIDATION_FAILED: 'Esta función todavía no está disponible en el servicio.',
-  TOO_MANY_REQUESTS: 'Demasiados intentos. Espera un momento y vuelve a intentarlo.',
+  TOO_MANY_REQUESTS: 'Espera un minuto antes de volver a solicitar el código.',
 };
 
 export async function graphqlRequest({ query, variables = {}, token }) {
