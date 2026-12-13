@@ -1,0 +1,59 @@
+import { queries, mutations } from './operations';
+import { GraphQLError } from './graphqlClient';
+
+const notices = {
+  RESERVATION_CONFIRMED: 'Reservación', RESERVATION_CANCELLED: 'Cancelación',
+  EXPIRING_SOON: 'Próximo vencimiento', EXPIRED: 'Reserva vencida',
+  ENTRY_REGISTERED: 'Entrada registrada', EXIT_REGISTERED: 'Salida registrada',
+};
+
+// El servidor tiene estacionamientos con varias zonas. La interfaz presenta una pestaña por zona.
+function groupZones({ parkingLots, parkingSpots }) {
+  return parkingLots.flatMap(lot => {
+    const zones = new Map();
+    for (const spot of parkingSpots) {
+      if (spot.lotId?.id !== lot.id) continue;
+      if (!zones.has(spot.zone)) {
+        zones.set(spot.zone, {
+          id: JSON.stringify([lot.id, spot.zone]), lotId: lot.id, zone: spot.zone,
+          name: parkingLots.length > 1 ? lot.name + ' · ' + spot.zone : spot.zone, spots: [],
+        });
+      }
+      const section = zones.get(spot.zone);
+      section.spots.push({ ...spot, type: spot.type === 'DISABLED' ? 'ACCESSIBLE' : spot.type, lot: { id: lot.id, name: section.name } });
+    }
+    if (!zones.size) return [{ id: lot.id, lotId: lot.id, name: lot.name, spots: [] }];
+    return [...zones.values()];
+  });
+}
+
+export async function readParking(request, name, variables) {
+  if (!Object.hasOwn(queries, name)) throw new Error('Esta consulta solo está disponible en la demo.');
+  const data = await request(queries[name], variables);
+  if (name === 'parkingLots') return groupZones(data);
+  const result = data[name];
+  if (result == null && name !== 'myActiveReservation') throw new Error('No se recibieron datos para esta sección.');
+  if (name === 'users') return result.map(user => ({ ...user, profile: { firstName: user.firstName, lastName: user.lastName } }));
+  if (name === 'parkingStatistics') {
+    try { return JSON.parse(result); } catch { throw new Error('No se pudieron leer las estadísticas.'); }
+  }
+  if (name === 'myNotifications') return result.map(note => ({ ...note, title: notices[note.type] || 'ParkSmart' }));
+  return result;
+}
+
+export async function writeParking(request, name, args) {
+  if (!Object.hasOwn(mutations, name)) throw new Error('Esta acción solo está disponible en la demo.');
+  // La reserva puede haber cambiado en otra pestaña desde que se abrió el formulario.
+  if (name === 'createReservation' || name === 'deleteVehicle') {
+    const active = await readParking(request, 'myActiveReservation', {});
+    if (active && (name === 'createReservation' || active.vehicle?.id === args.vehicleId)) {
+      const message = name === 'createReservation' ? 'Ya tienes una reserva activa.' : 'El vehículo tiene una reserva vigente.';
+      throw new GraphQLError(message, 'RESERVATION_ALREADY_EXISTS');
+    }
+  }
+  const { input, ...ids } = args;
+  const data = await request(mutations[name], { ...ids, ...input });
+  if (name === 'validateAccessQr') return { valid: data[name] === true };
+  if (!data[name]) throw new Error('No se pudo confirmar el cambio.');
+  return data[name];
+}

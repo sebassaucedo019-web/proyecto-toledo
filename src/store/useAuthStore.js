@@ -1,35 +1,71 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { graphqlRequest } from '../api/graphqlClient';
-import { DEACTIVATE_USER_MUTATION, LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION, USERS_QUERY } from '../api/operations';
+import { graphqlRequest, GraphQLError } from '../api/graphqlClient';
+import { isInstitutionalEmail, institutionalEmailHint } from '../api/institutionalEmail';
+import { LOGIN_MUTATION, ME_QUERY, REGISTER_MUTATION, UPDATE_PROFILE_MUTATION, VERIFY_EMAIL } from '../api/operations';
+
+function checkAccount(user) {
+  if (!user?.id || !user.isActive || !isInstitutionalEmail(user.email)) {
+    throw new GraphQLError('Se necesita una cuenta institucional activa.', 'UNAUTHENTICATED');
+  }
+  const { firstName, lastName, phone, controlNumber, ...account } = user;
+  return { ...account, profile: { firstName, lastName, phone, controlNumber } };
+}
 
 export const useAuthStore = create(persist((set, get) => ({
-  token: null, user: null, isLoading: false, error: null,
-  clearError: () => set({ error: null }),
-  login: async ({ email, password }) => {
-    set({ isLoading: true, error: null });
-    try { const data = await graphqlRequest({ query: LOGIN_MUTATION, variables: { input: { email: email.trim(), password } } }); set({ token: data.login.token, user: data.login.user, isLoading: false }); return data.login.user; }
-    catch (error) { set({ isLoading: false, error: error.message }); throw error; }
+  token: null,
+  user: null,
+  logout: () => set({ token: null, user: null }),
+  async authenticate(mode, values) {
+    const email = values.email.trim().toLowerCase();
+    if (!isInstitutionalEmail(email)) throw new Error(institutionalEmailHint);
+    const query = { login: LOGIN_MUTATION, register: REGISTER_MUTATION, verifyEmail: VERIFY_EMAIL }[mode];
+    const input = { ...values, email };
+    let result;
+    try {
+      const response = await graphqlRequest({ query, variables: input });
+      result = response[mode];
+    } catch (error) {
+      if (error.code === 'EMAIL_NOT_VERIFIED' && mode !== 'verifyEmail') return false;
+      if (mode === 'login' && error.code === 'UNAUTHENTICATED') throw new Error('Correo o contraseña incorrectos.');
+      throw error;
+    }
+    if (mode === 'verifyEmail') {
+      if (result !== true) throw new Error('No pudimos verificar tu correo.');
+      return 'verified';
+    }
+    if (!result?.token) throw new Error('No se recibió una sesión válida. Vuelve a intentarlo.');
+    // La ruta protegida valida el token con me antes de dibujar el panel.
+    set({ token: result.token, user: null });
+    return true;
   },
-  register: async input => {
-    set({ isLoading: true, error: null });
-    try { const data = await graphqlRequest({ query: REGISTER_MUTATION, variables: { input: { ...input, username: input.username.trim(), email: input.email.trim(), firstName: input.firstName.trim(), lastName: input.lastName.trim(), phone: input.phone?.trim() || undefined } } }); set({ token: data.register.token, user: data.register.user, isLoading: false }); return data.register.user; }
-    catch (error) { set({ isLoading: false, error: error.message }); throw error; }
+  async request(query, variables) {
+    const { token } = get();
+    if (!token) throw new Error('Inicia sesión para continuar.');
+    try {
+      const data = await graphqlRequest({ query, variables, token });
+      if (get().token !== token) throw new Error('La sesión cambió.');
+      return data;
+    } catch (error) {
+      if (get().token === token && ['UNAUTHENTICATED', 'USER_DEACTIVATED'].includes(error.code)) get().logout();
+      throw error;
+    }
   },
-  fetchMe: async () => {
-    const { token } = get(); if (!token) return null;
-    try { const data = await graphqlRequest({ query: ME_QUERY, token }); set({ user: data.me, error: null }); return data.me; }
-    catch (error) { if (error.code === 'UNAUTHENTICATED') get().logout(); set({ error: error.message }); throw error; }
+  async fetchMe() {
+    try {
+      const data = await get().request(ME_QUERY);
+      set({ user: checkAccount(data.me) });
+    } catch (error) {
+      if (['NOT_FOUND', 'UNAUTHENTICATED'].includes(error.code)) get().logout();
+      throw error;
+    }
   },
-  updateProfile: async input => {
-    const { token, user } = get();
-    const data = await graphqlRequest({ query: UPDATE_PROFILE_MUTATION, token, variables: { input } });
-    const updated = { ...user, profile: data.updateMyProfile };
-    set({ user: updated }); return updated.profile;
+  async updateProfile(input) {
+    const data = await get().request(UPDATE_PROFILE_MUTATION, input);
+    set({ user: { ...get().user, profile: data.updateMyProfile } });
   },
-  fetchUsers: async () => {
-    const data = await graphqlRequest({ query: USERS_QUERY, token: get().token }); return data.users;
-  },
-  deactivateUser: async userId => graphqlRequest({ query: DEACTIVATE_USER_MUTATION, token: get().token, variables: { userId } }),
-  logout: () => set({ token: null, user: null, error: null, isLoading: false }),
-}), { name: 'parksmart-auth-storage', partialize: state => ({ token: state.token, user: state.user }) }));
+}), {
+  name: 'parksmart-auth-storage',
+  partialize: state => ({ token: state.token }),
+  merge: (saved, current) => ({ ...current, token: saved?.token || null }),
+}));

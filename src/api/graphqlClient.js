@@ -1,42 +1,60 @@
-const GRAPHQL_URL = import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:4000/';
+const endpoint = import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:4000/graphql';
 
 export class GraphQLError extends Error {
-  constructor(message, code = 'GRAPHQL_ERROR') {
+  constructor(message, code) {
     super(message);
     this.name = 'GraphQLError';
     this.code = code;
   }
 }
 
-const friendlyErrors = {
+const messages = {
   'Invalid credentials': 'Correo o contraseña incorrectos.',
-  'User account is deactivated': 'La cuenta fue desactivada por un administrador.',
-  'Authentication required': 'Inicia sesión para continuar.',
-  'Admin access required': 'Esta acción requiere permisos de administrador.',
+  'User account is deactivated': 'Esta cuenta está desactivada.',
   'Username or email is already registered': 'Ese usuario o correo ya está registrado.',
-  'Password must be at least 6 characters long': 'La contraseña debe tener al menos 6 caracteres.',
-  'User not found': 'No se encontró la cuenta solicitada.',
+  UNAUTHENTICATED: 'La sesión venció. Inicia sesión de nuevo.',
+  FORBIDDEN: 'Tu cuenta no tiene permiso para realizar esta acción.',
+  BAD_USER_INPUT: 'Revisa los datos e inténtalo de nuevo.',
+  NOT_FOUND: 'El elemento que buscas ya no está disponible.',
+  EMAIL_NOT_ALLOWED: 'Ingresa tu correo institucional.',
+  EMAIL_ALREADY_EXISTS: 'Ese usuario o correo ya está registrado.',
+  EMAIL_NOT_VERIFIED: 'Confirma tu correo con el código que recibiste.',
+  INVALID_VERIFICATION_CODE: 'El código es incorrecto o ya venció.',
+  INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
+  USER_DEACTIVATED: 'Esta cuenta está desactivada.',
+  SPOT_UNAVAILABLE: 'Este cajón ya no está disponible. Elige otro.',
+  RESERVATION_EXPIRED: 'La reserva venció. Elige otro cajón para continuar.',
+  RESERVATION_ALREADY_EXISTS: 'Ya tienes una reserva activa.',
+  QR_EXPIRED: 'El pase venció. Solicita uno nuevo.',
+  QR_ALREADY_USED: 'Este pase ya fue utilizado.',
+  INVALID_QR: 'El código no corresponde a un pase válido.',
+  GRAPHQL_VALIDATION_FAILED: 'Esta función todavía no está disponible en el servicio.',
+  TOO_MANY_REQUESTS: 'Demasiados intentos. Espera un momento y vuelve a intentarlo.',
 };
 
 export async function graphqlRequest({ query, variables = {}, token }) {
-  let response;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 18000);
+  let response, payload;
   try {
-    response = await fetch(GRAPHQL_URL, {
+    response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
       body: JSON.stringify({ query, variables }),
+      signal: controller.signal,
+      cache: 'no-store',
     });
+    payload = await response.json().catch(() => null);
   } catch {
-    throw new GraphQLError('No se pudo conectar al backend. Revisa que MongoDB y el servidor estén encendidos.', 'NETWORK_ERROR');
+    throw new GraphQLError('No pudimos conectar con ParkSmart. Vuelve a intentarlo en un momento.', 'NETWORK_ERROR');
+  } finally {
+    clearTimeout(timeout);
   }
-  const payload = await response.json().catch(() => null);
-  if (!payload) throw new GraphQLError('El servidor respondió con un formato inválido.', 'INVALID_RESPONSE');
-  if (payload.errors?.length) {
-    const error = payload.errors[0];
-    const code = error.extensions?.code || 'GRAPHQL_ERROR';
-    const message = friendlyErrors[error.message] || (code === 'UNAUTHENTICATED' ? 'Tu sesión venció. Inicia sesión nuevamente.' : error.message);
-    throw new GraphQLError(message, code);
+  const error = payload?.errors?.[0];
+  if (error || !response.ok || !payload?.data) {
+    const code = error?.code || error?.extensions?.code || ({ 401: 'UNAUTHENTICATED', 403: 'FORBIDDEN', 429: 'TOO_MANY_REQUESTS' })[response.status] || 'INVALID_RESPONSE';
+    const message = Object.hasOwn(messages, error?.message) ? messages[error.message] : messages[code];
+    throw new GraphQLError(message || 'No se pudo completar la solicitud. Inténtalo de nuevo.', code);
   }
-  if (!response.ok) throw new GraphQLError('No se pudo completar la solicitud.', `HTTP_${response.status}`);
   return payload.data;
 }
