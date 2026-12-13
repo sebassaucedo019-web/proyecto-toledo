@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
     "seed:parking": "node src/scripts/seedParking.js",
-    "test": "echo \"Pruebas ejecutadas manualmente vía Apollo Sandbox\" && exit 0"
+    "expire:reservations": "node src/scripts/expireReservations.js",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest --forceExit"
   },
   "dependencies": {
     "@apollo/server": "^4.10.0",
@@ -19,7 +20,8 @@
     "graphql": "^16.8.1",
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^7.10.0",
-    "mongoose": "^9.13.4"
+    "mongoose": "^9.13.4",
+    "nodemailer": "^6.10.1"
   },
   "devDependencies": {
     "nodemon": "^3.0.3"

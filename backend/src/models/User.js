@@ -22,6 +22,10 @@ const userSchema = new mongoose.Schema({
   controlNumber: { type: String, sparse: true },
   phone: { type: String },
   isActive: { type: Boolean, default: true },
+  emailVerified: { type: Boolean, default: false },
+  verificationCode: { type: String },
+  verificationCodeExpires: { type: Date },
+  verificationAttempts: { type: Number, default: 0 },
   loginAttempts: { type: Number, default: 0 },
   lockUntil: { type: Date }
 }, { timestamps: true });

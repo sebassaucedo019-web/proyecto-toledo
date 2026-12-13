@@ -11,6 +11,7 @@ export const typeDefs = `#graphql
     controlNumber: String
     phone: String
     isActive: Boolean!
+    emailVerified: Boolean
   }
 
   type Vehicle {
@@ -56,6 +57,22 @@ export const typeDefs = `#graphql
     createdAt: DateTime!
   }
 
+  type QRCode {
+    id: ID!
+    reservationId: ID!
+    expiresAt: DateTime!
+    isValidated: Boolean!
+  }
+
+  type AccessLog {
+    id: ID!
+    userId: User
+    spotId: ParkingSpot
+    qrId: ID
+    action: String!
+    timestamp: DateTime!
+  }
+
   type AuthPayload {
     token: String!
     user: User!
@@ -77,13 +94,14 @@ export const typeDefs = `#graphql
     myReservationHistory: [Reservation!]!
     myNotifications: [Notification!]!
     parkingStatistics: String
-    accessLogs: [String!]!
+    accessLogs: [AccessLog!]!
   }
 
   type Mutation {
     register(name: String!, lastName: String!, username: String!, email: String!, password: String!, controlNumber: String, phone: String): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
     verifyEmail(token: String!): Boolean!
+    requestVerificationCode: Boolean!
     updateMyProfile(name: String, lastName: String, phone: String, controlNumber: String): User!
     deactivateUser: Boolean!
     registerVehicle(brand: String!, model: String!, color: String!, plates: String!, type: String!): Vehicle!

@@ -10,6 +10,7 @@ import AccessLog from '../../models/AccessLog.js';
 import { generateToken, checkAuth, checkRole } from '../../utils/auth.js';
 import { config } from '../../config/env.js';
 import crypto from 'crypto';
+import { sendVerificationEmail } from '../../services/emailService.js';
 
 export const resolvers = {
   Query: {
@@ -59,7 +60,11 @@ export const resolvers = {
     accessLogs: async (_, __, context) => {
       const userAuth = checkAuth(context);
       checkRole(userAuth, ['ADMIN', 'GUARD']);
-      return await AccessLog.find().populate('userId spotId').sort({ timestamp: -1 }).limit(50);
+      return await AccessLog.find()
+        .populate('userId')
+        .populate('spotId')
+        .sort({ timestamp: -1 })
+        .limit(50);
     }
   },
 
@@ -76,7 +81,7 @@ export const resolvers = {
       
       await Notification.create({
         userId: user._id,
-        message: 'Bienvenido a ParkSmart Campus. Tu cuenta ha sido creada.',
+        message: 'Cuenta creada. Verifica tu correo para activar todas las funcionalidades.',
         type: 'RESERVATION_CONFIRMED'
       });
       
@@ -89,7 +94,65 @@ export const resolvers = {
       const isMatch = await user.comparePassword(password);
       if (!isMatch) throw new GraphQLError('Credenciales inválidas', { extensions: { code: 'UNAUTHENTICATED' } });
 
+      if (!user.emailVerified) {
+        throw new GraphQLError('Correo no verificado. Solicita un código de verificación.', { extensions: { code: 'EMAIL_NOT_VERIFIED' } });
+      }
+
       return { token: generateToken(user), user: { ...user.toObject(), password: undefined } };
+    },
+    verifyEmail: async (_, { token }) => {
+      const user = await User.findById(token);
+      if (!user) throw new GraphQLError('Usuario no encontrado', { extensions: { code: 'NOT_FOUND' } });
+      
+      if (user.emailVerified) {
+        throw new GraphQLError('El correo ya está verificado', { extensions: { code: 'ALREADY_VERIFIED' } });
+      }
+      
+      if (user.verificationAttempts >= config.maxVerificationAttempts) {
+        throw new GraphQLError('Demasiados intentos. Solicita un nuevo código.', { extensions: { code: 'MAX_ATTEMPTS_EXCEEDED' } });
+      }
+      
+      if (!user.verificationCode || user.verificationCodeExpires < new Date()) {
+        throw new GraphQLError('Código de verificación expirado', { extensions: { code: 'VERIFICATION_EXPIRED' } });
+      }
+      
+      user.emailVerified = true;
+      user.verificationCode = undefined;
+      user.verificationCodeExpires = undefined;
+      await user.save();
+      
+      await Notification.create({
+        userId: user._id,
+        message: 'Correo verificado exitosamente.',
+        type: 'RESERVATION_CONFIRMED'
+      });
+      
+      return true;
+    },
+    requestVerificationCode: async (_, __, context) => {
+      const userAuth = checkAuth(context);
+      const user = await User.findById(userAuth.id);
+      
+      if (user.emailVerified) {
+        throw new GraphQLError('El correo ya está verificado', { extensions: { code: 'ALREADY_VERIFIED' } });
+      }
+      
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+      const expiresAt = new Date(Date.now() + config.verificationCodeTtlMinutes * 60000);
+      
+      user.verificationCode = code;
+      user.verificationCodeExpires = expiresAt;
+      user.verificationAttempts = 0;
+      await user.save();
+      
+      try {
+        await sendVerificationEmail(user.email, code);
+      } catch (error) {
+        console.error('Error enviando email:', error);
+        throw new GraphQLError('Error al enviar el código de verificación', { extensions: { code: 'EMAIL_SEND_FAILED' } });
+      }
+      
+      return true;
     },
     updateMyProfile: async (_, args, context) => {
       const userAuth = checkAuth(context);
@@ -113,13 +176,42 @@ export const resolvers = {
     },
     deleteVehicle: async (_, { id }, context) => {
       const userAuth = checkAuth(context);
-      const vehicle = await Vehicle.findOneAndUpdate({ _id: id, userId: userAuth.id }, { isActive: false }, { new: true });
+      
+      const activeReservation = await Reservation.findOne({
+        vehicleId: id,
+        userId: userAuth.id,
+        status: { $in: ['ACTIVE', 'CHECKED_IN'] }
+      });
+      
+      if (activeReservation) {
+        throw new GraphQLError(
+          'No se puede eliminar un vehículo con reservaciones activas. Cancela o completa la reservación primero.',
+          { extensions: { code: 'VEHICLE_IN_USE' } }
+        );
+      }
+      
+      const vehicle = await Vehicle.findOneAndUpdate(
+        { _id: id, userId: userAuth.id },
+        { isActive: false },
+        { new: true }
+      );
       return !!vehicle;
     },
     createReservation: async (_, { spotId, vehicleId }, context) => {
       const userAuth = checkAuth(context);
       
-      // Operación atómica para evitar doble reserva
+      const existingReservation = await Reservation.findOne({
+        userId: userAuth.id,
+        status: { $in: ['ACTIVE', 'CHECKED_IN'] }
+      });
+      
+      if (existingReservation) {
+        throw new GraphQLError(
+          'Ya tienes una reservación activa. Cancela o completa la actual antes de crear una nueva.',
+          { extensions: { code: 'RESERVATION_ALREADY_EXISTS' } }
+        );
+      }
+      
       const spot = await ParkingSpot.findOneAndUpdate(
         { _id: spotId, status: 'AVAILABLE' },
         { status: 'RESERVED' },
@@ -167,13 +259,26 @@ export const resolvers = {
     },
     generateAccessQr: async (_, { reservationId }, context) => {
       const userAuth = checkAuth(context);
-      const reservation = await Reservation.findOne({ _id: reservationId, userId: userAuth.id, status: { $in: ['ACTIVE', 'CHECKED_IN'] } });
+      const reservation = await Reservation.findOne({ 
+        _id: reservationId, 
+        userId: userAuth.id, 
+        status: { $in: ['ACTIVE', 'CHECKED_IN'] } 
+      });
       if (!reservation) throw new GraphQLError('Reservación no válida para generar QR', { extensions: { code: 'NOT_FOUND' } });
+
+      // Invalidar todos los QR anteriores de esta reservación
+      await QRCode.updateMany(
+        { reservationId: reservation._id, isValidated: false },
+        { $set: { isValidated: true, expiresAt: new Date() } }
+      );
 
       const rawToken = crypto.randomBytes(16).toString('hex');
       const bcrypt = (await import('bcryptjs')).default;
       const hash = await bcrypt.hash(rawToken, 10);
-      const expiresAt = new Date(Date.now() + config.qrTtlMinutes * 60000);
+      
+      // El QR expira en el mínimo entre su TTL y el endTime de la reserva
+      const qrTtlDate = new Date(Date.now() + config.qrTtlMinutes * 60000);
+      const expiresAt = qrTtlDate < reservation.endTime ? qrTtlDate : reservation.endTime;
 
       const qr = await QRCode.create({
         reservationId: reservation._id,
@@ -197,12 +302,32 @@ export const resolvers = {
 
       if (!qr || !qr.reservationId) throw new GraphQLError('QR inválido o reservación inexistente', { extensions: { code: 'INVALID_QR' } });
       if (qr.expiresAt < new Date()) throw new GraphQLError('El código QR ha expirado', { extensions: { code: 'QR_EXPIRED' } });
-      if (qr.isValidated) throw new GraphQLError('El código QR ya fue utilizado', { extensions: { code: 'QR_ALREADY_USED' } });
 
-      qr.isValidated = true;
-      await qr.save();
+      // Verificar hash del token (seguridad)
+      const bcrypt = (await import('bcryptjs')).default;
+      const isValidToken = await bcrypt.compare(rawToken, qr.hash);
+      if (!isValidToken) {
+        throw new GraphQLError('Código QR inválido', { extensions: { code: 'INVALID_QR' } });
+      }
 
       const reservation = qr.reservationId;
+
+      // Verificar vigencia de la reserva
+      if (reservation.endTime < new Date()) {
+        throw new GraphQLError('La reservación ha vencido', { extensions: { code: 'RESERVATION_EXPIRED' } });
+      }
+
+      // Marcar como validado de forma atómica (evita concurrencia)
+      const updatedQr = await QRCode.findOneAndUpdate(
+        { _id: qr._id, isValidated: false },
+        { $set: { isValidated: true } },
+        { new: true }
+      );
+
+      if (!updatedQr) {
+        throw new GraphQLError('El código QR ya fue utilizado', { extensions: { code: 'QR_ALREADY_USED' } });
+      }
+
       if (reservation.status === 'ACTIVE') {
         reservation.status = 'CHECKED_IN';
         await reservation.save();
@@ -266,13 +391,35 @@ export const resolvers = {
     }
   },
 
-  // Field resolvers para mapear nombres de GraphQL a nombres de modelo
+  // Field resolvers para mapear _id → id y relaciones
+  User: {
+    id: (parent) => parent._id.toString()
+  },
+  Vehicle: {
+    id: (parent) => parent._id.toString()
+  },
+  ParkingLot: {
+    id: (parent) => parent._id.toString()
+  },
+  ParkingSpot: {
+    id: (parent) => parent._id.toString()
+  },
   Reservation: {
+    id: (parent) => parent._id.toString(),
     spot: async (parent) => {
       return await ParkingSpot.findById(parent.spotId);
     },
     vehicle: async (parent) => {
       return parent.vehicleId ? await Vehicle.findById(parent.vehicleId) : null;
     }
+  },
+  Notification: {
+    id: (parent) => parent._id.toString()
+  },
+  QRCode: {
+    id: (parent) => parent._id.toString()
+  },
+  AccessLog: {
+    id: (parent) => parent._id.toString()
   }
 };
