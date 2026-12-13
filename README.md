@@ -33,9 +33,11 @@ Las credenciales del servidor deben permanecer fuera del repositorio. Verifica q
 
 ## Despliegue en Render
 
-El archivo `render.yaml` configura una API Node y una interfaz estática de Vite, conecta sus orígenes públicos y aplica la reescritura SPA para las rutas de React Router. En Render crea un Blueprint conectado a este repositorio y proporciona los valores marcados como secretos: `MONGODB_URI` de Atlas y las credenciales `ADMIN_USERNAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Render genera `JWT_SECRET` automáticamente. La cuenta de Atlas debe permitir la conexión de red desde el servicio de Render.
+El archivo `render.yaml` configura la API Node en el plan Free y un sitio estático de Vite. Conecta sus orígenes públicos y configura las rutas de React Router. Crea el Blueprint desde la rama `render-deploy` y proporciona `MONGODB_URI` de Atlas únicamente en la API. Render genera `JWT_SECRET` automáticamente. En Atlas permite las direcciones de salida del servicio de Render.
 
-Después de que la API esté en línea, abre su Shell en Render y ejecuta `npm run seed:admin` para crear la cuenta administradora. Para la presentación con estacionamiento ficticio, ejecuta también `npm run seed:parking`; agrega las 50 plazas y tres aulas de ejemplo una sola vez. El servicio no inserta esos datos automáticamente en Atlas.
+Antes de abrir el registro al público, usa la terminal local desde la raíz del proyecto. Comprueba que `backend/.env` apunte a la misma base de Atlas, que Atlas permita la conexión desde tu equipo y que estén definidas las variables `ADMIN_USERNAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Ejecuta `npm run seed:admin --prefix backend` si falta el administrador. Para una base vacía de la presentación, ejecuta `npm run seed:parking --prefix backend` una vez para crear el estacionamiento ficticio de 50 plazas y tres aulas. La API no necesita las credenciales del administrador en Render.
+
+Comprueba que `/health` de la API devuelva `{"status":"ok"}` y abre `/login` directamente en el sitio estático para comprobar la navegación.
 
 ## Rutas
 
