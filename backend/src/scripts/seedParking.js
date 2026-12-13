@@ -9,7 +9,7 @@ dotenv.config();
 const seedParking = async () => {
   try {
     await mongoose.connect(config.mongoUri);
-    
+
     // Limpiar datos anteriores
     await ParkingSpot.deleteMany({});
     await ParkingLot.deleteMany({});
@@ -27,7 +27,7 @@ const seedParking = async () => {
     // 2. Crear los espacios asociados a ese estacionamiento
     const spots = [];
     const zones = ['A', 'B', 'C'];
-    
+
     zones.forEach(zone => {
       for (let i = 1; i <= 10; i++) {
         spots.push({

@@ -9,8 +9,8 @@ const userSchema = new mongoose.Schema({
   email: {
     trim: true,
     lowercase: true,
-    type: String, 
-    required: true, 
+    type: String,
+    required: true,
     unique: true,
     validate: {
       validator: function(v) {
