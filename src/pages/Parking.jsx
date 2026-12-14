@@ -8,6 +8,7 @@ import CampusOverview from '../components/CampusOverview';
 import { useParking, useResource, useAction, useZone } from '../store/ParkingContext';
 import { Alert, Confirm, Loading, Modal, formatTime, spotName } from '../components/PanelControls';
 import { nextClass } from '../utils/schedule';
+import { noRoom, suggestedSpace } from '../utils/groupSchedule';
 
 function DigitalPass({ booking, onRefresh }) {
   const action = useAction();
@@ -106,30 +107,37 @@ function Book({ spot, onBooked }) {
   </article>;
 }
 
-function ParkingSuggestion({ schedule, upcoming, recommendation, base, onChoose }) {
+function ParkingSuggestion({ schedule, upcoming, recommendation, lots, base, onChoose }) {
+  if (schedule.error) return <Alert message={schedule.error} />;
   if (schedule.loading && !schedule.data) return <article className="panel-card">Buscando tu próxima clase…</article>;
   if (!schedule.data?.classes?.length) return <article className="panel-card suggestion-card">
     <div className="card-title"><Building2 size={20} /><h2>Recomendación por horario</h2></div>
-    <p>Agrega tus clases para sugerirte una zona cercana a tu aula.</p>
+    <p>Elige tu grupo y guarda tu horario para recibir una sugerencia de cajón.</p>
     <Link className="text-link" to={base + '/horario'}>Configurar mi horario <ArrowRight size={16} /></Link>
   </article>;
   if (!upcoming) return <article className="panel-card suggestion-card"><h2>Recomendación por horario</h2><p>No hay clases próximas en tu horario registrado.</p></article>;
+  if (upcoming.roomCode === noRoom) return <article className="panel-card suggestion-card">
+    <h2>{upcoming.subject} · {upcoming.startTime}</h2>
+    <p>Falta el aula de esta clase. Confírmala antes de buscar un cajón por horario.</p>
+    <Link className="text-link" to={base + '/horario'}>Completar mi horario <ArrowRight size={16} /></Link>
+  </article>;
   if (recommendation.error) return <Alert message={recommendation.error} />;
   if (recommendation.loading && !recommendation.data) return <article className="panel-card">Buscando cajón para {upcoming.roomCode}…</article>;
-  if (!recommendation.data) return <article className="panel-card suggestion-card">
+  if (!recommendation.data && lots.loading && !lots.data) return <article className="panel-card">Consultando las zonas…</article>;
+  const data = suggestedSpace(recommendation.data, upcoming.roomCode, lots.data);
+  if (!data) return <article className="panel-card suggestion-card">
     <div className="card-title"><Building2 size={20} /><h2>Recomendación por horario</h2></div>
     <p>Tu próxima clase es {upcoming.subject}, {upcoming.dayName} a las {upcoming.startTime}, en {upcoming.roomCode}.</p>
     <Alert message={`El aula ${upcoming.roomCode} todavía no está vinculada a una zona. El administrador puede configurarla en “Aulas y zonas”.`} />
   </article>;
-  const data = recommendation.data;
   return <article className="panel-card suggestion-card">
     <div className="card-title"><Building2 size={20} /><h2>Cajón sugerido</h2></div>
     <p>{upcoming.subject} · {upcoming.dayName} {upcoming.startTime} · {data.locationName}</p>
     {data.spot ? <>
-      <div className="choice"><MapPin size={20} /><div><small>{data.lotName} · Zona {data.zone}</small><strong>Cajón {data.spot.number}</strong></div></div>
-      <p>La zona está vinculada a tu aula. Confirma que el cajón siga libre antes de reservar.</p>
-      <button className="button button-secondary w-full" onClick={onChoose}>Ver cajón sugerido</button>
-    </> : <Alert message={`No hay cajones libres en la zona ${data.zone}, vinculada a ${data.locationName}.`} />}
+      <div className="choice"><MapPin size={20} /><div><small>{data.approximate ? 'Referencia' : data.lotName} · {data.zone}</small><strong>Cajón {data.spot.number}</strong></div></div>
+      <p>{data.approximate ? 'Zona orientativa según el código de aula. La distancia al edificio está por confirmar.' : 'Administración vinculó esta zona a tu aula.'}</p>
+      <button className="button button-secondary w-full" onClick={() => onChoose(data.spot)}>Ver cajón sugerido</button>
+    </> : <Alert message={`No hay cajones libres en ${data.zone} para esta sugerencia.`} />}
   </article>;
 }
 
@@ -143,12 +151,11 @@ export default function Parking({ passOnly = false, staff = false }) {
   const booking = active.data;
   const schedule = useResource('mySchedule', {}, !staff && !passOnly && !booking);
   const upcoming = nextClass(schedule.data?.classes);
-  const recommendation = useResource('parkingRecommendation', { roomCode: upcoming?.roomCode || '' }, !!upcoming && !staff && !passOnly && !booking);
+  const recommendation = useResource('parkingRecommendation', { roomCode: upcoming?.roomCode || '' }, !!upcoming && upcoming.roomCode !== noRoom && !staff && !passOnly && !booking);
   const list = spots.data || [];
   const available = list.filter(spot => spot.status === 'AVAILABLE' && (staff || spot.type !== 'STAFF'));
   const choice = available.find(spot => spot.id === selected);
-  function chooseRecommendation() {
-    const spot = recommendation.data?.spot;
+  function chooseRecommendation(spot) {
     if (!spot?.lotId?.id) return;
     setZone(JSON.stringify([spot.lotId.id, spot.zone]));
     setSelected(spot.id);
@@ -204,7 +211,7 @@ export default function Parking({ passOnly = false, staff = false }) {
     </article>
     <aside className="card-stack">
       {staff ? <Link to={base + '/acceso'} className="button button-primary"><ScanLine size={19} /> Control de acceso</Link> : <>
-        {!booking && <ParkingSuggestion schedule={schedule} upcoming={upcoming} recommendation={recommendation} base={base} onChoose={chooseRecommendation} />}
+        {!booking && <ParkingSuggestion schedule={schedule} upcoming={upcoming} recommendation={recommendation} lots={lots} base={base} onChoose={chooseRecommendation} />}
         <Loading resource={active}>
           {booking ? <Reservation booking={booking} /> : <Book spot={choice} onBooked={() => setSelected(null)} />}
         </Loading>

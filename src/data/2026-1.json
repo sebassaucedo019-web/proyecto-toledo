@@ -1,0 +1,482 @@
+{
+  "2A": [
+    [["07:30","PM II","A1"],["08:30","PM II","A1"],["09:50","PM II","A1"],["10:50","C.S.II","A1"],["12:00","C.N.PODER II","LAB_FISICA"],["13:00","C.N.PODER II","LAB_FISICA"],["14:00","LYC II","A1"],["15:20","INGLES II","S29"]],
+    [["07:30","D. PLANOS","EBC_SOLD"],["08:30","D. PLANOS","EBC_SOLD"],["09:50","D. PLANOS","EBC_SOLD"],["10:50","D. PLANOS","EBC_SOLD"],["12:00","PM II","A1"],["13:00","C.N.PODER II","A1"],["14:00","SOC EM II","A1"]],
+    [["07:30","INST. ELECTR.","TEBC_INST"],["08:30","INST. ELECTR.","TEBC_INST"],["09:50","INGLES II","S31"],["10:50","CIRC. ELECTR.","SUM3"],["12:00","CIRC. ELECTR.","SUM3"],["13:00","CIRC. ELECTR.","SUM3"],["14:00","CIRC. ELECTR.","SUM3"],["15:20","C.N.PODER II","A1"]],
+    [["07:30","LYC II","A1"],["08:30","LYC II","A1"],["09:50","INST. ELECTR.","AEBC3"],["10:50","INST. ELECTR.","AEBC3"],["12:00","INST. ELECTR.","TEBC_INST"],["13:00","INGLES II","S30"]],
+    [["07:30","INST. ELECTR.","TEBC_INST"],["08:30","INST. ELECTR.","TEBC_INST"],["09:50","INST. ELECTR.","TEBC_INST"],["10:50","INST. ELECTR.","TEBC_INST"],["12:00","C.S.II","A1"],["13:00","CULTURA D II","LMS"],["14:00","CULTURA D II","LMS"]],
+    []
+  ],
+  "2B": [
+    [["07:30","INST. ELECTR.","TEBC_INST"],["08:30","INST. ELECTR.","TEBC_INST"],["09:50","INST. ELECTR.","TEBC_INST"],["10:50","LYC II","A2"],["12:00","LYC II","A2"],["13:00","CULTURA D II","LMS"],["14:00","CULTURA D II","LMS"]],
+    [["07:30","PM II","A2"],["08:30","C.N.PODER II","A2"],["09:50","C.S.II","A2"],["10:50","C.S.II","A2"],["12:00","D. PLANOS","EBC_SOLD"],["13:00","D. PLANOS","EBC_SOLD"],["14:00","D. PLANOS","EBC_SOLD"],["15:20","D. PLANOS","EBC_SOLD"]],
+    [["07:30","CIRC. ELECTR.","SUM3"],["08:30","CIRC. ELECTR.","SUM3"],["09:50","PM II","A2"],["10:50","PM II","A2"],["12:00","PM II","A2"],["13:00","SOC EM II",null],["14:00","LYC II","A2"]],
+    [["07:30","INST. ELECTR.","TEBC_INST"],["08:30","INST. ELECTR.","TEBC_INST"],["09:50","INST. ELECTR.","TEBC_INST"],["10:50","INST. ELECTR.","TEBC_INST"],["12:00","C.N.PODER II","A2"],["13:00","INGLES II","S31"],["14:00","INGLES II","S31"]],
+    [["07:30","CIRC. ELECTR.","SUM3"],["08:30","CIRC. ELECTR.","SUM3"],["09:50","INST. ELECTR.","AEBC2"],["10:50","INST. ELECTR.","AEBC2"],["12:00","INGLES II","S29"],["13:00","C.N.PODER II","LAB_FISICA"],["14:00","C.N.PODER II","LAB_FISICA"]],
+    []
+  ],
+  "2C": [
+    [["07:30","CIRC. ELECTR.","SUM3"],["08:30","CIRC. ELECTR.","SUM3"],["09:50","C.N.PODER II","LAB_FISICA"],["10:50","C.N.PODER II","LAB_FISICA"],["12:00","C.S.II","A3"],["13:00","LYC II","A3"],["14:00","INGLES II","S29"]],
+    [["07:30","INST. ELECTR.","TEBC_INST"],["08:30","INST. ELECTR.","TEBC_INST"],["09:50","INST. ELECTR.","TEBC_INST"],["10:50","INST. ELECTR.","TEBC_INST"],["12:00","C.S.II","A3"],["13:00","LYC II","A3"],["14:00","LYC II","A3"]],
+    [["07:30","PM II","A3"],["08:30","INST. ELECTR.","AEBC3"],["09:50","INST. ELECTR.","TEBC_INST"],["10:50","CIRC. ELECTR.","TEBC_INST"],["12:00","CIRC. ELECTR.","TEBC_INST"],["13:00","C.N.PODER II","A3"],["14:00","INGLES II","S31"]],
+    [["07:30","D. PLANOS","EBC_SOLD"],["08:30","D. PLANOS","EBC_SOLD"],["09:50","D. PLANOS","EBC_SOLD"],["10:50","D. PLANOS","EBC_SOLD"],["12:00","INST. ELECTR.","AEBC3"],["13:00","CULTURA D II","LMS"],["14:00","CULTURA D II","LMS"]],
+    [["07:30","INST. ELECTR.","AEBC3"],["08:30","INST. ELECTR.","AEBC3"],["09:50","PM II","A3"],["10:50","PM II","A3"],["12:00","PM II","A3"],["13:00","INGLES II","S31"],["14:00","SOC EM II","A3"],["15:20","C.N.PODER II","A3"]],
+    []
+  ],
+  "2D": [
+    [["07:30","C. SEMICONDUC","LRED_FACET"],["08:30","C. SEMICONDUC","LRED_FACET"],["09:50","C. SEMICONDUC","LRED_FACET"],["10:50","C. SEMICONDUC","LRED_FACET"],["12:00","PM II","A4"],["13:00","INGLES II","S31"],["14:00","C.N.PODER II","A4"]],
+    [["07:30","C. RLC","LRED_FACET"],["08:30","C. RLC","LRED_FACET"],["09:50","PM II","A4"],["10:50","PM II","A4"],["12:00","C. RLC","LRED_FACET"],["13:00","C. RLC","LRED_FACET"],["14:00","C.N.PODER II","LAB_FISICA"],["15:20","C.N.PODER II","LAB_FISICA"]],
+    [["07:30","LYC II","A4"],["08:30","LYC II","A4"],["09:50","C. SEMICONDUC","LRED_FACET"],["10:50","C. SEMICONDUC","LRED_FACET"],["12:00","C.N.PODER II","A4"],["13:00","INGLES II","S29"],["14:00","CULTURA D II","LMS"]],
+    [["07:30","C. RLC","LRED_FACET"],["08:30","C. RLC","LRED_FACET"],["09:50","C. RLC","LRED_FACET"],["10:50","INGLES II","S31"],["12:00","C.S.II","A4"],["13:00","SOC EM II","A4"],["14:00","LYC II","A4"]],
+    [["07:30","C. SEMICONDUC","LRED_FACET"],["08:30","PM II","A4"],["09:50","C.S.II","A4"],["10:50","CULTURA D II","LMS"],["12:00","C. SEMICONDUC","LRED_FACET"],["13:00","C. RLC","LRED_FACET"],["14:00","C. RLC","LRED_FACET"]],
+    []
+  ],
+  "2E": [
+    [["07:30","LYC II","A5"],["08:30","SOC EM II","A5"],["09:50","INGLES II","S31"],["10:50","INGLES II","S31"],["12:00","INST. HARD","LAB_SOPORT"],["13:00","INST. HARD","LAB_SOPORT"],["14:00","INST. HARD","LAB_SOPORT"]],
+    [["07:30","INST. SOFT","LAB_SOPORT"],["08:30","INST. SOFT","LAB_SOPORT"],["09:50","C.N.PODER II","LAB_FISICA"],["10:50","C.N.PODER II","LAB_FISICA"],["12:00","INST. HARD","LAB_SOPORT"],["13:00","INST. HARD","LAB_SOPORT"],["14:00","INST. HARD","LAB_SOPORT"]],
+    [["07:30","INST. HARD","LAB_SOPORT"],["08:30","INST. HARD","LAB_SOPORT"],["09:50","INST. HARD","LAB_SOPORT"],["10:50","PM II","A5"],["12:00","C.S.II","A5"],["13:00","CULTURA D II","LMS"],["14:00","C.N.PODER II","A5"]],
+    [["07:30","INGLES II","S29"],["08:30","C.S.II","A5"],["09:50","PM II","A5"],["10:50","PM II","A5"],["12:00","INST. HARD","LAB_SOPORT"],["13:00","INST. HARD","LAB_SOPORT"],["14:00","INST. HARD","LAB_SOPORT"],["15:20","C.N.PODER II","A5"]],
+    [["07:30","INST. SOFT","LAB_SOPORT"],["08:30","INST. SOFT","LAB_SOPORT"],["09:50","INST. SOFT","LAB_SOPORT"],["10:50","PM II","A5"],["12:00","CULTURA D II","LMS"],["13:00","LYC II","A5"],["14:00","LYC II","A5"]],
+    []
+  ],
+  "2F": [
+    [["07:30","CULTURA D II","LMS"],["08:30","CULTURA D II","LMS"],["09:50","PM II","A6"],["10:50","PM II","A6"],["12:00","INGLES II","S31"],["13:00","CODIFICA S.","LC2"],["14:00","CODIFICA S.","LC2"]],
+    [["07:30","LYC II","A6"],["08:30","CODIFICA S.","LC2"],["09:50","CODIFICA S.","LC2"],["10:50","INGLES II","S29"],["12:00","DISEÑA S.","LC4"],["13:00","DISEÑA S.","LC4"]],
+    [["07:30","INGLES II","S31"],["08:30","C.N.PODER II","A6"],["09:50","C.S.II","A6"],["10:50","C.S.II","A6"],["12:00","SOC EM II","A6"],["13:00","CODIFICA S.","LC2"],["14:00","CODIFICA S.","LC2"],["15:20","CODIFICA S.","LC2"]],
+    [["07:30","IMPLEMENTA S.","LC2"],["08:30","IMPLEMENTA S.","LC2"],["09:50","C.N.PODER II","LAB_FISICA"],["10:50","C.N.PODER II","LAB_FISICA"],["12:00","LYC II","A6"],["13:00","DISEÑA S.","LC2"],["14:00","DISEÑA S.","LC6"]],
+    [["07:30","PM II","A6"],["08:30","PM II","A6"],["09:50","LYC II","A6"],["10:50","C.N.PODER II","A6"],["12:00","DISEÑA S.","LC4"],["13:00","IMPLEMENTA S.","LC2"],["14:00","IMPLEMENTA S.","LC2"],["15:20","IMPLEMENTA S.","LC2"]],
+    []
+  ],
+  "2G": [
+    [["07:30","IMPLEMENTA S.","LC2"],["08:30","IMPLEMENTA S.","LC2"],["09:50","IMPLEMENTA S.","LC2"],["10:50","CODIFICA S.","LC2"],["12:00","PM II","A7"],["13:00","LYC II","A7"],["14:00","LYC II","A7"],["15:20","C.N.PODER II","A7"]],
+    [["07:30","DISEÑA S.","LC1"],["08:30","DISEÑA S.","LC1"],["09:50","INGLES II","S31"],["10:50","CULTURA D II","LMS"],["12:00","CULTURA D II","LMS"],["13:00","IMPLEMENTA S.","LC2"],["14:00","IMPLEMENTA S.","LC2"]],
+    [["07:30","PM II","A7"],["08:30","C.S.II","A7"],["09:50","DISEÑA S.","LC1"],["10:50","DISEÑA S.","LC1"],["12:00","DISEÑA S.","LC1"],["13:00","INGLES II","S31"],["14:00","SOC EM II","A7"]],
+    [["07:30","PM II","A7"],["08:30","PM II","A7"],["09:50","CODIFICA S.","LC2"],["10:50","CODIFICA S.","LC2"],["12:00","CODIFICA S.","LC2"],["13:00","C.N.PODER II","LAB_FISICA"],["14:00","C.N.PODER II","LAB_FISICA"]],
+    [["07:30","CODIFICA S.","LC2"],["08:30","CODIFICA S.","LC2"],["09:50","CODIFICA S.","LC2"],["10:50","C.S.II","A7"],["12:00","C.N.PODER II","A7"],["13:00","LYC II","A7"],["14:00","INGLES II","S29"]],
+    []
+  ],
+  "2H": [
+    [["07:30","C. DIGITALES","LMCTA1B"],["08:30","C. DIGITALES","LMCTA1B"],["09:50","C.S.II","A8"],["10:50","PM II","A8"],["12:00","C.N.PODER II","A8"],["13:00","C.N.PODER II","A8"],["14:00","C. ELECTRONICOS","SUM3"],["15:20","C. ELECTRONICOS","ATMEC_TALLER"]],
+    [["07:30","C. DIGITALES","LMCTA1B"],["08:30","C. DIGITALES","LMCTA1B"],["09:50","LYC II","A8"],["10:50","E. CIR. ANALOG.","SUM3"],["12:00","C.N.PODER II","A8"],["13:00","C. ELECTRONICOS","LMCTA1B"],["14:00","C. ELECTRONICOS","LMCTA1B"]],
+    [["07:30","CULTURA D II","LMS"],["08:30","CULTURA D II","LMS"],["09:50","INGLES II","J21"],["10:50","INGLES II","J21"],["12:00","C.N.PODER II","A8"],["13:00","C. DIGITALES","LMCTA1B"],["14:00","C. DIGITALES","LMCTA1B"]],
+    [["07:30","PM II","A8"],["08:30","PM II","A8"],["09:50","LYC II","A8"],["10:50","E. CIR. ANALOG.","SUM3"],["12:00","E. CIR. ANALOG.","SUM3"],["13:00","INGLES II","S29"],["14:00","SOC EM II","A8"]],
+    [["07:30","PM II","A8"],["08:30","C.S.II","A8"],["09:50","E. CIR. ANALOG.","SUM3"],["10:50","E. CIR. ANALOG.","SUM3"],["12:00","E. CIR. ANALOG.","SUM3"],["13:00","E. CIR. ANALOG.","SUM3"],["14:00","LYC II","A8"]],
+    []
+  ],
+  "2I": [
+    [["07:30","E. CIR. ANALOG.","AULAT_MEC"],["08:30","E. CIR. ANALOG.","AULAT_MEC"],["09:50","C. DIGITALES","LMCTA1B"],["10:50","C. DIGITALES","LMCTA1B"],["12:00","INGLES II","S29"],["13:00","CULTURA D II","LC5_ING"]],
+    [["07:30","E. CIR. ANALOG.","SUM3"],["08:30","E. CIR. ANALOG.","SUM3"],["09:50","PM II","B11"],["10:50","PM II","B11"],["12:00","E. CIR. ANALOG.","SUM3"],["13:00","C.N.PODER II","B11"],["14:00","C.N.PODER II","B11"]],
+    [["07:30","C. DIGITALES","LMCTA1B"],["08:30","C. DIGITALES","LMCTA1B"],["09:50","PM II","B11"],["10:50","LYC II","B11"],["12:00","INGLES II","S31"],["13:00","C. ELECTRONICOS","AULAT_MEC"],["14:00","C. ELECTRONICOS","AULAT_MEC"],["15:20","C.N.PODER II","B11"]],
+    [["07:30","LYC II","B11"],["08:30","INGLES II","S31"],["09:50","C.S.II","B11"],["10:50","C.S.II","B11"],["12:00","C.N.PODER II","A8"],["13:00","E. CIR. ANALOG.","SUM3"],["14:00","E. CIR. ANALOG.","SUM3"]],
+    [["07:30","C. DIGITALES","LMCTA1B"],["08:30","C. DIGITALES","LMCTA1B"],["09:50","PM II","B11"],["10:50","LYC II","B11"],["12:00","CULTURA D II","LC5_ING"],["13:00","SOC EM II","B11"],["14:00","C. ELECTRONICOS","SUM3"],["15:20","C. ELECTRONICOS","SUM3"]],
+    []
+  ],
+  "2J": [
+    [["07:30","LYC II","B12"],["08:30","INGLES II","S31"],["09:50","C. ELECTRICOS","T_ROBOTICA 2"],["10:50","C. ELECTRICOS","T_ROBOTICA 2"],["12:00","C. ELECTRICOS","T_ROBOTICA 2"],["13:00","C. ELECTRICOS","T_ROBOTICA 2"],["14:00","C. ELECTRICOS","T_ROBOTICA 2"]],
+    [["07:30","PM II","B12"],["08:30","PM II","B12"],["09:50","C. ELECTRONICOS","T_ROBOTICA I"],["10:50","C. ELECTRONICOS","T_ROBOTICA I"],["12:00","SOC EM II","A4"],["13:00","CULTURA D II","LC5_ING"],["14:00","C.S.II","B12"]],
+    [["07:30","LYC II","B12"],["08:30","LYC II","B12"],["09:50","INGLES II","S29"],["10:50","C. ELECTRONICOS","T_ROBOTICA I"],["12:00","PM II","B12"],["13:00","C.N.PODER II","LAB_FISICA"],["14:00","C.N.PODER II","LAB_FISICA"],["15:20","CULTURA D II","LC5_ING"]],
+    [["07:30","C. ELECTRONICOS","T_ROBOTICA I"],["08:30","C. ELECTRONICOS","T_ROBOTICA I"],["09:50","C. ELECTRONICOS","T_ROBOTICA I"],["10:50","C. ELECTRONICOS","T_ROBOTICA I"],["12:00","INGLES II","S31"],["13:00","C.N.PODER II","B12"],["14:00","C.N.PODER II","B12"]],
+    [["07:30","C.S.II","B12"],["08:30","C. ELECTRICOS","T_ROBOTICA I"],["09:50","C. ELECTRICOS","T_ROBOTICA I"],["10:50","C. ELECTRONICOS","T_ROBOTICA I"],["12:00","PM II","B12"],["13:00","C. ELECTRONICOS","T_ROBOTICA I"],["14:00","C. ELECTRONICOS","T_ROBOTICA I"]],
+    []
+  ],
+  "2K": [
+    [["13:00","PM II","R28"],["14:00","SOC EM II","A2"],["15:20","C.N.PODER II","A3"],["16:20","INST. ELECTR.","TEBC_INST"],["17:30","INST. ELECTR.","TEBC_INST"],["18:30","INST. ELECTR.","TEBC_INST"]],
+    [["10:50","PM II","A3"],["12:00","LYC II","A2"],["13:00","INGLES II","S31"],["14:00","PM II","A2"],["15:20","C.S.II","A1"],["16:20","D. PLANOS","EBC_SOLD"],["17:30","D. PLANOS","EBC_SOLD"],["18:30","C.N.PODER II","A3"]],
+    [["10:50","PM II","A1"],["12:00","LYC II","A1"],["13:00","C.S.II","A1"],["14:00","C.N.PODER II","A3"],["15:20","C.N.PODER II","A3"],["16:20","INST. ELECTR.","TEBC_INST"],["17:30","INST. ELECTR.","TEBC_INST"],["18:30","INST. ELECTR.","TEBC_INST"]],
+    [["12:00","D. PLANOS","EBC_SOLD"],["13:00","D. PLANOS","EBC_SOLD"],["14:00","CULTURA D II","LC5_ING"],["15:20","CULTURA D II","LC5_ING"],["16:20","INST. ELECTR.","TEBC_INST"],["17:30","INST. ELECTR.","TEBC_INST"],["18:30","INST. ELECTR.","TEBC_INST"]],
+    [["12:00","LYC II","A2"],["13:00","INGLES II","S29"],["14:00","INGLES II","S31"],["15:20","CIRC. ELECTR.","AEMA"],["16:20","CIRC. ELECTR.","AEMA"],["17:30","CIRC. ELECTR.","SUM3"],["18:30","CIRC. ELECTR.","SUM3"]],
+    []
+  ],
+  "2L": [
+    [["12:00","INGLES II","J21"],["13:00","INGLES II","J21"],["14:00","PM II","A5"],["15:20","C.S.II","A5"],["16:20","C.N.PODER II","A4"],["17:30","CIRC. ELECTR.","SUM3"],["18:30","CIRC. ELECTR.","SUM3"]],
+    [["10:50","LYC II","A5"],["12:00","PM II","A5"],["13:00","INGLES II","S29"],["14:00","SOC EM II","A5"],["15:20","INST. ELECTR.","TEBC_INST"],["16:20","INST. ELECTR.","TEBC_INST"],["17:30","INST. ELECTR.","TEBC_INST"],["18:30","INST. ELECTR.","TEBC_INST"]],
+    [["12:00","CULTURA D II","LC5_ING"],["13:00","CULTURA D II","LC5_ING"],["14:00","INST. ELECTR.","TEBC_INST"],["15:20","INST. ELECTR.","TEBC_INST"],["16:20","C.N.PODER II","A4"],["17:30","CIRC. ELECTR.","SUM3"],["18:30","CIRC. ELECTR.","SUM3"]],
+    [["12:00","LYC II","A5"],["13:00","LYC II","A5"],["14:00","D. PLANOS","EBC_SOLD"],["15:20","D. PLANOS","EBC_SOLD"],["16:20","D. PLANOS","EBC_SOLD"],["17:30","D. PLANOS","EBC_SOLD"],["18:30","PM II","A5"]],
+    [["12:00","PM II","A5"],["13:00","C.S.II","A6"],["14:00","C.N.PODER II","A4"],["15:20","C.N.PODER II","A4"],["16:20","INST. ELECTR.","TEBC_INST"],["17:30","INST. ELECTR.","TEBC_INST"],["18:30","INST. ELECTR.","TEBC_INST"]],
+    []
+  ],
+  "2M": [
+    [["12:00","C. SEMICONDUC","LRED_FACET"],["13:00","C. SEMICONDUC","LRED_FACET"],["14:00","C. SEMICONDUC","LRED_FACET"],["15:20","C. SEMICONDUC","LRED_FACET"],["16:20","C.S.II","A6"],["17:30","C.N.PODER II","A6"],["18:30","C.N.PODER II","A6"]],
+    [["12:00","INGLES II","S31"],["13:00","C.S.II","A6"],["14:00","CULTURA D II","LC5_ING"],["15:20","CULTURA D II","LC5_ING"],["16:20","C. RLC","LRED_FACET"],["17:30","C. RLC","LRED_FACET"],["18:30","C. RLC","LRED_FACET"]],
+    [["12:00","INGLES II","S29"],["13:00","LYC II","A6"],["14:00","PM II","A6"],["15:20","PM II","A6"],["16:20","SOC EM II","A6"],["17:30","C.N.PODER II","LAB_FISICA"],["18:30","C.N.PODER II","LAB_FISICA"]],
+    [["09:50","INGLES II","S31"],["10:50","LYC II","A6"],["12:00","C. SEMICONDUC","LRED_FACET"],["13:00","C. SEMICONDUC","LRED_FACET"],["14:00","C. SEMICONDUC","LRED_FACET"],["15:20","PM II","A6"],["16:20","C. RLC","LRED_FACET"],["17:30","C. RLC","LRED_FACET"],["18:30","C. RLC","LRED_FACET"]],
+    [["09:50","C. SEMICONDUC","LRED_FACET"],["10:50","LYC II","A8"],["12:00","C. RLC","LENA2"],["13:00","C. RLC","LENA2"],["14:00","C. RLC","LENA2"],["15:20","PM II","A6"]],
+    []
+  ],
+  "2N": [
+    [["13:00","C. RLC","AENA"],["14:00","C.N.PODER II","A3"],["15:20","CULTURA D II","LC5_ING"],["16:20","CULTURA D II","LC5_ING"],["17:30","PM II","A3"],["18:30","PM II","A3"]],
+    [["09:50","LYC II","A3"],["10:50","C. SEMICONDUC","LRED_FACET"],["12:00","C. RLC","LENA2"],["13:00","C. RLC","LENA2"],["14:00","C. SEMICONDUC","LRED_FACET"],["15:20","C. SEMICONDUC","LRED_FACET"],["16:20","C.N.PODER II","A3"],["17:30","SOC EM II","A3"]],
+    [["09:50","LYC II","A3"],["10:50","C. RLC","LENA2"],["12:00","C. SEMICONDUC","LRED_FACET"],["13:00","C. SEMICONDUC","LRED_FACET"],["14:00","C. SEMICONDUC","LRED_FACET"],["15:20","INGLES II","S31"],["16:20","INGLES II","S31"]],
+    [["09:50","LYC II","A3"],["10:50","C. SEMICONDUC","LRED_FACET"],["12:00","C.S.II","A3"],["13:00","C. RLC","AENA"],["14:00","C. RLC","LENA2"],["15:20","C. RLC","LENA2"],["16:20","INGLES II","S29"]],
+    [["10:50","C. SEMICONDUC","LRED_FACET"],["12:00","C.S.II","A4"],["13:00","PM II","A2"],["14:00","PM II","A2"],["15:20","C. RLC","LENA2"],["16:20","C. RLC","LENA2"],["17:30","C.N.PODER II","LAB_FISICA"],["18:30","C.N.PODER II","LAB_FISICA"]],
+    []
+  ],
+  "2O": [
+    [["13:00","C.N.PODER II","A5"],["14:00","C.S.II","A6"],["15:20","INST. HARD","LAB_SOPORT"],["16:20","PM II","A5"]],
+    [["13:00","C.N.PODER II","A4"],["14:00","C.N.PODER II","A4"],["15:20","LYC II","A5"],["16:20","INST. SOFT","LAB_REDES"],["17:30","INST. SOFT","LAB_REDES"],["18:30","INST. SOFT","LAB_REDES"]],
+    [["10:50","INST. HARD","LAB_SOPORT"],["12:00","INST. HARD","LAB_SOPORT"],["13:00","INST. HARD","LAB_SOPORT"],["14:00","INST. HARD","LAB_SOPORT"],["15:20","LYC II","A5"],["16:20","PM II","A5"],["17:30","INGLES II","S31"],["18:30","INGLES II","S31"]],
+    [["09:50","INST. HARD","LAB_SOPORT"],["10:50","INST. HARD","LAB_SOPORT"],["12:00","CULTURA D II","LC5_ING"],["13:00","CULTURA D II","LC5_ING"],["14:00","SOC EM II","A5"],["15:20","C.S.II","A4"],["16:20","PM II","A5"],["17:30","PM II","A5"],["18:30","INGLES II","S29"]],
+    [["09:50","LYC II","A5"],["10:50","INST. HARD","LAB_SOPORT"],["12:00","INST. HARD","LAB_SOPORT"],["13:00","INST. HARD","LAB_SOPORT"],["14:00","INST. HARD","LAB_SOPORT"],["15:20","INST. HARD","LAB_SOPORT"],["16:20","C.N.PODER II","A5"],["17:30","INST. SOFT","LAB_SOPORT"],["18:30","INST. SOFT","LAB_SOPORT"]],
+    []
+  ],
+  "2P": [
+    [["12:00","DISEÑA S.","LC2"],["13:00","C.S.II","A6"],["14:00","C.N.PODER II","LAB_FISICA"],["15:20","C.N.PODER II","LAB_FISICA"],["16:20","PM II","A7"],["17:30","CODIFICA S.","LC2"],["18:30","CODIFICA S.","LC2"]],
+    [["10:50","DISEÑA S.","LC2"],["12:00","DISEÑA S.","LC2"],["13:00","LYC II","A7"],["14:00","LYC II","A7"],["15:20","PM II","A7"],["16:20","PM II","A7"],["17:30","CODIFICA S.","LC2"],["18:30","CODIFICA S.","LC2"]],
+    [["10:50","DISEÑA S.","LC2"],["12:00","DISEÑA S.","LC2"],["13:00","SOC EM II","A7"],["14:00","PM II","A8"],["15:20","IMPLEMENTA S.","LC1"],["16:20","CULTURA D II","LC5_ING"],["17:30","IMPLEMENTA S.","LC1"],["18:30","IMPLEMENTA S.","LC1"]],
+    [["13:00","C.N.PODER II","A8"],["14:00","LYC II","A7"],["15:20","INGLES II","S29"],["16:20","CODIFICA S.","LC2"],["17:30","CODIFICA S.","LC2"],["18:30","CODIFICA S.","LC2"]],
+    [["12:00","C.N.PODER II","A8"],["13:00","CULTURA D II","LC5_ING"],["14:00","C.S.II","A7"],["15:20","INGLES II","S31"],["16:20","INGLES II","S31"],["17:30","IMPLEMENTA S.","LC1"],["18:30","IMPLEMENTA S.","LC1"]],
+    []
+  ],
+  "2Q": [
+    [["12:00","DISEÑA S.","LC1"],["13:00","C.N.PODER II","A2"],["14:00","PM II","A8"],["15:20","CODIFICA S.","LC1"],["16:20","CODIFICA S.","LC1"],["17:30","C.N.PODER II","LAB_FISICA"],["18:30","C.N.PODER II","LAB_FISICA"]],
+    [["10:50","INGLES II","S31"],["12:00","CULTURA D II","LC5_ING"],["13:00","DISEÑA S.","LC6"],["14:00","CODIFICA S.","LC6"],["15:20","CODIFICA S.","LC1"],["16:20","CODIFICA S.","LC1"],["17:30","IMPLEMENTA S.","LC1"],["18:30","IMPLEMENTA S.","LC1"]],
+    [["10:50","INGLES II","S31"],["12:00","C.S.II","A3"],["13:00","LYC II","A2"],["14:00","LYC II","A1"],["15:20","DISEÑA S.","LMS"],["16:20","PM II","A1"],["17:30","PM II","A1"],["18:30","PM II","A1"]],
+    [["10:50","INGLES II","S29"],["12:00","DISEÑA S.","LC1"],["13:00","C.S.II","A3"],["14:00","CODIFICA S.","LC1"],["15:20","CODIFICA S.","LC1"],["16:20","CULTURA D II","LC5_ING"]],
+    [["09:50","DISEÑA S.","LC1"],["10:50","SOC EM II","A1"],["12:00","LYC II","A6"],["13:00","C.N.PODER II","A1"],["14:00","IMPLEMENTA S.","LC1"],["15:20","IMPLEMENTA S.","LC1"],["16:20","IMPLEMENTA S.","LC1"]],
+    []
+  ],
+  "2R": [
+    [["10:50","LYC II","B11"],["12:00","LYC II","B11"],["13:00","INGLES II","S29"],["14:00","PM II","B11"],["15:20","C. ELECTRONICOS","SUM3"],["16:20","C. ELECTRONICOS","SUM3"],["17:30","E. CIR. ANALOG.","AULAT_MEC"],["18:30","E. CIR. ANALOG.","AULAT_MEC"]],
+    [["10:50","INGLES II","J21"],["12:00","INGLES II","J21"],["13:00","C.N.PODER II","B13"],["14:00","C.N.PODER II","B13"],["15:20","C. DIGITALES","ATMEC_TALLER"],["16:20","C. DIGITALES","ATMEC_TALLER"],["17:30","E. CIR. ANALOG.","SUM3"],["18:30","E. CIR. ANALOG.","SUM3"]],
+    [["12:00","PM II","B11"],["13:00","C.N.PODER II","B11"],["14:00","C.S.II","B11"],["15:20","C. DIGITALES","LMCTA1B"],["16:20","C. DIGITALES","LMCTA1B"],["17:30","E. CIR. ANALOG.","AULAT_MEC"],["18:30","E. CIR. ANALOG.","AULAT_MEC"]],
+    [["10:50","LYC II","B12"],["12:00","PM II","B12"],["13:00","C. DIGITALES","AEMA"],["14:00","C. DIGITALES","AEMA"],["15:20","C.N.PODER II","B13"],["16:20","E. CIR. ANALOG.","SUM3"],["17:30","SOC EM II","B11"],["18:30","C.S.II","B11"]],
+    [["14:00","CULTURA D II","LC5_ING"],["15:20","CULTURA D II","LC5_ING"],["16:20","C. ELECTRONICOS","ATMEC_TALLER"],["17:30","C. ELECTRONICOS","ATMEC_TALLER"],["18:30","PM II","B11"]],
+    []
+  ],
+  "2S": [
+    [["08:30","INGLES II","J21"],["09:50","LYC II","B12"],["10:50","PM II","B12"],["12:00","C. ELECTRONICOS","AULAT_MEC"],["13:00","C. ELECTRONICOS","AULAT_MEC"],["14:00","C. ELECTRONICOS","AULAT_MEC"],["15:20","E. CIR. ANALOG.","AULAT_MEC"],["16:20","E. CIR. ANALOG.","AULAT_MEC"],["17:30","PM II","B12"]],
+    [["12:00","C.S.II","B11"],["13:00","C. DIGITALES","AULAT_MEC"],["14:00","C. DIGITALES","AULAT_MEC"],["15:20","E. CIR. ANALOG.","SUM3"],["16:20","E. CIR. ANALOG.","SUM3"],["17:30","C.N.PODER II","LAB_FISICA"],["18:30","C.N.PODER II","LAB_FISICA"]],
+    [["09:50","LYC II","B12"],["10:50","INGLES II","S29"],["12:00","INGLES II","J21"],["13:00","PM II","B12"],["14:00","CULTURA D II","LC5_ING"],["15:20","E. CIR. ANALOG.","SUM3"],["16:20","E. CIR. ANALOG.","SUM3"],["17:30","C.S.II","B12"]],
+    [["13:00","LYC II","B13"],["14:00","C.N.PODER II","B13"],["15:20","C. DIGITALES","LMCTA1B"],["16:20","C. DIGITALES","LMCTA1B"],["17:30","CULTURA D II","LC5_ING"],["18:30","E. CIR. ANALOG.","SUM3"]],
+    [["12:00","SOC EM II","B13"],["13:00","C. DIGITALES","LMCTA1B"],["14:00","C. DIGITALES","LMCTA1B"],["15:20","C. ELECTRONICOS","AULAT_MEC"],["16:20","C.N.PODER II","B13"],["17:30","PM II","B12"]],
+    []
+  ],
+  "2T": [
+    [["10:50","INGLES II","S29"],["12:00","PM II","B14"],["13:00","C. ELECTRICOS","T_ROBOTICA I"],["14:00","C. ELECTRICOS","T_ROBOTICA I"],["15:20","C. ELECTRICOS","T_ROBOTICA 2"],["16:20","C. ELECTRICOS","T_ROBOTICA 2"],["17:30","CULTURA D II","LC5_ING"],["18:30","PM II","B14"]],
+    [["10:50","LYC II","A7"],["12:00","LYC II","A7"],["13:00","C. ELECTRONICOS","T_ROBOTICA I"],["14:00","C. ELECTRONICOS","T_ROBOTICA I"],["15:20","C. ELECTRONICOS","T_ROBOTICA I"],["16:20","C. ELECTRONICOS","T_ROBOTICA I"],["17:30","C. ELECTRICOS","T_ROBOTICA 2"],["18:30","C.S.II","B13"]],
+    [["12:00","LYC II","A7"],["13:00","C. ELECTRONICOS","T_ROBOTICA I"],["14:00","C. ELECTRONICOS","T_ROBOTICA I"],["15:20","C. ELECTRONICOS","T_ROBOTICA I"],["16:20","C. ELECTRONICOS","T_ROBOTICA I"],["17:30","PM II","B14"],["18:30","PM II","B14"]],
+    [["12:00","SOC EM II","B13"],["13:00","C. ELECTRONICOS","T_ROBOTICA I"],["14:00","C. ELECTRONICOS","T_ROBOTICA I"],["15:20","C. ELECTRICOS","T_ROBOTICA 2"],["16:20","C. ELECTRICOS","T_ROBOTICA 2"],["17:30","C.N.PODER II","LAB_FISICA"],["18:30","C.N.PODER II","LAB_FISICA"]],
+    [["13:00","INGLES II","J21"],["14:00","INGLES II","J21"],["15:20","C.S.II","B13"],["16:20","CULTURA D II","LC5_ING"],["17:30","C.N.PODER II","B13"],["18:30","C.N.PODER II","B13"]],
+    []
+  ],
+  "4A": [
+    [["07:30","T, CNC","TEBC_MOT"],["08:30","T, CNC","TEBC_MOT"],["09:50","T, CNC","TEBC_MOT"],["10:50","C. HIS I","B13"],["12:00","C. HIS I","B13"],["13:00","REA. QUIM","B12"],["14:00","REA. QUIM","B12"]],
+    [["07:30","INGLES IV","S31"],["08:30","TEMAS. S.M. I","B13"],["09:50","TEMAS. S.M. I","B13"],["10:50","C. HIS I","B13"],["12:00","REA. QUIM","B13"],["13:00","EST. METAL.","AEMA"],["14:00","EST. METAL.","AEMA"]],
+    [["07:30","T, CNC","TEBC_MOT"],["08:30","T, CNC","TEBC_MOT"],["09:50","T, CNC","TEBC_MOT"],["10:50","INGLES IV","S30"],["12:00","TEMAS. S.M. I","B13"],["13:00","TEMAS. S.M. I","B13"]],
+    [["07:30","TORNO C.","T_TORNO"],["08:30","TORNO C.","T_TORNO"],["09:50","TORNO C.","T_TORNO"],["10:50","INGLES IV","J21"],["12:00","EST. METAL.","TMEC_REFR"],["13:00","C.S. III","B11"],["14:00","C.S. III","B11"]],
+    [["07:30","TORNO C.","T_TORNO"],["08:30","TORNO C.","T_TORNO"],["09:50","TORNO C.","T_TORNO"],["10:50","REA. QUIM","B12"],["12:00","SOC EM IV","B11"],["13:00","EST. METAL.","AEMA"],["14:00","EST. METAL.","AEMA"]],
+    []
+  ],
+  "4B": [
+    [["07:30","TEMAS. S.M. I","B13"],["08:30","TEMAS. S.M. I","B13"],["09:50","REA. QUIM","B13"],["10:50","T, CNC","TEBC_MOT"],["12:00","T, CNC","TEBC_MOT"],["13:00","T, CNC","TEBC_MOT"],["14:00","C. HIS I","B13"]],
+    [["07:30","C.S. III","B14"],["08:30","C.S. III","B14"],["09:50","INGLES IV","J22"],["10:50","INGLES IV","J22"],["12:00","C. HIS I","B14"],["13:00","C. HIS I","B14"],["14:00","TEMAS. S.M. I","B14"]],
+    [["07:30","REA. QUIM","B13"],["08:30","INGLES IV","S31"],["09:50","TEMAS. S.M. I","B13"],["10:50","SOC EM IV","B13"],["12:00","T, CNC","TEBC_MOT"],["13:00","T, CNC","TEBC_MOT"],["14:00","T, CNC","TEBC_MOT"]],
+    [["07:30","EST. METAL.","TEMA"],["08:30","EST. METAL.","TEMA"],["09:50","REA. QUIM","B13"],["10:50","TORNO C.","T_TORNO"],["12:00","TORNO C.","T_TORNO"],["13:00","TORNO C.","T_TORNO"]],
+    [["07:30","EST. METAL.","TEMA"],["08:30","EST. METAL.","TEMA"],["09:50","EST. METAL.","TEMA"],["10:50","TORNO C.","T_TORNO"],["12:00","TORNO C.","T_TORNO"],["13:00","TORNO C.","T_TORNO"],["14:00","REA. QUIM","B13"]],
+    []
+  ],
+  "4C": [
+    [["07:30","INGLES IV","J21"],["08:30","C. HIS I","B14"],["09:50","C. HIS I","B14"],["10:50","TORNO C.","T_TORNO"],["12:00","TORNO C.","T_TORNO"],["13:00","TEMAS. S.M. I","B14"]],
+    [["07:30","TORNO C.","T_TORNO"],["08:30","TORNO C.","T_TORNO"],["09:50","TORNO C.","T_TORNO"],["10:50","TORNO C.","T_TORNO"],["12:00","INGLES IV","S29"],["13:00","TEMAS. S.M. I","B12"],["14:00","C. HIS I","A8"]],
+    [["07:30","TEMAS. S.M. I","B14"],["08:30","REA. QUIM","B14"],["09:50","C.S. III","B14"],["10:50","C.S. III","B14"],["12:00","REA. QUIM","B14"],["13:00","REA. QUIM","B14"],["14:00","EST. METAL.","TMEC_REFR"]],
+    [["07:30","INGLES IV","S31"],["08:30","T, CNC","TEBC_MOT"],["09:50","T, CNC","TEBC_MOT"],["10:50","T, CNC","TEBC_MOT"],["12:00","SOC EM IV","B14"],["13:00","EST. METAL.","TMEC_REFR"],["14:00","EST. METAL.","TMEC_REFR"],["15:20","TEMAS. S.M. I","B14"]],
+    [["07:30","T, CNC","TEBC_MOT"],["08:30","T, CNC","TEBC_MOT"],["09:50","T, CNC","TEBC_MOT"],["10:50","EST. METAL.","TEMA"],["12:00","EST. METAL.","TEMA"],["13:00","REA. QUIM","B13"]],
+    []
+  ],
+  "4D": [
+    [["07:30","C.S. III","B14"],["08:30","R. POTENCIA","LENA2"],["09:50","R. POTENCIA","LENA2"],["10:50","R. POTENCIA","LENA2"],["12:00","TEMAS. S.M. I","B12"]],
+    [["07:30","P. PLC","LENA2"],["08:30","P. PLC","LENA2"],["09:50","P. PLC","LENA2"],["10:50","C. HIS I","B12"],["12:00","TEMAS. S.M. I","B12"],["13:00","REA. QUIM","C16"],["14:00","REA. QUIM","C16"],["15:20","INGLES IV","S31"]],
+    [["07:30","R. POTENCIA","LENA2"],["08:30","R. POTENCIA","LENA2"],["09:50","R. POTENCIA","LENA2"],["10:50","TEMAS. S.M. I","B12"],["12:00","C. HIS I","C16"],["13:00","C. HIS I","C16"],["14:00","REA. QUIM","C16"]],
+    [["07:30","P. PLC","LENA2"],["08:30","P. PLC","LENA2"],["09:50","P. PLC","LENA2"],["10:50","INGLES IV","S30"],["12:00","TEMAS. S.M. I","B11"],["13:00","REA. QUIM","C16"],["14:00","SOC EM IV","B14"]],
+    [["07:30","P. PLC","LENA2"],["08:30","P. PLC","LENA2"],["09:50","P. PLC","LENA2"],["10:50","P. PLC","LENA2"],["12:00","INGLES IV","J21"],["13:00","C.S. III","B12"],["14:00","R. POTENCIA","AENA"]],
+    []
+  ],
+  "4E": [
+    [["07:30","INGLES IV","S29"],["08:30","TEMAS. S.M. I","C16"],["09:50","S. PRESENCIAL","LAB_SOPORT"],["10:50","S. PRESENCIAL","LAB_SOPORT"],["12:00","C. HIS I","C17"],["13:00","S. DISTAN.","LAB_REDES"],["14:00","S. DISTAN.","LAB_REDES"]],
+    [["07:30","INGLES IV","J21"],["08:30","S. PRESENCIAL","LAB_REDES"],["09:50","S. PRESENCIAL","LAB_SOPORT"],["10:50","S. PRESENCIAL","LAB_SOPORT"],["12:00","C. HIS I","C16"],["13:00","S. DISTAN.","LMS"],["14:00","S. DISTAN.","LMS"]],
+    [["07:30","C.S. III","C16"],["08:30","TEMAS. S.M. I","C16"],["09:50","C. HIS I","C16"],["10:50","TEMAS. S.M. I","C16"],["12:00","TEMAS. S.M. I","C17"],["13:00","REA. QUIM","C17"],["14:00","SOC EM IV","C17"]],
+    [["08:30","S. PRESENCIAL","LAB_SOPORT"],["09:50","S. DISTAN.","LMS"],["10:50","S. DISTAN.","LMS"],["12:00","S. DISTAN.","LMS"],["13:00","INGLES IV","J21"],["14:00","REA. QUIM","C16"]],
+    [["07:30","S. DISTAN.","LC5_ING"],["08:30","S. DISTAN.","LC5_ING"],["09:50","S. DISTAN.","LC5_ING"],["10:50","S. DISTAN.","LC5_ING"],["12:00","REA. QUIM","C16"],["13:00","REA. QUIM","C16"],["14:00","C.S. III","C16"]],
+    []
+  ],
+  "4F": [
+    [["07:30","BD. RELACIONALES","LC3"],["08:30","BD. RELACIONALES","LC3"],["09:50","BD. RELACIONALES","LC3"],["10:50","C. HIS I","C16"],["12:00","REA. QUIM","C16"],["13:00","REA. QUIM","C16"],["14:00","REA. QUIM","C16"],["15:20","C.S. III","C16"]],
+    [["08:30","TEMAS. S.M. I","C16"],["09:50","C. HIS I","C16"],["10:50","TEMAS. S.M. I","C16"],["12:00","TEMAS. S.M. I","C17"],["13:00","BD NO RELAC.","LC3"],["14:00","BD NO RELAC.","LC3"],["15:20","SOC EM IV","C16"]],
+    [["07:30","BD. RELACIONALES","LC3"],["08:30","BD. RELACIONALES","LC3"],["09:50","BD. RELACIONALES","LC3"],["10:50","C. HIS I","C17"],["12:00","C.S. III","J22"],["13:00","INGLES IV","S30"]],
+    [["07:30","INGLES IV","J21"],["08:30","INGLES IV","J21"],["09:50","BD. RELACIONALES","LC4"],["10:50","BD. RELACIONALES","LC4"],["12:00","BD. RELACIONALES","LC6"],["13:00","TEMAS. S.M. I","B14"],["14:00","BD NO RELAC.","LC3"],["15:20","BD NO RELAC.","LC4"]],
+    [["07:30","BD NO RELAC.","LC3"],["08:30","BD NO RELAC.","LC3"],["09:50","BD NO RELAC.","LC3"],["10:50","BD NO RELAC.","LC3"],["12:00","REA. QUIM","C17"]],
+    []
+  ],
+  "4G": [
+    [["07:30","TEMAS. S.M. I","SUM1"],["08:30","INGLES IV","J22"],["09:50","INGLES IV","J22"],["10:50","BD. RELACIONALES","LC3"],["12:00","TEMAS. S.M. I","A6"],["13:00","C.S. III","C17"],["14:00","C. HIS I","B14"]],
+    [["07:30","BD. RELACIONALES","LC3"],["08:30","BD. RELACIONALES","LC3"],["09:50","BD. RELACIONALES","LC3"],["10:50","BD. RELACIONALES","LC3"],["12:00","BD. RELACIONALES","LC3"],["13:00","C. HIS I","C17"],["14:00","C. HIS I","C17"]],
+    [["07:30","TEMAS. S.M. I","C17"],["08:30","INGLES IV","S29"],["09:50","TEMAS. S.M. I","C17"],["10:50","BD NO RELAC.","LC3"],["12:00","BD NO RELAC.","LC3"],["13:00","BD. RELACIONALES","LC6"],["14:00","C.S. III","SUM1"]],
+    [["07:30","BD. RELACIONALES","LC3"],["08:30","BD. RELACIONALES","LC3"],["09:50","REA. QUIM","C16"],["10:50","REA. QUIM","C16"],["12:00","BD NO RELAC.","LC3"],["13:00","BD NO RELAC.","LC3"]],
+    [["08:30","SOC EM IV","C16"],["09:50","REA. QUIM","C16"],["10:50","REA. QUIM","C16"],["12:00","BD NO RELAC.","LC3"],["13:00","BD NO RELAC.","LC3"],["14:00","BD NO RELAC.","LC3"],["15:20","BD NO RELAC.","LC3"]],
+    []
+  ],
+  "4H": [
+    [["07:30","INGLES IV","S31"],["08:30","CONT. LOGICOS","LMCTA1A"],["09:50","CONT. LOGICOS","LMCTA1A"],["10:50","CONT. LOGICOS","ATMEC_TALLER"],["12:00","SOC EM IV","C19"],["13:00","C. HIS I","B13"],["14:00","TEMAS. S.M. I","C19"]],
+    [["07:30","REA. QUIM","C17"],["08:30","REA. QUIM","C17"],["09:50","POT Y CONT","LMCTA1B"],["10:50","C.S. III","C17"],["12:00","POT Y CONT","AULAT_MEC"]],
+    [["07:30","INGLES IV","S29"],["08:30","C.S. III","C17"],["09:50","C. HIS I","C19"],["10:50","S. EMBEBIDOS","LMCTA1A"],["12:00","S. EMBEBIDOS","LMCTA1A"],["13:00","S. EMBEBIDOS","LMCTA1A"],["14:00","TEMAS. S.M. I","B14"],["15:20","POT Y CONT","AULAT_MEC"]],
+    [["07:30","REA. QUIM","C17"],["08:30","REA. QUIM","C17"],["09:50","CONT. LOGICOS","LMCTA1A"],["10:50","CONT. LOGICOS","LMCTA1A"],["12:00","CONT. LOGICOS","LMCTA1A"],["13:00","TEMAS. S.M. I","C19"],["14:00","TEMAS. S.M. I","C19"]],
+    [["07:30","INGLES IV","S31"],["08:30","C. HIS I","C20"],["09:50","POT Y CONT","LMCTA1B"],["10:50","POT Y CONT","LMCTA1B"],["12:00","POT Y CONT","LMCTA1B"],["13:00","S. EMBEBIDOS","LMCTA1A"],["14:00","S. EMBEBIDOS","LMCTA1A"]],
+    []
+  ],
+  "4I": [
+    [["07:30","REA. QUIM","C17"],["08:30","INGLES IV","S29"],["09:50","TEMAS. S.M. I","C17"],["10:50","TEMAS. S.M. I","C17"],["12:00","POT Y CONT","ATMEC_TALLER"],["13:00","POT Y CONT","ATMEC_TALLER"],["14:00","C.S. III","C17"],["15:20","C.S. III","C17"]],
+    [["07:30","CONT. LOGICOS","LMCTA1A"],["08:30","CONT. LOGICOS","LMCTA1A"],["09:50","S. EMBEBIDOS","LMCTA1A"],["10:50","S. EMBEBIDOS","LMCTA1A"],["12:00","S. EMBEBIDOS","LMCTA1A"],["13:00","INGLES IV","J21"]],
+    [["07:30","CONT. LOGICOS","LMCTA1A"],["08:30","CONT. LOGICOS","LMCTA1A"],["09:50","POT Y CONT","LMCTA1B"],["10:50","POT Y CONT","LMCTA1B"],["12:00","REA. QUIM","C19"],["13:00","C. HIS I","C19"],["14:00","C. HIS I","C19"],["15:20","C. HIS I","C19"]],
+    [["07:30","INGLES IV","J22"],["08:30","SOC EM IV","B14"],["09:50","TEMAS. S.M. I","C17"],["10:50","TEMAS. S.M. I","C17"],["12:00","REA. QUIM","C17"],["13:00","POT Y CONT","AULAT_MEC"],["14:00","POT Y CONT","AULAT_MEC"]],
+    [["07:30","CONT. LOGICOS","LMCTA1A"],["08:30","CONT. LOGICOS","LMCTA1A"],["09:50","REA. QUIM","C17"],["10:50","S. EMBEBIDOS","LMCTA1A"],["12:00","S. EMBEBIDOS","LMCTA1A"]],
+    []
+  ],
+  "4J": [
+    [["07:30","P. PLC","T_ROBOTICA 2"],["08:30","P. PLC","T_ROBOTICA 2"],["09:50","REA. QUIM","C19"],["10:50","REA. QUIM","C19"],["12:00","INGLES IV","J22"],["13:00","C. HIS I","C20"],["14:00","C. HIS I","C20"]],
+    [["07:30","SOC EM IV","C19"],["08:30","INGLES IV","S31"],["09:50","TEMAS. S.M. I","C19"],["10:50","C NEUMATICOS","TNEUMAT"],["12:00","C NEUMATICOS","TNEUMAT"],["13:00","C NEUMATICOS","TNEUMAT"]],
+    [["07:30","P. PLC","T_ROBOTICA 2"],["08:30","P. PLC","T_ROBOTICA 2"],["09:50","REA. QUIM","C20"],["10:50","REA. QUIM","C20"],["12:00","C NEUMATICOS","TNEUMAT"],["13:00","TEMAS. S.M. I","A8"],["14:00","C NEUMATICOS","TNEUMAT"]],
+    [["07:30","TEMAS. S.M. I","C19"],["08:30","INGLES IV","S29"],["09:50","C NEUMATICOS","TNEUMAT"],["10:50","C NEUMATICOS","TNEUMAT"],["12:00","TEMAS. S.M. I","C19"],["13:00","C.S. III","C20"],["14:00","C. HIS I","C20"]],
+    [["07:30","P. PLC","T_ROBOTICA 2"],["08:30","P. PLC","T_ROBOTICA 2"],["09:50","P. PLC","T_ROBOTICA 2"],["10:50","C NEUMATICOS","TNEUMAT"],["12:00","C NEUMATICOS","TNEUMAT"],["13:00","C.S. III","C19"],["14:00","C NEUMATICOS","TNEUMAT"]],
+    []
+  ],
+  "4K": [
+    [["10:50","REA. QUIM","B14"],["12:00","SOC EM IV","C20"],["13:00","TEMAS. S.M. I","C19"],["14:00","C.S. III","SUM1"],["15:20","TORNO C.","T_TORNO"],["16:20","TORNO C.","T_TORNO"]],
+    [["10:50","REA. QUIM","C19"],["12:00","EST. METAL.","ATMEC_TALLER"],["13:00","EST. METAL.","ATMEC_TALLER"],["14:00","EST. METAL.","ATMEC_TALLER"],["15:20","C. HIS I","C17"],["16:20","T, CNC","TEBC_MOT"],["17:30","T, CNC","TEBC_MOT"],["18:30","T, CNC","TEBC_MOT"]],
+    [["10:50","REA. QUIM","C19"],["12:00","TEMAS. S.M. I","C20"],["13:00","TEMAS. S.M. I","C20"],["14:00","EST. METAL.","AEMA"],["15:20","TORNO C.","T_TORNO"],["16:20","TORNO C.","T_TORNO"]],
+    [["10:50","REA. QUIM","C19"],["12:00","EST. METAL.","AEMA"],["13:00","C. HIS I","C17"],["14:00","C.S. III","C17"],["15:20","TORNO C.","T_TORNO"],["16:20","TORNO C.","T_TORNO"],["17:30","INGLES IV","S29"],["18:30","TEMAS. S.M. I","C20"]],
+    [["13:00","C. HIS I","C17"],["14:00","T, CNC","TEBC_MOT"],["15:20","T, CNC","TEBC_MOT"],["16:20","T, CNC","TEBC_MOT"],["17:30","INGLES IV","S31"],["18:30","INGLES IV","S31"]],
+    []
+  ],
+  "4L": [
+    [["10:50","INGLES IV","J21"],["12:00","EST. METAL.","AEMA"],["13:00","EST. METAL.","AEMA"],["14:00","REA. QUIM","J21"],["15:20","T, CNC","TEBC_MOT"],["16:20","T, CNC","TEBC_MOT"],["17:30","TEMAS. S.M. I","C17"]],
+    [["09:50","INGLES IV","S29"],["10:50","REA. QUIM","C20"],["12:00","REA. QUIM","C20"],["13:00","C. HIS I","C19"],["14:00","C. HIS I","C19"],["15:20","TORNO C.","T_TORNO"],["16:20","TORNO C.","T_TORNO"],["17:30","TORNO C.","T_TORNO"],["18:30","TORNO C.","T_TORNO"]],
+    [["10:50","INGLES IV","J22"],["12:00","EST. METAL.","AEMA"],["13:00","EST. METAL.","AEMA"],["14:00","REA. QUIM","C20"],["15:20","T, CNC","TEBC_MOT"],["16:20","T, CNC","TEBC_MOT"],["17:30","T, CNC","TEBC_MOT"],["18:30","T, CNC","TEBC_MOT"]],
+    [["14:00","TEMAS. S.M. I","A6"],["15:20","EST. METAL.","TEMA"],["16:20","C. HIS I","C19"],["17:30","TORNO C.","T_TORNO"],["18:30","TORNO C.","T_TORNO"]],
+    [["14:00","SOC EM IV","C17"],["15:20","C.S. III","C17"],["16:20","C.S. III","C17"],["17:30","TEMAS. S.M. I","C17"],["18:30","TEMAS. S.M. I","C17"]],
+    []
+  ],
+  "4M": [
+    [["09:50","P. PLC","LENA1"],["10:50","P. PLC","LENA1"],["12:00","R. POTENCIA","LENA1"],["13:00","R. POTENCIA","LENA1"],["14:00","R. POTENCIA","LENA1"],["15:20","REA. QUIM","C19"],["16:20","REA. QUIM","C19"]],
+    [["10:50","INGLES IV","A6"],["12:00","INGLES IV","A6"],["13:00","C.S. III","C20"],["14:00","REA. QUIM","C20"],["15:20","C. HIS I","C19"],["16:20","TEMAS. S.M. I","C17"],["17:30","TEMAS. S.M. I","C17"]],
+    [["10:50","R. POTENCIA","LENA1"],["12:00","R. POTENCIA","LENA1"],["13:00","R. POTENCIA","LENA1"],["14:00","R. POTENCIA","LENA1"],["15:20","REA. QUIM","C20"],["16:20","C.S. III","C20"]],
+    [["10:50","P. PLC","LENA1"],["12:00","P. PLC","LENA1"],["13:00","P. PLC","LENA1"],["14:00","SOC EM IV","A3"],["15:20","C. HIS I","C20"],["16:20","C. HIS I","C20"],["17:30","TEMAS. S.M. I","C17"],["18:30","TEMAS. S.M. I","C17"]],
+    [["10:50","INGLES IV","S29"],["12:00","P. PLC","LENA1"],["13:00","P. PLC","LENA1"],["14:00","P. PLC","LENA1"],["15:20","P. PLC","LENA1"],["16:20","P. PLC","LENA1"]],
+    []
+  ],
+  "4N": [
+    [["12:00","P. PLC","LENA2"],["13:00","P. PLC","LENA2"],["14:00","P. PLC","LENA2"],["15:20","C.S. III","C20"],["16:20","TEMAS. S.M. I","C20"]],
+    [["10:50","R. POTENCIA","LENA1"],["12:00","R. POTENCIA","LENA1"],["13:00","R. POTENCIA","LENA1"],["14:00","R. POTENCIA","LENA1"],["15:20","TEMAS. S.M. I","C20"],["16:20","C. HIS I","C19"]],
+    [["12:00","REA. QUIM","SUM1"],["13:00","REA. QUIM","SUM1"],["14:00","INGLES IV","S30"],["15:20","C. HIS I","SUM1"],["16:20","SOC EM IV","C19"],["17:30","P. PLC","LENA2"],["18:30","P. PLC","LENA2"]],
+    [["10:50","R. POTENCIA","LENA2"],["12:00","R. POTENCIA","LENA2"],["13:00","R. POTENCIA","LENA2"],["14:00","INGLES IV","J21"],["15:20","TEMAS. S.M. I","C19"],["16:20","P. PLC","LENA2"],["17:30","P. PLC","LENA2"],["18:30","P. PLC","LENA2"]],
+    [["10:50","INGLES IV","J21"],["12:00","REA. QUIM","SUM1"],["13:00","REA. QUIM","SUM1"],["14:00","TEMAS. S.M. I","C20"],["15:20","C. HIS I","C20"],["16:20","C.S. III","C20"],["17:30","P. PLC","LENA2"],["18:30","P. PLC","LENA2"]],
+    []
+  ],
+  "4O": [
+    [["10:50","C. HIS I","SUM1"],["12:00","REA. QUIM","SUM1"],["13:00","REA. QUIM","SUM1"],["14:00","INGLES IV","S31"],["15:20","TEMAS. S.M. I","SUM1"],["16:20","SOC EM IV","SUM1"],["17:30","S. DISTAN.","LAB_SOPORT"],["18:30","S. DISTAN.","LAB_SOPORT"]],
+    [["12:00","REA. QUIM","SUM1"],["13:00","REA. QUIM","SUM1"],["14:00","TEMAS. S.M. I","SUM1"],["15:20","S. PRESENCIAL","LAB_SOPORT"],["16:20","S. PRESENCIAL","LAB_SOPORT"],["17:30","S. DISTAN.","LAB_SOPORT"],["18:30","S. DISTAN.","LAB_SOPORT"]],
+    [["12:00","INGLES IV","S30"],["13:00","S. PRESENCIAL","LC1"],["14:00","S. PRESENCIAL","LAB_REDES"],["15:20","S. DISTAN.","LAB_REDES"],["16:20","C. HIS I","SUM1"]],
+    [["12:00","INGLES IV","J21"],["13:00","C.S. III","A7"],["14:00","C. HIS I","SUM1"],["15:20","S. DISTAN.","LAB_SOPORT"],["16:20","S. DISTAN.","LAB_SOPORT"],["17:30","S. DISTAN.","LAB_SOPORT"],["18:30","S. DISTAN.","LAB_SOPORT"]],
+    [["12:00","C.S. III","C20"],["13:00","S. DISTAN.","LC1"],["14:00","S. DISTAN.","LAB_REDES"],["15:20","TEMAS. S.M. I","C19"],["16:20","TEMAS. S.M. I","C19"],["17:30","S. PRESENCIAL","LAB_REDES"],["18:30","S. PRESENCIAL","LAB_REDES"]],
+    []
+  ],
+  "4P": [
+    [["12:00","C. HIS I","SUM2"],["13:00","C.S. III","SUM2"],["14:00","INGLES IV","S30"],["15:20","BD. RELACIONALES","LC3"],["16:20","BD. RELACIONALES","LC3"],["17:30","BD. RELACIONALES","LC3"],["18:30","BD. RELACIONALES","LC3"]],
+    [["13:00","INGLES IV","J22"],["14:00","INGLES IV","J22"],["15:20","BD. RELACIONALES","LC3"],["16:20","C. HIS I","C20"],["17:30","C. HIS I","C20"],["18:30","BD. RELACIONALES","LC3"]],
+    [["10:50","REA. QUIM","SUM1"],["12:00","TEMAS. S.M. I","SUM2"],["13:00","TEMAS. S.M. I","SUM2"],["14:00","REA. QUIM","SUM2"],["15:20","BD. RELACIONALES","LC4"],["16:20","BD. RELACIONALES","LC4"],["17:30","BD. RELACIONALES","LC4"]],
+    [["10:50","TEMAS. S.M. I","C20"],["12:00","TEMAS. S.M. I","C20"],["13:00","REA. QUIM","SUM2"],["14:00","REA. QUIM","SUM2"],["15:20","BD NO RELAC.","LC3"],["16:20","BD NO RELAC.","LC3"],["17:30","BD NO RELAC.","LC3"],["18:30","BD NO RELAC.","LC3"]],
+    [["13:00","SOC EM IV","C20"],["14:00","C.S. III","C19"],["15:20","BD NO RELAC.","LC4"],["16:20","BD NO RELAC.","LC4"],["17:30","BD NO RELAC.","LC4"],["18:30","BD NO RELAC.","LC4"]],
+    []
+  ],
+  "4Q": [
+    [["12:00","INGLES IV","A5"],["13:00","BD NO RELAC.","LC4"],["14:00","BD. RELACIONALES","LC4"],["15:20","BD. RELACIONALES","LC4"],["16:20","C.S. III","SUM2"],["17:30","C. HIS I","SUM2"],["18:30","C. HIS I","SUM2"]],
+    [["12:00","SOC EM IV","SUM2"],["13:00","TEMAS. S.M. I","SUM2"],["14:00","BD. RELACIONALES","LC4"],["15:20","BD. RELACIONALES","LC4"],["16:20","BD. RELACIONALES","LC4"],["17:30","REA. QUIM","SUM2"],["18:30","TEMAS. S.M. I","SUM2"]],
+    [["12:00","INGLES IV","J23"],["13:00","BD NO RELAC.","LC4"],["14:00","BD NO RELAC.","LC4"],["15:20","BD NO RELAC.","LC3"],["16:20","BD NO RELAC.","LC3"],["17:30","BD NO RELAC.","LC3"]],
+    [["09:50","INGLES IV","S29"],["10:50","C. HIS I","SUM2"],["12:00","REA. QUIM","SUM2"],["13:00","TEMAS. S.M. I","SUM1"],["14:00","BD. RELACIONALES","LC2"],["16:20","BD. RELACIONALES","LC4"],["17:30","BD. RELACIONALES","LC4"],["18:30","BD. RELACIONALES","LC4"]],
+    [["13:00","BD NO RELAC.","LC4"],["14:00","BD NO RELAC.","LC4"],["15:20","C.S. III","SUM2"],["16:20","TEMAS. S.M. I","SUM2"],["17:30","REA. QUIM","SUM2"],["18:30","REA. QUIM","SUM2"]],
+    []
+  ],
+  "4R": [
+    [["13:00","SOC EM IV","J22"],["14:00","TEMAS. S.M. I","J23"],["15:20","REA. QUIM","SUM2"],["16:20","TEMAS. S.M. I","J23"],["17:30","POT Y CONT","LMCTA1A"],["18:30","POT Y CONT","LMCTA1A"]],
+    [["12:00","S. EMBEBIDOS","LMCTA1B"],["13:00","S. EMBEBIDOS","LMCTA1A"],["14:00","INGLES IV","S31"],["15:20","POT Y CONT","LMCTA1A"],["16:20","POT Y CONT","LMCTA1A"],["17:30","POT Y CONT","LMCTA1A"],["18:30","POT Y CONT","LMCTA1A"]],
+    [["12:00","C.S. III","J24"],["13:00","TEMAS. S.M. I","J23"],["14:00","S. EMBEBIDOS","LMCTA1A"],["15:20","S. EMBEBIDOS","LMCTA1A"],["16:20","S. EMBEBIDOS","LMCTA1A"],["17:30","CONT. LOGICOS","LMCTA1A"],["18:30","CONT. LOGICOS","LMCTA1A"]],
+    [["10:50","INGLES IV","J22"],["12:00","INGLES IV","S29"],["13:00","CONT. LOGICOS","LMCTA1B"],["14:00","CONT. LOGICOS","LMCTA1B"],["15:20","REA. QUIM","SUM1"],["16:20","C. HIS I","SUM1"],["17:30","C. HIS I","SUM1"],["18:30","TEMAS. S.M. I","J23"]],
+    [["13:00","C.S. III","SUM2"],["14:00","REA. QUIM","SUM1"],["15:20","REA. QUIM","SUM1"],["16:20","C. HIS I","SUM1"],["17:30","CONT. LOGICOS","LMCTA1A"],["18:30","CONT. LOGICOS","LMCTA1A"]],
+    []
+  ],
+  "4S": [
+    [["14:00","POT Y CONT","ATMEC_TALLER"],["15:20","S. EMBEBIDOS","LMCTA1A"],["16:20","POT Y CONT","LMCTA1A"],["17:30","C.S. III","J23"],["18:30","C.S. III","J23"]],
+    [["14:00","C. HIS I","J23"],["15:20","TEMAS. S.M. I","SUM2"],["16:20","TEMAS. S.M. I","SUM2"],["17:30","TEMAS. S.M. I","J23"],["18:30","REA. QUIM","J23"]],
+    [["13:00","S. EMBEBIDOS","ATMEC_TALLER"],["14:00","INGLES IV","S29"],["15:20","REA. QUIM","SUM2"],["16:20","REA. QUIM","SUM2"],["17:30","POT Y CONT","LMCTA1B"],["18:30","POT Y CONT","LMCTA1B"]],
+    [["09:50","INGLES IV","J21"],["10:50","SOC EM IV","J23"],["12:00","CONT. LOGICOS","AULAT_MEC"],["13:00","S. EMBEBIDOS","ATMEC_TALLER"],["14:00","S. EMBEBIDOS","ATMEC_TALLER"],["15:20","CONT. LOGICOS","LMCTA1A"],["16:20","CONT. LOGICOS","LMCTA1A"],["17:30","POT Y CONT","LMCTA1B"],["18:30","POT Y CONT","LMCTA1B"]],
+    [["09:50","INGLES IV","S31"],["10:50","TEMAS. S.M. I","SUM2"],["12:00","CONT. LOGICOS","AULAT_MEC"],["13:00","CONT. LOGICOS","AULAT_MEC"],["14:00","CONT. LOGICOS","AULAT_MEC"],["15:20","S. EMBEBIDOS","LMCTA1A"],["16:20","REA. QUIM","J23"],["17:30","C. HIS I","J23"],["18:30","C. HIS I","J23"]],
+    []
+  ],
+  "4T": [
+    [["07:30","TEMAS. S.M. I","SUM2"],["08:30","TEMAS. S.M. I","SUM2"],["09:50","REA. QUIM","SUM2"],["10:50","REA. QUIM","SUM2"],["12:00","C. HIS I","J23"],["13:00","SOC EM IV","J23"]],
+    [["07:30","PREP. INYE.","CENALTEC"],["08:30","PREP. INYE.","CENALTEC"],["09:50","PREP. INYE.","CENALTEC"],["10:50","PREP. INYE.","CENALTEC"],["12:00","PREP. INYE.","CENALTEC"],["13:00","PREP. INYE.","CENALTEC"],["14:00","PREP. INYE.","CENALTEC"],["15:20","PREP. INYE.","CENALTEC"]],
+    [["07:30","TEMAS. S.M. I","SUM2"],["08:30","TEMAS. S.M. I","SUM2"],["09:50","REA. QUIM","SUM2"],["10:50","REA. QUIM","SUM2"],["12:00","C. HIS I","J25"],["13:00","C.S. III","J22"],["14:00","C.S. III","J22"]],
+    [["07:30","ELABORA INYE.","CENALTEC"],["08:30","ELABORA INYE.","CENALTEC"],["09:50","ELABORA INYE.","CENALTEC"],["10:50","ELABORA INYE.","CENALTEC"],["12:00","ELABORA INYE.","CENALTEC"],["13:00","ELABORA INYE.","CENALTEC"],["14:00","ELABORA INYE.","CENALTEC"],["15:20","ELABORA INYE.","CENALTEC"],["16:20","ELABORA INYE.","CENALTEC"]],
+    [["08:30","INGLES IV","S31"],["09:50","INGLES IV","S29"],["10:50","INGLES IV","S31"],["12:00","C. HIS I","SUM2"]],
+    []
+  ],
+  "6A": [
+    [["07:30","E. REFRIG.","TMEC_REFR"],["08:30","E. REFRIG.","TMEC_REFR"],["09:50","DIBUJO T","L_DIBUJO"],["10:50","DIBUJO T","L_DIBUJO"],["12:00","DIBUJO T","L_DIBUJO"],["13:00","HUMAN. III","B11"]],
+    [["07:30","E. REFRIG.","TMEC_REFR"],["08:30","E. REFRIG.","TMEC_REFR"],["09:50","C. HIST III","C20"],["10:50","ORG.E. P","J23"],["12:00","ORG.E. P","LAB_BIOLOG"],["13:00","ORG.E. P","LAB_BIOLOG"],["14:00","E. NEUMAT.","TNEUMAT"],["15:20","E. NEUMAT.","TNEUMAT"]],
+    [["07:30","SOC EM VI","C20"],["08:30","E. NEUMAT.","TNEUMAT"],["09:50","E. NEUMAT.","TNEUMAT"],["10:50","E. SUBESA.","TEBC_SUB"],["12:00","TEMAS S.M III","J26"],["13:00","HUMAN. III","J21"]],
+    [["07:30","ORG.E. P","C20"],["08:30","TEMAS S.M III","C20"],["09:50","TEMAS S.M III","C20"],["10:50","HUMAN. III","B13"],["12:00","E. SUBESA.","TEBC_SUB"],["13:00","E. SUBESA.","TEBC_SUB"],["14:00","E. SUBESA.","TEBC_SUB"]],
+    [["07:30","TEMAS S.M III","C20"],["08:30","TEMAS S.M III","C19"],["09:50","C. HIST III","C19"],["10:50","C. HIST III","C19"],["12:00","HUMAN. III","J22"],["13:00","HUMAN. III","J22"]],
+    []
+  ],
+  "6B": [
+    [["07:30","TEMAS S.M III","J23"],["08:30","TEMAS S.M III","J23"],["09:50","HUMAN. III","J23"],["10:50","E. NEUMAT.","TNEUMAT"],["12:00","E. NEUMAT.","TNEUMAT"],["13:00","E. REFRIG.","TMEC_REFR"],["14:00","E. REFRIG.","TMEC_REFR"],["15:20","C. HIST III","J23"]],
+    [["07:30","E. SUBESA.","TEBC_SUB"],["08:30","E. SUBESA.","TEBC_SUB"],["09:50","DIBUJO T","L_DIBUJO"],["10:50","DIBUJO T","L_DIBUJO"],["12:00","DIBUJO T","LC1"],["13:00","E. NEUMAT.","SUM3"],["14:00","E. NEUMAT.","SUM3"]],
+    [["08:30","TEMAS S.M III","J23"],["09:50","E. REFRIG.","TMEC_REFR"],["10:50","E. REFRIG.","TMEC_REFR"],["12:00","ORG.E. P","LAB_BIOLOG"],["13:00","ORG.E. P","LAB_BIOLOG"],["14:00","HUMAN. III","J23"]],
+    [["07:30","SOC EM VI","J23"],["08:30","ORG.E. P","J23"],["09:50","HUMAN. III","J23"],["10:50","C. HIST III","J24"],["12:00","TEMAS S.M III","J23"],["13:00","TEMAS S.M III","J23"],["14:00","C. HIST III","J23"]],
+    [["07:30","ORG.E. P","J23"],["08:30","HUMAN. III","J23"],["09:50","HUMAN. III","J23"],["10:50","E. SUBESA.","TEBC_SUB"],["12:00","E. SUBESA.","TEBC_SUB"]],
+    []
+  ],
+  "6C": [
+    [["08:30","HUMAN. III","J24"],["09:50","E. REFRIG.","TMEC_REFR"],["10:50","E. REFRIG.","TMEC_REFR"],["12:00","ORG.E. P","J24"],["13:00","TEMAS S.M III","J24"],["14:00","E. NEUMAT.","TNEUMAT"]],
+    [["07:30","ORG.E. P","LAB_BIOLOG"],["08:30","ORG.E. P","LAB_BIOLOG"],["09:50","E. REFRIG.","TMEC_REFR"],["10:50","E. REFRIG.","TMEC_REFR"],["12:00","E. SUBESA.","TEBC_SUB"],["13:00","E. SUBESA.","TEBC_SUB"],["14:00","E. SUBESA.","TEBC_SUB"]],
+    [["07:30","TEMAS S.M III","J24"],["08:30","ORG.E. P","J24"],["09:50","E. NEUMAT.","AEMA"],["10:50","C. HIST III","J24"],["12:00","HUMAN. III","R27"],["13:00","DIBUJO T","L_DIBUJO"],["14:00","DIBUJO T","L_DIBUJO"]],
+    [["07:30","E. NEUMAT.","TNEUMAT"],["08:30","E. NEUMAT.","TNEUMAT"],["09:50","C. HIST III","J24"],["10:50","TEMAS S.M III","B14"],["12:00","HUMAN. III","J24"],["13:00","HUMAN. III","J24"],["14:00","HUMAN. III","J24"],["15:20","C. HIST III","J24"]],
+    [["09:50","TEMAS S.M III","J24"],["10:50","TEMAS S.M III","J24"],["12:00","SOC EM VI","J24"],["13:00","E. SUBESA.","TEBC_SUB"],["14:00","DIBUJO T","A6"]],
+    []
+  ],
+  "6D": [
+    [["07:30","ORG.E. P","LAB_BIOLOG"],["08:30","ORG.E. P","LAB_BIOLOG"],["09:50","TEMAS S.M III","J24"],["10:50","TEMAS S.M III","J24"],["12:00","I. DOMOTICOS","AENA"],["13:00","DIBUJO T","LC3"],["14:00","HUMAN. III","J24"],["15:20","I. DOMOTICOS","LENA1"]],
+    [["07:30","TEMAS S.M III","J24"],["08:30","C. HIST III","J24"],["09:50","HUMAN. III","J24"],["10:50","I. DOMOTICOS","LENA2"],["12:00","SIS. ELECT. IND.","AENA"],["13:00","SIS. ELECT. IND.","AENA"],["14:00","SIS. ELECT. IND.","LENA2"]],
+    [["07:30","SOC EM VI","J23"],["08:30","HUMAN. III","J25"],["09:50","HUMAN. III","J25"],["10:50","I. DOMOTICOS","AENA"],["12:00","I. DOMOTICOS","LENA2"],["13:00","SIS. ELECT. IND.","LENA2"],["14:00","SIS. ELECT. IND.","LENA2"],["15:20","SIS. ELECT. IND.","LENA2"]],
+    [["08:30","HUMAN. III","J24"],["09:50","ORG.E. P","J25"],["10:50","ORG.E. P","J25"],["12:00","C. HIST III","J25"],["13:00","C. HIST III","J25"]],
+    [["08:30","DIBUJO T","L_DIBUJO"],["09:50","DIBUJO T","L_DIBUJO"],["10:50","I. DOMOTICOS","LENA1"],["12:00","TEMAS S.M III","J23"],["13:00","TEMAS S.M III","J23"]],
+    []
+  ],
+  "6E": [
+    [["07:30","SOC EM VI","J25"],["08:30","C. HIST III","J25"],["09:50","C. HIST III","J25"],["10:50","ORG.E. P","J25"],["12:00","HUMAN. III","J25"],["13:00","ORG.E. P","J25"]],
+    [["07:30","TEMAS S.M III","J23"],["08:30","TEMAS S.M III","J23"],["09:50","TEMAS S.M III","J23"],["10:50","HUMAN. III","J25"],["12:00","HUMAN. III","J25"],["13:00","HUMAN. III","J25"],["14:00","HUMAN. III","J25"]],
+    [["07:30","OPERA RED","LAB_REDES"],["08:30","OPERA RED","LAB_REDES"],["09:50","ORG.E. P","LAB_BIOLOG"],["10:50","ORG.E. P","LAB_BIOLOG"],["12:00","OPERA RED","LAB_REDES"],["13:00","OPERA RED","LAB_REDES"]],
+    [["07:30","TEMAS S.M III","J25"],["08:30","TEMAS S.M III","J25"],["09:50","OPERA RED","LAB_REDES"],["10:50","OPERA RED","LAB_REDES"],["12:00","DIBUJO T","SUM1"],["13:00","DIBUJO T","L_DIBUJO"],["14:00","DIBUJO T","L_DIBUJO"]],
+    [["07:30","INSTALA RED","LAB_REDES"],["08:30","INSTALA RED","LAB_REDES"],["09:50","INSTALA RED","LAB_REDES"],["10:50","INSTALA RED","LAB_REDES"],["12:00","INSTALA RED","LAB_REDES"],["13:00","INSTALA RED","LAB_REDES"],["14:00","C. HIST III","J25"]],
+    []
+  ],
+  "6F": [
+    [["07:30","IMPL. MOVILES","LC4"],["08:30","IMPL. MOVILES","LC4"],["09:50","IMPL. MOVILES","LC4"],["10:50","C. HIST III","J23"],["12:00","TEMAS S.M III","J26"],["13:00","HUMAN. III","J26"],["14:00","IMPL. MOVILES","LC3"]],
+    [["07:30","IMPL. MOVILES","LC4"],["08:30","TEMAS S.M III","J25"],["09:50","TEMAS S.M III","J25"],["10:50","C. HIST III","J24"],["12:00","C. HIST III","J24"],["13:00","HUMAN. III","J26"],["14:00","SOC EM VI","A6"]],
+    [["07:30","ORG.E. P","LAB_BIOLOG"],["08:30","ORG.E. P","LAB_BIOLOG"],["09:50","TEMAS S.M III","J23"],["10:50","TEMAS S.M III","J23"],["12:00","HUMAN. III","R28"],["13:00","IMPL. MOVILES","LC3"],["14:00","IMPL. MOVILES","LC3"],["15:20","DIBUJO T","A7"]],
+    [["07:30","ORG.E. P","J26"],["08:30","ORG.E. P","J26"],["09:50","HUMAN. III","J26"],["10:50","HUMAN. III","J26"],["13:00","DIS. MOVILES","LC1"]],
+    [["07:30","DIS. MOVILES","LC1"],["08:30","DIS. MOVILES","LC4"],["09:50","DIS. MOVILES","LC4"],["10:50","DIS. MOVILES","LC4"],["12:00","DIBUJO T","L_DIBUJO"],["13:00","DIBUJO T","L_DIBUJO"]],
+    []
+  ],
+  "6G": [
+    [["07:30","DIBUJO T","L_DIBUJO"],["08:30","DIBUJO T","L_DIBUJO"],["09:50","HUMAN. III","J26"],["10:50","HUMAN. III","J26"],["12:00","IMPL. MOVILES","LC3"],["13:00","DIS. MOVILES","LC1"],["14:00","DIS. MOVILES","LC1"],["15:20","ORG.E. P","J25"]],
+    [["07:30","DIBUJO T","L_DIBUJO"],["08:30","IMPL. MOVILES","LC4"],["09:50","IMPL. MOVILES","LC4"],["10:50","IMPL. MOVILES","LC4"],["12:00","HUMAN. III","J26"],["13:00","TEMAS S.M III","R27"],["14:00","TEMAS S.M III","R27"],["15:20","C. HIST III","J26"]],
+    [["07:30","IMPL. MOVILES","LC4"],["08:30","C. HIST III","J26"],["09:50","HUMAN. III","J26"],["10:50","DIS. MOVILES","LC4"],["12:00","DIS. MOVILES","LC4"],["13:00","DIS. MOVILES","J24"]],
+    [["08:30","C. HIST III","R27"],["09:50","IMPL. MOVILES","LC3"],["10:50","IMPL. MOVILES","LC3"],["12:00","HUMAN. III","J26"],["13:00","ORG.E. P","J26"]],
+    [["07:30","TEMAS S.M III","J25"],["08:30","TEMAS S.M III","J25"],["09:50","TEMAS S.M III","J25"],["10:50","SOC EM VI","J25"],["12:00","ORG.E. P","LAB_BIOLOG"],["13:00","ORG.E. P","LAB_BIOLOG"]],
+    []
+  ],
+  "6H": [
+    [["07:30","ORG.E. P","J26"],["08:30","ORG.E. P","J26"],["09:50","TEMAS S.M III","R27"],["10:50","AUT. SISTE.","LMCTA1A"],["12:00","AUT. SISTE.","LMCTA1A"],["13:00","AUT. SISTE.","LMCTA1A"],["14:00","HUMAN. III","J26"]],
+    [["07:30","C. HIST III","J25"],["08:30","HUMAN. III","R27"],["09:50","HUMAN. III","R27"],["10:50","TEMAS S.M III","R27"],["12:00","TEMAS S.M III","R27"],["13:00","AUT. SISTE.","T_ROBOTICA 2"],["14:00","AUT. SISTE.","T_ROBOTICA 2"],["15:20","AUT. SISTE.","T_ROBOTICA 2"]],
+    [["07:30","C. HIST III","J25"],["08:30","HUMAN. III","R28"],["09:50","SIST. MECATRO.","TEMA"],["12:00","SIST. MECATRO.","TEMA"],["13:00","SIST. MECATRO.","TEMA"],["14:00","SIST. MECATRO.","TEMA"]],
+    [["07:30","SOC EM VI","R27"],["08:30","HUMAN. III","R28"],["09:50","ORG.E. P","R27"],["10:50","ORG.E. P","R27"],["12:00","DIBUJO T","L_DIBUJO"],["13:00","DIBUJO T","R32"]],
+    [["09:50","DIBUJO T","LMS"],["10:50","TEMAS S.M III","R27"],["12:00","TEMAS S.M III","R27"],["13:00","SIST. MECATRO.","TEMA"],["14:00","SIST. MECATRO.","TEMA"],["15:20","C. HIST III","J25"]],
+    []
+  ],
+  "6I": [
+    [["07:30","TEMAS S.M III","R27"],["09:50","DIBUJO T","LC1"],["10:50","DIBUJO T","LC1"],["12:00","TEMAS S.M III","R27"],["13:00","ORG.E. P","R27"],["14:00","AUT. SISTE.","LMCTA1A"]],
+    [["08:30","SOC EM VI","J26"],["09:50","HUMAN. III","J26"],["10:50","SIST. MECATRO.","TEMA"],["12:00","SIST. MECATRO.","TEMA"],["13:00","SIST. MECATRO.","TEMA"],["14:00","SIST. MECATRO.","TEMA"],["15:20","C. HIST III","R27"]],
+    [["07:30","TEMAS S.M III","R27"],["08:30","TEMAS S.M III","R27"],["09:50","ORG.E. P","R27"],["10:50","ORG.E. P","R27"],["12:00","TEMAS S.M III","R32"],["13:00","HUMAN. III","R28"],["14:00","DIBUJO T","R32"],["15:20","C. HIST III","R27"]],
+    [["07:30","AUT. SISTE.","LMCTA1B"],["08:30","AUT. SISTE.","LMCTA1B"],["09:50","AUT. SISTE.","LMCTA1B"],["10:50","SIST. MECATRO.","TEMA"],["12:00","SIST. MECATRO.","TEMA"],["13:00","AUT. SISTE.","LMCTA1A"],["14:00","AUT. SISTE.","LMCTA1A"],["15:20","C. HIST III","R27"]],
+    [["07:30","HUMAN. III","J26"],["08:30","HUMAN. III","J26"],["09:50","HUMAN. III","J26"]],
+    []
+  ],
+  "6J": [
+    [["07:30","AUT. SISTE.","LMCTA1A"],["08:30","SIST. MECATRO.","TEMA"],["09:50","SIST. MECATRO.","TEMA"],["10:50","TEMAS S.M III","R27"],["12:00","ORG.E. P","LAB_BIOLOG"],["13:00","ORG.E. P","LAB_BIOLOG"],["14:00","C. HIST III","J22"],["15:20","C. HIST III","J22"]],
+    [["07:30","SIST. MECATRO.","TEMA"],["08:30","SIST. MECATRO.","TEMA"],["09:50","SIST. MECATRO.","TEMA"],["10:50","AUT. SISTE.","LMCTA1B"],["12:00","HUMAN. III","R28"],["13:00","SOC EM VI","A8"],["14:00","C. HIST III","J26"]],
+    [["08:30","SIST. MECATRO.","TEMA"],["09:50","TEMAS S.M III","R28"],["10:50","TEMAS S.M III","R28"],["12:00","AUT. SISTE.","LMCTA1B"],["13:00","ORG.E. P","J25"],["14:00","ORG.E. P","J25"],["15:20","DIBUJO T","L_DIBUJO"]],
+    [["07:30","AUT. SISTE.","LMCTA1A"],["08:30","AUT. SISTE.","LMCTA1A"],["09:50","HUMAN. III","R28"],["10:50","HUMAN. III","R28"],["12:00","TEMAS S.M III","R27"],["13:00","TEMAS S.M III","R27"],["14:00","DIBUJO T","J22"],["15:20","DIBUJO T","L_DIBUJO"]],
+    [["10:50","HUMAN. III","J26"],["12:00","HUMAN. III","J26"],["13:00","AUT. SISTE.","ATMEC_TALLER"]],
+    []
+  ],
+  "6K": [
+    [["10:50","HUMAN. III","R28"],["12:00","HUMAN. III","R28"],["13:00","E. NEUMAT.","TNEUMAT"],["14:00","ORG.E. P","J25"],["15:20","E. REFRIG.","TMEC_REFR"],["16:20","E. REFRIG.","TMEC_REFR"],["17:30","TEMAS S.M III","J21"],["18:30","TEMAS S.M III","J21"]],
+    [["12:00","SOC EM VI","J23"],["13:00","ORG.E. P","J23"],["14:00","HUMAN. III","J21"],["15:20","HUMAN. III","J21"],["16:20","C. HIST III","J21"],["17:30","TEMAS S.M III","J21"],["18:30","TEMAS S.M III","J21"]],
+    [["13:00","ORG.E. P","A4"],["14:00","ORG.E. P","A4"],["15:20","TEMAS S.M III","J21"],["16:20","DIBUJO T","L_DIBUJO"],["17:30","DIBUJO T","L_DIBUJO"],["18:30","DIBUJO T","L_DIBUJO"]],
+    [["09:50","E. REFRIG.","TMEC_REFR"],["10:50","E. REFRIG.","TMEC_REFR"],["12:00","HUMAN. III","J22"],["13:00","C. HIST III","J22"],["14:00","E. SUBESA.","AEBC3"],["15:20","E. SUBESA.","TEBC_SUB"],["16:20","E. NEUMAT.","TNEUMAT"],["17:30","C. HIST III","J22"]],
+    [["15:20","E. NEUMAT.","TNEUMAT"],["16:20","E. NEUMAT.","TNEUMAT"],["17:30","E. SUBESA.","TEBC_SUB"],["18:30","E. SUBESA.","TEBC_SUB"]],
+    []
+  ],
+  "6L": [
+    [["14:00","ORG.E. P","R28"],["15:20","E. NEUMAT.","TNEUMAT"],["16:20","E. NEUMAT.","TNEUMAT"],["17:30","HUMAN. III","J22"],["18:30","HUMAN. III","J22"]],
+    [["12:00","E. REFRIG.","TMEC_REFR"],["13:00","ORG.E. P","J24"],["14:00","ORG.E. P","J24"],["15:20","HUMAN. III","J22"],["16:20","HUMAN. III","J22"],["17:30","HUMAN. III","J22"],["18:30","C. HIST III","J22"]],
+    [["12:00","E. REFRIG.","TMEC_REFR"],["13:00","E. REFRIG.","TMEC_REFR"],["14:00","E. SUBESA.","TEBC_SUB"],["15:20","E. NEUMAT.","TNEUMAT"],["16:20","E. NEUMAT.","TNEUMAT"],["17:30","C. HIST III","J21"]],
+    [["12:00","SOC EM VI","A7"],["13:00","TEMAS S.M III","R28"],["14:00","TEMAS S.M III","R28"],["15:20","C. HIST III","J21"],["16:20","E. SUBESA.","TEBC_SUB"],["17:30","E. SUBESA.","TEBC_SUB"],["18:30","E. SUBESA.","TEBC_SUB"]],
+    [["09:50","E. REFRIG.","TMEC_REFR"],["10:50","ORG.E. P","J22"],["12:00","DIBUJO T","LC1"],["13:00","DIBUJO T","A3"],["14:00","DIBUJO T","L_DIBUJO"],["15:20","TEMAS S.M III","J21"],["16:20","TEMAS S.M III","J21"],["17:30","TEMAS S.M III","J21"]],
+    []
+  ],
+  "6M": [
+    [["13:00","ORG.E. P","A4"],["14:00","HUMAN. III","R32"],["15:20","TEMAS S.M III","B11"],["16:20","SOC EM VI","B11"],["17:30","C. HIST III","B11"],["18:30","C. HIST III","B11"]],
+    [["12:00","I. DOMOTICOS","LPLC1"],["13:00","I. DOMOTICOS","LPLC1"],["14:00","I. DOMOTICOS","AENA"],["15:20","ORG.E. P","LAB_BIOLOG"],["16:20","ORG.E. P","LAB_BIOLOG"],["17:30","C. HIST III","B11"],["18:30","TEMAS S.M III","B11"]],
+    [["12:00","HUMAN. III","AENA"],["13:00","ORG.E. P","J26"],["14:00","I. DOMOTICOS","AENA"],["15:20","I. DOMOTICOS","LENA1"],["16:20","I. DOMOTICOS","LENA1"],["17:30","TEMAS S.M III","B11"],["18:30","TEMAS S.M III","B11"]],
+    [["12:00","TEMAS S.M III","C16"],["13:00","DIBUJO T","LC6"],["14:00","DIBUJO T","R27"],["15:20","DIBUJO T","LC6"],["16:20","HUMAN. III","B12"],["17:30","HUMAN. III","B12"]],
+    [["10:50","SIS. ELECT. IND.","AENA"],["12:00","SIS. ELECT. IND.","AENA"],["13:00","SIS. ELECT. IND.","AENA"],["14:00","SIS. ELECT. IND.","LPLC1"],["15:20","SIS. ELECT. IND.","LRED_FACET"],["16:20","SIS. ELECT. IND.","LRED_FACET"],["17:30","HUMAN. III","B11"]],
+    []
+  ],
+  "6N": [
+    [["12:00","ORG.E. P","R32"],["13:00","DIBUJO T","LC6"],["14:00","SOC EM VI","LPLC1"],["15:20","TEMAS S.M III","A1"],["16:20","I. DOMOTICOS","LENA1"],["17:30","SIS. ELECT. IND.","LENA1"],["18:30","SIS. ELECT. IND.","LENA1"]],
+    [["12:00","DIBUJO T","L_DIBUJO"],["13:00","DIBUJO T","L_DIBUJO"],["14:00","HUMAN. III","R28"],["15:20","I. DOMOTICOS","LENA1"],["16:20","I. DOMOTICOS","LENA1"],["17:30","SIS. ELECT. IND.","LENA1"],["18:30","SIS. ELECT. IND.","LENA1"]],
+    [["12:00","ORG.E. P","LAB_FISICA"],["13:00","I. DOMOTICOS","LPLC1"],["14:00","TEMAS S.M III","B12"],["15:20","C. HIST III","A2"],["16:20","C. HIST III","A2"],["17:30","HUMAN. III","A2"]],
+    [["10:50","ORG.E. P","LAB_BIOLOG"],["12:00","ORG.E. P","LAB_BIOLOG"],["13:00","SIS. ELECT. IND.","LPLC1"],["14:00","SIS. ELECT. IND.","LENA1"],["15:20","I. DOMOTICOS","LENA1"],["16:20","I. DOMOTICOS","LENA1"],["17:30","TEMAS S.M III","A1"],["18:30","C. HIST III","A1"]],
+    [["12:00","TEMAS S.M III","J25"],["13:00","TEMAS S.M III","J25"],["14:00","HUMAN. III","A1"],["15:20","HUMAN. III","A1"],["16:20","HUMAN. III","A1"]],
+    []
+  ],
+  "6O": [
+    [["13:00","DIBUJO T","L_DIBUJO"],["14:00","DIBUJO T","L_DIBUJO"],["15:20","OPERA RED","LAB_REDES"],["16:20","OPERA RED","LAB_REDES"],["17:30","OPERA RED","LAB_REDES"],["18:30","OPERA RED","LAB_REDES"]],
+    [["12:00","ORG.E. P","C19"],["13:00","C. HIST III","A2"],["14:00","INSTALA RED","LAB_REDES"],["15:20","INSTALA RED","LAB_REDES"],["16:20","TEMAS S.M III","B14"],["17:30","C. HIST III","B12"],["18:30","ORG.E. P","B12"]],
+    [["14:00","HUMAN. III","B13"],["15:20","TEMAS S.M III","B13"],["16:20","TEMAS S.M III","B13"],["17:30","ORG.E. P","LAB_BIOLOG"],["18:30","ORG.E. P","LAB_BIOLOG"]],
+    [["12:00","TEMAS S.M III","A1"],["13:00","HUMAN. III","A1"],["14:00","HUMAN. III","A1"],["15:20","INSTALA RED","LAB_REDES"],["16:20","INSTALA RED","LAB_REDES"],["17:30","INSTALA RED","LAB_REDES"],["18:30","INSTALA RED","LAB_REDES"]],
+    [["10:50","HUMAN. III","B13"],["12:00","SOC EM VI","B14"],["13:00","HUMAN. III","B14"],["14:00","TEMAS S.M III","B14"],["15:20","OPERA RED","LAB_REDES"],["16:20","OPERA RED","LAB_REDES"],["17:30","DIBUJO T","L_DIBUJO"],["18:30","C. HIST III","B12"]],
+    []
+  ],
+  "6P": [
+    [["12:00","ORG.E. P","R33"],["13:00","ORG.E. P","R33"],["14:00","SOC EM VI","SUM2"],["15:20","HUMAN. III","A8"],["16:20","HUMAN. III","A8"],["17:30","TEMAS S.M III","A8"],["18:30","TEMAS S.M III","A8"]],
+    [["12:00","C. HIST III","J22"],["13:00","HUMAN. III","R28"],["14:00","TEMAS S.M III","R32"],["15:20","TEMAS S.M III","R32"],["16:20","IMPL. MOVILES","LC3"],["17:30","IMPL. MOVILES","LC4"],["18:30","IMPL. MOVILES","LC4"]],
+    [["12:00","ORG.E. P","R33"],["13:00","ORG.E. P","R33"],["14:00","DIBUJO T","J21"],["15:20","HUMAN. III","A8"],["16:20","HUMAN. III","A8"],["17:30","C. HIST III","A8"],["18:30","IMPL. MOVILES","LC2"]],
+    [["12:00","IMPL. MOVILES","LC4"],["13:00","IMPL. MOVILES","LC4"],["14:00","IMPL. MOVILES","LC4"],["15:20","DIS. MOVILES","LMS"],["16:20","DIS. MOVILES","LMS"],["17:30","DIBUJO T","L_DIBUJO"],["18:30","C. HIST III","A8"]],
+    [["14:00","TEMAS S.M III","B12"],["15:20","DIBUJO T","L_DIBUJO"],["16:20","DIS. MOVILES","LC2"],["17:30","DIS. MOVILES","LC2"],["18:30","DIS. MOVILES","LC2"]],
+    []
+  ],
+  "6Q": [
+    [["13:00","HUMAN. III","R32"],["14:00","TEMAS S.M III","R33"],["15:20","IMPL. MOVILES","LC2"],["16:20","IMPL. MOVILES","LC4"],["17:30","IMPL. MOVILES","LC4"],["18:30","ORG.E. P","LAB_BIOLOG"]],
+    [["12:00","TEMAS S.M III","R33"],["13:00","IMPL. MOVILES","LC1"],["14:00","IMPL. MOVILES","LC1"],["15:20","IMPL. MOVILES","LC2"],["16:20","HUMAN. III","J24"],["17:30","HUMAN. III","J24"],["18:30","DIBUJO T","L_DIBUJO"]],
+    [["10:50","HUMAN. III","J25"],["12:00","IMPL. MOVILES","LMS"],["13:00","DIBUJO T","R32"],["14:00","DIS. MOVILES","LC1"],["15:20","ORG.E. P","J25"],["16:20","C. HIST III","J24"],["17:30","TEMAS S.M III","J25"],["18:30","SOC EM VI","J24"]],
+    [["14:00","C. HIST III","J25"],["15:20","TEMAS S.M III","J25"],["16:20","TEMAS S.M III","J25"],["17:30","DIS. MOVILES","LC1"],["18:30","DIS. MOVILES","LC1"]],
+    [["12:00","HUMAN. III","C19"],["13:00","DIBUJO T","LC6"],["14:00","DIS. MOVILES","LC6"],["15:20","DIS. MOVILES","LC6"],["16:20","C. HIST III","J24"],["17:30","ORG.E. P","LAB_BIOLOG"],["18:30","ORG.E. P","LAB_BIOLOG"]],
+    []
+  ],
+  "6R": [
+    [["10:50","SIST. MECATRO.","TEMA"],["12:00","SIST. MECATRO.","TEMA"],["13:00","SIST. MECATRO.","TEMA"],["14:00","SIST. MECATRO.","TEMA"],["15:20","HUMAN. III","J26"],["16:20","HUMAN. III","J26"],["17:30","DIBUJO T","L_DIBUJO"],["18:30","DIBUJO T","L_DIBUJO"]],
+    [["14:00","C. HIST III","R33"],["15:20","AUT. SISTE.","LMCTA1B"],["16:20","AUT. SISTE.","LMCTA1B"],["17:30","AUT. SISTE.","LMCTA1B"],["18:30","AUT. SISTE.","LMCTA1B"]],
+    [["12:00","AUT. SISTE.","T_ROBOTICA 2"],["13:00","AUT. SISTE.","T_ROBOTICA 2"],["14:00","C. HIST III","J26"],["15:20","TEMAS S.M III","J24"],["16:20","HUMAN. III","J25"],["17:30","DIBUJO T","LC2"],["18:30","C. HIST III","J26"]],
+    [["10:50","TEMAS S.M III","A8"],["12:00","ORG.E. P","R28"],["13:00","SIST. MECATRO.","TEMA"],["14:00","SIST. MECATRO.","TEMA"],["15:20","ORG.E. P","R28"],["16:20","TEMAS S.M III","J24"],["17:30","HUMAN. III","J25"],["18:30","HUMAN. III","J25"]],
+    [["14:00","SOC EM VI","J26"],["15:20","ORG.E. P","LAB_BIOLOG"],["16:20","ORG.E. P","LAB_BIOLOG"],["17:30","TEMAS S.M III","J24"],["18:30","TEMAS S.M III","J24"]],
+    []
+  ],
+  "6S": [
+    [["13:00","SIST. MECATRO.","LMCTA1B"],["14:00","AUT. SISTE.","LMCTA1B"],["15:20","AUT. SISTE.","LMCTA1B"],["16:20","AUT. SISTE.","LMCTA1B"],["17:30","AUT. SISTE.","LMCTA1B"],["18:30","AUT. SISTE.","LMCTA1B"]],
+    [["14:00","DIBUJO T","SUM2"],["15:20","DIBUJO T","L_DIBUJO"],["16:20","DIBUJO T","L_DIBUJO"],["17:30","TEMAS S.M III","B13"],["18:30","HUMAN. III","B14"]],
+    [["12:00","TEMAS S.M III","AULAT_MEC"],["13:00","C. HIST III","A5"],["14:00","SIST. MECATRO.","ATMEC_TALLER"],["15:20","SIST. MECATRO.","ATMEC_TALLER"],["16:20","ORG.E. P","B11"],["17:30","HUMAN. III","B13"],["18:30","HUMAN. III","B13"]],
+    [["10:50","C. HIST III","R32"],["12:00","C. HIST III","R32"],["13:00","TEMAS S.M III","A2"],["14:00","TEMAS S.M III","A2"],["15:20","HUMAN. III","B11"],["16:20","HUMAN. III","B11"],["17:30","ORG.E. P","LAB_BIOLOG"],["18:30","ORG.E. P","LAB_BIOLOG"]],
+    [["12:00","TEMAS S.M III","R28"],["13:00","SOC EM VI","A8"],["14:00","ORG.E. P","B11"],["15:20","AUT. SISTE.","LMCTA1B"],["16:20","SIST. MECATRO.","LMCTA1B"],["17:30","SIST. MECATRO.","LMCTA1B"],["18:30","SIST. MECATRO.","LMCTA1B"]],
+    []
+  ],
+  "6T": [
+    [["07:30","P. MOLDES","LC6"],["08:30","P. MOLDES","LC6"],["09:50","ORG.E. P","LAB_BIOLOG"],["10:50","ORG.E. P","LAB_BIOLOG"],["12:00","TEMAS S.M III","A1"],["13:00","TEMAS S.M III","A1"],["14:00","DIBUJO T","LC6"],["15:20","DIBUJO T","L_DIBUJO"]],
+    [["08:30","P. MOLDES","LC6"],["09:50","ORG.E. P","A1"],["10:50","ORG.E. P","A1"],["12:00","TEMAS S.M III","R32"],["13:00","TEMAS S.M III","R32"],["14:00","DIBUJO T","L_DIBUJO"],["15:20","C. HIST III","J24"]],
+    [["08:30","P. MOLDES","LC6"],["09:50","P. MOLDES","LC6"],["10:50","P. DADOS","LC6"],["12:00","P. DADOS","LC6"],["13:00","HUMAN. III","R27"],["14:00","C. HIST III","J24"]],
+    [["07:30","P. DADOS","LC6"],["08:30","P. DADOS","LC6"],["09:50","P. DADOS","LC6"],["10:50","HUMAN. III","R33"],["12:00","HUMAN. III","R33"],["13:00","SOC EM VI","A6"],["14:00","C. HIST III","J26"],["15:20","HUMAN. III","J22"]],
+    [["07:30","P. MOLDES","LC6"],["08:30","P. MOLDES","LC6"],["09:50","HUMAN. III","J22"],["10:50","TEMAS S.M III","J23"]],
+    []
+  ]
+}

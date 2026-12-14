@@ -1,0 +1,38 @@
+.school-panel { display:grid; gap:18px; min-width:0 }
+.school-panel > * { min-width:0 }
+.school-panel > p { line-height:1.6 }
+.school-heading,.school-links,.school-lesson,.school-actions,.school-subject span { display:flex; align-items:center }
+.school-links,.school-heading { flex-wrap:wrap; gap:12px 18px; justify-content:space-between }
+.school-select { display:grid; grid-template-columns:minmax(140px, 1fr) 1fr; gap:20px; align-items:center; padding:16px; border-radius:14px; background:#f1f8f5 }
+.school-select strong,.school-select small,.school-time small { display:block }
+.school-select strong { font-weight:600; margin-top:4px }
+.school-days { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px }
+.school-days button { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px; border-radius:11px; min-height:48px; padding:9px 2px; background:var(--paper); color:#466159; font-size:14px; font-weight:600 }
+.school-days button[aria-pressed="true"] { background:var(--green); color:white }
+.school-days span { font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; border-radius:8px; padding:2px 6px; background:#87b79d35 }
+.school-grid .school-heading { padding:20px 0 12px; border-bottom:1px solid var(--line) }
+.school-grid h3 { font-weight:600; font-size:16px }
+.school-lesson { gap:16px; padding:14px 0; border-bottom:1px solid var(--line) }
+.school-time { font-weight:600; font-size:14px; min-width:62px; border-right:3px solid #86d3b5; flex:none }
+.school-time small { font-size:12px; margin-top:4px; font-weight:400 }
+.school-subject { min-width:0; flex:1 }
+.school-subject strong { font-size:14px; font-weight:600; line-height:1.4 }
+.school-subject span { color:#336957; font-size:13px; margin-top:4px; gap:5px }
+.school-subject svg { flex:none }
+.school-issue { background:#fff7df; padding:12px 15px; border-radius:12px }
+.school-free { text-align:center; padding:24px 0 }
+.school-image { width:100%; height:auto; border-radius:8px }
+@media (max-width:600px) {
+  .school-select { grid-template-columns:1fr; gap:10px; padding:13px }
+  .school-select > div { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; font-size:13px }
+  .school-days { gap:4px }
+  .school-days button { flex-direction:column; font-size:13px }
+  .school-lesson { gap:10px }
+  .school-time { min-width:52px; font-size:13px }
+  .school-actions .icon-button { width:36px; height:42px }
+  .school-subject strong,.school-subject span { font-size:12px }
+  .school-links .button { width:100% }
+}
+@media (max-width:360px) {
+  .school-actions { flex-direction:column }
+}

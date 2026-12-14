@@ -4,6 +4,8 @@ import { useAction, useParking, useResource, useZone } from '../store/ParkingCon
 import { Alert, Confirm, Loading, Modal, bookingStatus, formatDate, formatTime, roleName, spotName } from '../components/PanelControls';
 import { spaces } from '../components/ParkingMap';
 import Scanner from '../components/Scanner';
+import { GroupSchedules } from './Schedule';
+import { classroomCodes, referenceZone } from '../utils/groupSchedule';
 
 function ReservationList() {
   const { user } = useParking();
@@ -213,11 +215,14 @@ function LocationMappings() {
   return <div className="card-stack">
     <article className="panel-card">
       <div className="card-title"><MapPin size={20} /><h2>Aulas y zonas recomendadas</h2></div>
-      <p>Vincula el código que aparece en el horario con la zona de estacionamiento que queda mejor para esa clase. ParkSmart sugerirá un cajón libre de esa zona.</p>
+      <p>Elige el código que aparece en el horario. Tus vínculos tienen prioridad sobre las zonas de referencia del proyecto.</p>
+      <p>Como referencia, la zona A agrupa aulas A y J, la B agrupa B, R, S y SUM, y la C agrupa aulas C, laboratorios y talleres. Estas referencias no indican distancias reales.</p>
+      {!existing && referenceZone(code.trim()) && <p>Referencia para {code.trim()} · {referenceZone(code.trim())}</p>}
       <Loading resource={lots}>
         {!zones.length ? <div className="empty">Primero registra zonas de estacionamiento.</div> : <form className="panel-form" onSubmit={save}>
           <div className="pair">
-            <label>Código de aula<input value={code} onChange={event => setCode(event.target.value.toUpperCase())} required maxLength={20} placeholder="J24, LC4, SUM1" /></label>
+            <datalist id="catalog-rooms">{classroomCodes.map(room => <option key={room} value={room} />)}</datalist>
+            <label>Código de aula<input list="catalog-rooms" value={code} onChange={event => setCode(event.target.value.toUpperCase())} required maxLength={20} placeholder="J24, LC4, SUM1" /></label>
             <label>Nombre para mostrar<input value={name} onChange={event => setName(event.target.value)} required maxLength={80} placeholder="Aula J24" /></label>
           </div>
           <label>Zona sugerida<select value={target} onChange={event => setTarget(event.target.value)} required>
@@ -265,7 +270,7 @@ function AccessLog() {
 export function Administration() {
   const stats = useResource('parkingStatistics');
   const [tab, setTab] = useState('Cuentas');
-  const panels = { Cuentas: Accounts, Estacionamiento: Inventory, 'Aulas y zonas': LocationMappings, Reservas: ReservationList, Bitácora: AccessLog };
+  const panels = { Cuentas: Accounts, Estacionamiento: Inventory, Horarios: GroupSchedules, 'Aulas y zonas': LocationMappings, Reservas: ReservationList, Bitácora: AccessLog };
   const View = panels[tab];
   return <div className="card-stack">
     <Loading resource={stats}>
