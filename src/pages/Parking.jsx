@@ -28,13 +28,21 @@ function DigitalPass({ booking, onRefresh }) {
     if (!inside && expired) onRefresh();
   }, [inside, expired, onRefresh]);
 
-  if (inside) return <div className="pass-message"><BadgeCheck size={28} /><strong>Entrada registrada</strong><p>Muestra este folio al personal para registrar tu salida.</p><code>{booking.id}</code></div>;
+  if (inside) return <div className="qr-area">
+    <strong role="status"><BadgeCheck size={19} /> Entrada registrada</strong>
+    {booking.exitQr && <>
+      <QRCodeSVG title="Pase personal de salida" value={booking.exitQr} size={236} level="M" marginSize={4} />
+      <p>Muestra este mismo QR al salir. Tu cajón sigue ocupado hasta que se confirme la salida.</p>
+    </>}
+    <p>{booking.exitQr ? 'Folio de respaldo' : 'Muestra este folio al personal para registrar tu salida.'}</p>
+    <code>{booking.id}</code>
+  </div>;
   if (expired) return <div className="pass-message"><Clock3 /><strong>Tu reservación venció</strong><p>Si sigue activa, cancélala para liberar el cajón.</p><button className="text-link" onClick={onRefresh}>Actualizar</button></div>;
   return <>
     {remaining > 0 ? <div className="qr-area">
       <QRCodeSVG title="Pase personal de acceso" value={ticket.token} size={236} level="M" marginSize={4} />
-      <strong><Clock3 size={16} /> Vence en {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</strong>
-      <p>Muestra este pase al personal de acceso. Es de un solo uso.</p>
+      <strong><Clock3 size={16} /> Tiempo para entrar · {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</strong>
+      <p>Muestra este QR al entrar y al salir. El pase se actualiza automáticamente.</p>
     </div> : <>
       <p>{ticket ? 'Tu pase venció. Genera otro mientras tu reserva esté activa.' : 'Genera tu pase cuando estés cerca de la entrada.'}</p>
       <button className="button button-primary w-full" disabled={action.busy} onClick={() => action.run('generateAccessQr', { reservationId: booking.id })}><QrCode size={18} />{action.busy ? 'Generando…' : 'Generar pase QR'}</button>
@@ -65,7 +73,7 @@ function Reservation({ booking }) {
       {booking.status === 'ACTIVE' && <button className="cancel-link" onClick={() => { action.clear(); setConfirm(true); }}>Cancelar reserva</button>}
       <Link className="text-link" to={base + '/historial'}>Ver historial <ArrowRight size={16} /></Link>
     </div>
-    {confirm && <Confirm title="¿Cancelar la reserva?" text="El cajón quedará libre y tu pase dejará de funcionar." label="Cancelar reserva"
+    {confirm && booking.status === 'ACTIVE' && <Confirm title="¿Cancelar la reserva?" text="El cajón quedará libre y tu pase dejará de funcionar." label="Cancelar reserva"
       action={action} onClose={() => setConfirm(false)} onConfirm={() => action.run('cancelReservation', { reservationId: booking.id }, () => setConfirm(false))} />}
   </article>;
 }
@@ -142,13 +150,32 @@ function ParkingSuggestion({ schedule, upcoming, recommendation, lots, base, onC
 }
 
 export default function Parking({ passOnly = false, staff = false }) {
-  const { base, refresh } = useParking();
+  const { base, refresh, live } = useParking();
   const [zone, setZone] = useState('');
   const [selected, setSelected] = useState(null);
   const { lot, lots, spots } = useZone(zone, !passOnly);
   const demoZones = (lots.data || []).filter(item => item.demoKey);
   const active = useResource('myActiveReservation', {}, !staff);
   const booking = active.data;
+  const [wasInside, setWasInside] = useState(false);
+  const lastStatus = useRef();
+  const exited = wasInside && booking === null;
+  useEffect(() => {
+    if (booking === undefined) return;
+    // Al detectar el cambio por consulta de respaldo, actualizar también el mapa y los avisos.
+    if (!live && lastStatus.current && lastStatus.current !== booking?.status) refresh();
+    lastStatus.current = booking?.status;
+    if (booking) setWasInside(booking.status === 'CHECKED_IN');
+  }, [booking, live, refresh]);
+  // Si la red interrumpe los avisos en vivo, comprobar solo el pase visible,
+  // sin bloquear la pantalla ni solapar consultas en conexiones lentas.
+  useEffect(() => {
+    if (staff || active.loading || (!active.error && (live || !booking))) return;
+    const timeout = setTimeout(() => {
+      if (!document.hidden && navigator.onLine) active.retry();
+    }, 1800);
+    return () => clearTimeout(timeout);
+  }, [staff, live, booking, active.loading, active.error, active.retry]);
   const schedule = useResource('mySchedule', {}, !staff && !passOnly && !booking);
   const upcoming = nextClass(schedule.data?.classes);
   const recommendation = useResource('parkingRecommendation', { roomCode: upcoming?.roomCode || '' }, !!upcoming && upcoming.roomCode !== noRoom && !staff && !passOnly && !booking);
@@ -174,7 +201,8 @@ export default function Parking({ passOnly = false, staff = false }) {
   if (passOnly) return <div className="pass-only">
     <Loading resource={active}>
       {booking ? <Reservation booking={booking} /> : <article className="panel-card empty">
-        <QrCode size={38} /><h2>Sin pase activo</h2><p>Reserva un lugar para generar tu pase de entrada.</p>
+        {exited ? <><BadgeCheck size={38} /><h2 role="status">Salida registrada</h2><p>Tu cajón quedó libre. Ya puedes reservar de nuevo.</p></> :
+          <><QrCode size={38} /><h2>Sin pase activo</h2><p>Reserva un lugar para generar tu pase de entrada.</p></>}
         <Link to={base} className="button button-primary">Elegir cajón <ArrowRight size={17} /></Link>
       </article>}
     </Loading>
@@ -211,6 +239,7 @@ export default function Parking({ passOnly = false, staff = false }) {
     </article>
     <aside className="card-stack">
       {staff ? <Link to={base + '/acceso'} className="button button-primary"><ScanLine size={19} /> Control de acceso</Link> : <>
+        {exited && <Alert success message="Salida registrada. Tu cajón quedó libre y ya puedes reservar de nuevo." />}
         {!booking && <ParkingSuggestion schedule={schedule} upcoming={upcoming} recommendation={recommendation} lots={lots} base={base} onChoose={chooseRecommendation} />}
         <Loading resource={active}>
           {booking ? <Reservation booking={booking} /> : <Book spot={choice} onBooked={() => setSelected(null)} />}

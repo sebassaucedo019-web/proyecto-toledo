@@ -30,7 +30,7 @@ export const queries = {
   }`,
   campusLocations: 'query CampusLocations { campusLocations { id code name zone lotId { id name } } }',
   myVehicles: `query Vehicles { myVehicles { ${VEHICLE} } }`,
-  myActiveReservation: `query Active { myActiveReservation { ${BOOKING} } }`,
+  myActiveReservation: `query Active { myActiveReservation { ${BOOKING} exitQr } }`,
   myReservationHistory: `query History { myReservationHistory { ${BOOKING} } }`,
   myNotifications: 'query Notifications { myNotifications { id type message createdAt isRead } }',
   users: `query Users { users { ${USER} } }`,
@@ -62,6 +62,7 @@ export const mutations = {
   cancelReservation: 'mutation Cancel($reservationId: ID!) { cancelReservation(reservationId: $reservationId) }',
   generateAccessQr: 'mutation Pass($reservationId: ID!) { generateAccessQr(reservationId: $reservationId) { token: qrData expiresAt } }',
   validateAccessQr: 'mutation Scan($token: String!) { validateAccessQr(qrCode: $token) }',
+  validateExitQr: 'mutation ScanExit($token: String!) { validateExitQr(qrCode: $token) }',
   registerExit: 'mutation Exit($reservationId: ID!) { registerExit(reservationId: $reservationId) }',
   markNotificationAsRead: 'mutation Read($notificationId: ID!) { markNotificationAsRead(notificationId: $notificationId) }',
   createParkingSpot: `mutation AddSpot($lotId: ID!, $number: String!, $zone: String!, $type: String!) {

@@ -70,6 +70,7 @@ export default function Scanner() {
   const action = useAction();
   const fileRef = useRef(null);
   const [camera, setCamera] = useState(false);
+  const [exit, setExit] = useState(false);
   const [token, setToken] = useState('');
   const [result, setResult] = useState(null);
   const [reading, setReading] = useState(false);
@@ -109,16 +110,21 @@ export default function Scanner() {
       setResult({ message: 'El formato del pase no es válido.' });
       return;
     }
-    action.run('validateAccessQr', { token: token.trim() }, data => {
-      setResult({ valid: data.valid, message: data.valid ? 'Entrada registrada.' : 'Pase rechazado. Revisa la reserva y la vigencia.' });
+    action.run(exit ? 'validateExitQr' : 'validateAccessQr', { token: token.trim() }, data => {
+      const message = exit ? 'Salida registrada. El cajón quedó libre.' : 'Entrada registrada. El mismo QR sirve para salir.';
+      setResult({ valid: data.valid, message: data.valid ? message : 'Pase rechazado. Revisa la reserva y la vigencia.' });
       setToken('');
     });
   }
 
   return <article className="panel-card scanner">
     <div className="card-title"><ScanLine size={21} /><h2>Validar pase QR</h2></div>
+    <div className="zone-picker" role="group" aria-label="Movimiento del pase">
+      <button type="button" aria-pressed={!exit} disabled={action.busy || reading} onClick={() => { clear(); setExit(false); }}>Entrada</button>
+      <button type="button" aria-pressed={exit} disabled={action.busy || reading} onClick={() => { clear(); setExit(true); }}>Salida</button>
+    </div>
     {camera ? <CameraReader onResult={capture} onClose={() => setCamera(false)} /> : <>
-      <p>Escanea el pase del estudiante y confirma la entrada.</p>
+      <p>{exit ? 'Escanea el mismo QR de la entrada y confirma la salida para liberar el cajón.' : 'Escanea el pase del estudiante y confirma la entrada.'}</p>
       <div className="flex flex-wrap gap-3">
         <button disabled={reading || action.busy} className="button button-secondary" onClick={() => { clear(); setCamera(true); }}><Camera size={18} />Usar cámara</button>
         <button disabled={reading || action.busy} className="button button-secondary" onClick={() => fileRef.current.click()}><ImageUp size={18} />{reading ? 'Leyendo…' : 'Subir imagen'}</button>
@@ -126,7 +132,7 @@ export default function Scanner() {
       </div>
       <form className="panel-form" onSubmit={validate}>
         <label>Código del pase<input value={token} placeholder="Escanea o pega el código" maxLength={2048} type="password" autoComplete="off" disabled={action.busy || reading} onChange={event => { setResult(null); action.clear(); setToken(event.target.value); }} /></label>
-        <button disabled={!token.trim() || action.busy || reading} className="button button-primary">{action.busy ? 'Validando…' : 'Validar entrada'}</button>
+        <button disabled={!token.trim() || action.busy || reading} className="button button-primary">{action.busy ? 'Validando…' : exit ? 'Confirmar salida' : 'Validar entrada'}</button>
       </form>
     </>}
     <Alert message={action.error || result?.message} success={!!result?.valid && !action.error} />

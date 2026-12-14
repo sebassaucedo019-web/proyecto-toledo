@@ -55,10 +55,10 @@ function RegisterExit() {
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);
   return <article className="panel-card">
-    <div className="card-title"><DoorOpen size={20} /><h2>Registrar salida</h2></div>
+    <div className="card-title"><DoorOpen size={20} /><h2>Salida por folio</h2></div>
     <form className="panel-form" onSubmit={event => { event.preventDefault(); action.clear(); setConfirm(true); }}>
       <label>Folio de la reserva<input value={id} required pattern="[a-fA-F0-9]{24}" title="Escribe el folio de 24 caracteres" onChange={event => { setId(event.target.value.trim()); setDone(false); }} /></label>
-      <p>El estudiante puede mostrarlo desde Mi pase QR después de registrar su entrada.</p>
+      <p>Si no se puede leer el QR, pide el folio de «Mi pase QR».</p>
       <button className="button button-primary" disabled={!id || action.busy}>Registrar salida</button>
       {done && <Alert success message="Salida registrada. El cajón quedó libre." />}
     </form>

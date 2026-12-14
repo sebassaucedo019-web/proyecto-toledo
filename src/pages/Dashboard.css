@@ -82,6 +82,9 @@
 .pass-body { padding:22px; justify-items:center; text-align:center }
 .qr-area,.pass-message { padding:0; width:100%; min-width:0 }
 .qr-area > svg { width:min(100%,250px); height:auto }
+.qr-area strong { display:flex; align-items:center; justify-content:center; gap:7px; font-size:15px }
+.qr-area code { font-size:13px; overflow-wrap:anywhere; max-width:100% }
+.scanner .zone-picker button { flex:1 }
 .qr-area p,.pass-message p,.pass-body > p { font-size:13px }
 .cancel-link,.workspace .danger-text { color:var(--danger); font-weight:600 }
 .cancel-link { padding:9px }

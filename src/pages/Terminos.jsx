@@ -7,7 +7,7 @@ const sections = [
   { title: 'Tu cuenta', body: 'Usa tu cuenta institucional del CBTis 122. Si entras con Google, ParkSmart verifica tu identidad y vincula tu correo con tu perfil. Nunca compartas tu sesión.' },
   { title: 'Reservas', body: 'Elige un vehículo registrado y un cajón disponible. Solo puedes tener una reserva vigente. Cancélala si no vas a utilizar el espacio.' },
   { title: 'Mapa y disponibilidad', body: 'El mapa agrupa los cajones publicados por zona y número. Los estados provienen de los registros del sistema y pueden diferir de la ocupación física. Consulta la señalización del plantel.' },
-  { title: 'Entrada y salida', body: 'El personal valida el pase y registra tu salida. El QR es personal y de un solo uso. Las normas del plantel y las indicaciones del personal tienen prioridad.' },
+  { title: 'Entrada y salida', body: 'Tu QR es personal. Muéstralo al personal del plantel una vez al entrar y otra al salir. El pase deja de funcionar cuando se registra tu salida. Las normas del plantel y las indicaciones del personal tienen prioridad.' },
 ];
 
 export default function Terminos() {

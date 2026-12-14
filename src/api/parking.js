@@ -58,7 +58,7 @@ export async function writeParking(request, name, args) {
   }
   const { input, ...ids } = args;
   const data = await request(mutations[name], { ...ids, ...input });
-  if (name === 'validateAccessQr') return { valid: data[name] === true };
+  if (name === 'validateAccessQr' || name === 'validateExitQr') return { valid: data[name] === true };
   if (!data[name]) throw new Error('No se pudo confirmar el cambio.');
   return data[name];
 }

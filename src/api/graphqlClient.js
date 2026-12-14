@@ -1,5 +1,5 @@
 const configuredOrigin = import.meta.env.VITE_API_ORIGIN?.trim().replace(/\/+$/, '');
-const endpoint = import.meta.env.VITE_GRAPHQL_URL || (configuredOrigin
+export const endpoint = import.meta.env.VITE_GRAPHQL_URL || (configuredOrigin
   ? configuredOrigin + '/graphql'
   : 'http://localhost:4000/graphql');
 const usesRender = /^https:\/\/[a-z0-9-]+\.onrender\.com\//i.test(endpoint);
@@ -39,7 +39,8 @@ const messages = {
   RESERVATION_EXPIRED: 'La reserva venció. Elige otro cajón para continuar.',
   RESERVATION_ALREADY_EXISTS: 'Ya tienes una reserva activa.',
   QR_EXPIRED: 'El pase venció. Solicita uno nuevo.',
-  QR_ALREADY_USED: 'Este pase ya fue utilizado.',
+  QR_ALREADY_USED: 'La entrada ya está registrada. Para salir, elige Salida y escanea el pase.',
+  INVALID_EXIT_QR: 'Este pase no tiene una entrada pendiente de salida. Revisa el código y la operación.',
   INVALID_QR: 'El código no corresponde a un pase válido.',
   GRAPHQL_VALIDATION_FAILED: 'Esta función todavía no está disponible en el servicio.',
 };

@@ -78,7 +78,8 @@ Para desplegar BrowserRouter, configura el alojamiento para servir `index.html` 
 - En **Administración → Aulas y zonas**, los vínculos registrados tienen prioridad. Sin un vínculo el proyecto usa zonas de referencia por código de aula y solo sugiere cajones generales disponibles. No se calculan distancias reales.
 - Al iniciar el modo local, ParkSmart agrega una simulación marcada de 50 cajones en las zonas Norte, Central y Talleres, más tres aulas de ejemplo (`AULA-A`, `AULA-B`, `TALLER-1`) para probar recomendaciones. Ese lote es ficticio y solo se siembra en la base local por defecto; no se crea cuando el backend apunta a Atlas.
 - Administración permite cambiar roles de estudiante y guardia, consultar reservas, crear o renombrar zonas, registrar cajones y consultar la bitácora. El personal de acceso puede registrar incidencias. La API comprueba los permisos de la cuenta en cada operación.
-- El guardia registra la salida con el folio que Mi pase QR muestra después de la entrada. Al generar un pase nuevo, el anterior deja de ser válido. La API limita las reservas vigentes a una por alumno.
+- En **Control de acceso**, el guardia selecciona **Entrada** o **Salida**, escanea el mismo QR y confirma. La cuenta atrás solo limita la llegada. Después de entrar, **Mi pase QR** conserva el código de salida y muestra el folio de respaldo. Tras la salida se libera el cajón y se puede reservar de nuevo. La API limita las reservas vigentes a una por alumno.
+- El panel recibe avisos en directo mientras está visible. Si pierde la conexión a los avisos, consulta la reserva activa cada dos segundos hasta recuperarla.
 
 ## Trabajo con Git
 
