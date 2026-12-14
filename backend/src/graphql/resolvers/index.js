@@ -7,7 +7,7 @@ import Reservation from '../../models/Reservation.js';
 import AccessLog from '../../models/AccessLog.js';
 import Notification from '../../models/Notification.js';
 import CampusLocation from '../../models/CampusLocation.js';
-import { saveNotification } from '../../services/activity.js';
+import { saveNotification, welcomeStudent } from '../../services/activity.js';
 import { parkingChanged } from '../../services/parkingEvents.js';
 import { generateToken, checkAuth, checkRole } from '../../utils/auth.js';
 import { config } from '../../config/env.js';
@@ -79,7 +79,7 @@ export const resolvers = {
     myActiveReservation: async (_, __, context) => {
       const userAuth = await checkAuth(context);
       const booking = await Reservation.findOne({ userId: userAuth.id, status: { $in: ['ACTIVE', 'CHECKED_IN'] } })
-        .select('+exitQrHash').populate('spotId vehicleId');
+        .populate('spotId vehicleId');
       // Solo esta consulta personal incluye el QR, nunca la lista de administración.
       if (booking) booking.exitQr = exitPass(booking);
       return booking;
@@ -167,11 +167,7 @@ export const resolvers = {
         throw new GraphQLError('El correo o usuario ya existe', { extensions: { code: 'EMAIL_ALREADY_EXISTS' } });
       }
       const user = await User.create(args);
-      await saveNotification({
-        userId: user._id,
-        message: 'Bienvenido a ParkSmart Campus.',
-        type: 'RESERVATION_CONFIRMED'
-      });
+      await welcomeStudent(user._id);
 
       return { token: generateToken(user), user: { ...user.toObject(), password: undefined } };
     },
@@ -361,7 +357,9 @@ export const resolvers = {
     }
   },
   Notification: {
-    id: (parent) => parent._id.toString()
+    id: (parent) => parent._id.toString(),
+    // Una bienvenida antigua sin categoría no debe invalidar todos los avisos.
+    type: (parent) => parent.type || 'GENERAL',
   },
   QRCode: {
     id: (parent) => parent._id.toString()

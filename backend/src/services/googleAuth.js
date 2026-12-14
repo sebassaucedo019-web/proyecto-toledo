@@ -4,7 +4,7 @@ import { GraphQLError } from 'graphql';
 import { config } from '../config/env.js';
 import User from '../models/User.js';
 import { generateToken } from '../utils/auth.js';
-import { saveNotification } from './activity.js';
+import { welcomeStudent } from './activity.js';
 
 const google = new OAuth2Client();
 
@@ -59,7 +59,7 @@ async function findOrCreateUser({ email, sub, givenName, familyName }) {
     lastName: familyName?.trim() || 'Estudiante',
     controlNumber: /^\d{14}$/.test(local) ? local : undefined,
   });
-  await saveNotification({ userId: user._id, message: 'Bienvenido a ParkSmart Campus.' });
+  await welcomeStudent(user._id);
   return user;
 }
 

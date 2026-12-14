@@ -267,6 +267,41 @@ test('mismo pase para salir después del TTL, sin exponerlo a personal ni permit
   await cancel(next.id);
 });
 
+test.each([true, false])('las entradas antiguas recuperan el QR de salida con referencia previa %s', async hasQr => {
+  const spot = await place(hasQr ? 'L-01' : 'L-02');
+  const { id } = (await reserve(spot)).data.createReservation;
+  const old = await issue(id);
+  expect((await scan(old)).data.validateAccessQr).toBe(true);
+  await mongoose.models.Reservation.updateOne({ _id: id }, {
+    $unset: { exitQrHash: 1, ...(!hasQr && { currentQrId: 1 }) },
+    $set: { endTime: new Date(Date.now() - 3600000) },
+  });
+  await mongoose.models.QRCode.deleteMany({ reservationId: id });
+  const read = async token => (await run('{myActiveReservation {exitQr}}', {}, token)).data.myActiveReservation;
+  const qr = { qrData: (await read(student)).exitQr };
+  expect(qr.qrData).toMatch(/^[a-f0-9]{24}\|[a-f0-9]{32}$/);
+  expect((await read(student)).exitQr).toBe(qr.qrData);
+  expect(await read(guard)).toBeNull();
+  expect(codeOf(await scanExit({ qrData: id + '|' + '0'.repeat(32) }))).toBe('INVALID_EXIT_QR');
+  expect((await scanExit(qr)).data.validateExitQr).toBe(true);
+  expect(await read(student)).toBeNull();
+  expect(codeOf(await scanExit(qr))).toBe('INVALID_EXIT_QR');
+  expect((await mongoose.models.ParkingSpot.findById(spot.id)).status).toBe('AVAILABLE');
+});
+
+test('los avisos antiguos sin tipo no impiden consultar ni marcar como leído', async () => {
+  const { user, token } = (await signup('avisos')).data.register;
+  const userId = new mongoose.Types.ObjectId(user.id);
+  const legacy = { userId, message: 'Aviso antiguo', isRead: false, createdAt: new Date() };
+  const { insertedId } = await mongoose.models.Notification.collection.insertOne(legacy);
+  await mongoose.models.Notification.collection.insertOne({ ...legacy, _id: new mongoose.Types.ObjectId(), type: null });
+  const list = async () => (await run('{myNotifications {id type message isRead createdAt}}', {}, token)).data.myNotifications;
+  const rows = await list();
+  expect(rows.map(note => note.type).sort()).toEqual(['GENERAL', 'GENERAL', 'WELCOME']);
+  await run('mutation($id:ID!){markNotificationAsRead(notificationId:$id)}', {id: insertedId.toString()}, token);
+  expect((await list()).find(note => note.id === insertedId.toString()).isRead).toBe(true);
+});
+
 test('los dos dispositivos reciben el aviso de entrada y salida sin recargar ni revelar datos del pase', async () => {
   const { parkingEvents } = await import('../src/services/parkingEvents.js');
   const server = express().get('/parking-events', parkingEvents).listen(0, '127.0.0.1');
@@ -422,6 +457,8 @@ test('Google exige identidad institucional y reemplaza el acceso manual', async 
     expect(first.user.role).toBe('STUDENT');
     expect((await run('{me{id}}', {}, first.token)).data.me.id).toBe(first.user.id);
     expect((await signIn()).data.loginWithGoogle.user.id).toBe(first.user.id);
+    const notices = await run('{myNotifications {type message isRead createdAt}}', {}, first.token);
+    expect(notices.data.myNotifications).toEqual([expect.objectContaining({ type: 'WELCOME', isRead: false })]);
     expect(codeOf(await run('{users{id}}', {}, first.token))).toBe('FORBIDDEN');
     // La misma identidad de Google debe conservar el rol actual de la base.
     await mongoose.models.User.updateOne({ _id: first.user.id }, { role: 'ADMIN' });

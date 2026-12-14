@@ -84,6 +84,18 @@
 .qr-area > svg { width:min(100%,250px); height:auto }
 .qr-area strong { display:flex; align-items:center; justify-content:center; gap:7px; font-size:15px }
 .qr-area code { font-size:13px; overflow-wrap:anywhere; max-width:100% }
+.exit-folio { width:100%; display:grid; gap:3px; padding-top:12px; border-top:1px dashed var(--line) }
+.exit-qr-large { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:12px }
+.exit-qr-large svg { width:min(100%,60svh); height:auto }
+.exit-shortcut { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; background:var(--mint); border:1px solid #cbe9da; border-radius:18px; padding:20px }
+.exit-shortcut strong { color:var(--deep); font-size:17px }
+.exit-shortcut p { margin-top:4px; line-height:1.5 }
+.notice-message { display:grid; justify-items:center; text-align:center; gap:10px; padding:clamp(20px,4vw,48px) 8px }
+.notice-icon { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--mint); color:var(--green); margin-bottom:6px }
+.notice-message[role="alert"] .notice-icon { background:#fff4d9; color:#895914 }
+.notice-message h3 { font-size:19px; letter-spacing:-.03em; font-weight:650 }
+.notice-message p { max-width:42ch; line-height:1.6 }
+.notice-message button { margin-top:8px }
 .scanner .zone-picker button { flex:1 }
 .qr-area p,.pass-message p,.pass-body > p { font-size:13px }
 .cancel-link,.workspace .danger-text { color:var(--danger); font-weight:600 }

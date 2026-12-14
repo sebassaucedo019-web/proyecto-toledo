@@ -2,6 +2,7 @@ import { queries, mutations } from './operations';
 import { GraphQLError } from './graphqlClient';
 
 const notices = {
+  WELCOME: '¡Te damos la bienvenida a ParkSmart!',
   RESERVATION_CONFIRMED: 'Reservación', RESERVATION_CANCELLED: 'Cancelación',
   EXPIRING_SOON: 'Próximo vencimiento', EXPIRED: 'Reserva vencida',
   ENTRY_REGISTERED: 'Entrada registrada', EXIT_REGISTERED: 'Salida registrada',
@@ -42,7 +43,12 @@ export async function readParking(request, name, variables) {
   if (name === 'parkingStatistics') {
     try { return JSON.parse(result); } catch { throw new Error('No se pudieron leer las estadísticas.'); }
   }
-  if (name === 'myNotifications') return result.map(note => ({ ...note, title: notices[note.type] || 'ParkSmart' }));
+  if (name === 'myNotifications') return result.map(note => {
+    if (note.message === 'Bienvenido a ParkSmart Campus.') {
+      return { ...note, type: 'WELCOME', title: notices.WELCOME, message: 'Aquí te avisaremos cuando se confirme tu reserva, tu entrada o tu salida. ¡Que tengas un gran día en el campus!' };
+    }
+    return { ...note, title: notices[note.type] || 'ParkSmart' };
+  });
   return result;
 }
 

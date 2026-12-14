@@ -11,6 +11,7 @@ import { parkingChanged } from './parkingEvents.js';
 
 const error = (code, message) => new GraphQLError(message, { extensions: { code } });
 const invalid = () => error('INVALID_QR', 'El pase no está vigente.');
+const invalidExit = () => error('INVALID_EXIT_QR', 'El pase no tiene una entrada pendiente de salida.');
 const expired = () => error('RESERVATION_EXPIRED', 'La reserva venció.');
 const qrFormat = /^[a-f0-9]{24}\|[a-f0-9]{32}$/i;
 const fingerprint = secret => crypto.createHash('sha256').update(secret).digest('hex');
@@ -23,9 +24,10 @@ function passSecret(reservationId, qrId) {
 }
 
 export function exitPass(booking) {
-  if (booking?.status !== 'CHECKED_IN' || !booking.exitQrHash || !booking.currentQrId) return null;
-  const secret = passSecret(booking.id, booking.currentQrId);
-  return fingerprint(secret) === booking.exitQrHash ? booking.id + '|' + secret : null;
+  if (booking?.status !== 'CHECKED_IN') return null;
+  // Las estancias anteriores a la salida por QR pueden no tener un QR asociado.
+  // La firma queda ligada a esta reserva y se puede recuperar sin cambiarla.
+  return booking.id + '|' + passSecret(booking.id, booking.currentQrId ?? 'exit-only');
 }
 
 export async function generateAccessQr(_, { reservationId }, context) {
@@ -101,7 +103,7 @@ export async function validateAccessQr(_, { qrCode }, context) {
   await saveAccessLog({ userId: booking.userId, spotId: booking.spotId, qrId: qr._id, action: 'ENTRY' });
   await saveNotification({
     userId: booking.userId,
-    message: 'Entrada registrada exitosamente.',
+    message: '¡Ya estás dentro! Al salir, abre Mi pase QR y muéstralo al personal de acceso.',
     type: 'ENTRY_REGISTERED',
   });
   parkingChanged(booking.userId);
@@ -113,7 +115,15 @@ export async function validateExitQr(_, { qrCode }, context) {
   checkRole(await checkAuth(context), ['GUARD', 'ADMIN']);
   if (!qrFormat.test(qrCode)) throw invalid();
   const [reservationId, secret] = qrCode.split('|');
-  return finishStay({ _id: reservationId, exitQrHash: fingerprint(secret) });
+  const booking = await Reservation.findOne({ _id: reservationId, status: 'CHECKED_IN' })
+    .select('status currentQrId +exitQrHash');
+  if (!booking) throw invalidExit();
+  // Acepta el pase que se muestra al titular y el original si cambió la clave de firma.
+  const displayed = crypto.timingSafeEqual(Buffer.from(qrCode), Buffer.from(exitPass(booking)));
+  if (!displayed && fingerprint(secret) !== booking.exitQrHash) throw invalidExit();
+  return finishStay({
+    _id: booking._id, currentQrId: booking.currentQrId ?? null, exitQrHash: booking.exitQrHash ?? null,
+  }, true);
 }
 
 export async function registerExit(_, { reservationId }, context) {
@@ -121,14 +131,14 @@ export async function registerExit(_, { reservationId }, context) {
   return finishStay({ _id: reservationId });
 }
 
-async function finishStay(filter) {
+async function finishStay(filter, viaQr = false) {
   const booking = await Reservation.findOneAndUpdate(
     { ...filter, status: 'CHECKED_IN' },
     { status: 'COMPLETED', $unset: { exitQrHash: 1 } },
     { returnDocument: 'before' },
   ).select('+exitQrHash');
   if (!booking) {
-    if (filter.exitQrHash) throw error('INVALID_EXIT_QR', 'El pase no tiene una entrada pendiente de salida.');
+    if (viaQr) throw invalidExit();
     throw error('NOT_FOUND', 'No hay una entrada registrada para esta reservación.');
   }
   try {
@@ -143,11 +153,11 @@ async function finishStay(filter) {
   }
   await saveAccessLog({
     userId: booking.userId, spotId: booking.spotId, action: 'EXIT',
-    ...(filter.exitQrHash && { qrId: booking.currentQrId }),
+    ...(viaQr && { qrId: booking.currentQrId }),
   });
   await saveNotification({
     userId: booking.userId,
-    message: 'Salida registrada. ¡Gracias por usar ParkSmart!',
+    message: 'Tu cajón quedó libre. ¡Buen camino y nos vemos en el campus!',
     type: 'EXIT_REGISTERED',
   });
   parkingChanged(booking.userId);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Bell, CarFront, Check, Clock3, History, Pencil, Plus, Save, Trash2, UserRound } from 'lucide-react';
+import { Bell, BellOff, CarFront, Check, CheckCheck, Clock3, History, LogIn, LogOut, Pencil, Plus, QrCode, RefreshCw, Save, Ticket, Trash2, UserRound } from 'lucide-react';
 import { Alert, Confirm, Loading, Modal, bookingStatus, formatDate, formatTime, roleName, spotName } from '../components/PanelControls';
 import { useAction, useParking, useResource } from '../store/ParkingContext';
 
@@ -110,24 +110,49 @@ export function Vehicles() {
   </article>;
 }
 
+const noticeIcons = { ENTRY_REGISTERED: LogIn, EXIT_REGISTERED: LogOut, RESERVATION_CONFIRMED: Ticket, EXPIRING_SOON: Clock3 };
+
+function NoticeMessage({ failed, pending, retry }) {
+  const Icon = failed ? BellOff : pending ? CheckCheck : Bell;
+  return <div className="notice-message" role={failed ? 'alert' : 'status'}>
+    <span className="notice-icon"><Icon size={27} /></span>
+    <h3>{failed ? 'No pudimos cargar tus avisos' : pending ? '¡Ya estás al día!' : '¡Todo tranquilo por aquí!'}</h3>
+    <p>{failed ? 'Revisa tu conexión y vuelve a intentarlo en un momento.' :
+      pending ? 'Leíste todos tus avisos. ¡Que tengas un gran día en el campus!' :
+        'Aquí te avisaremos cuando se confirme tu reserva, tu entrada o tu salida.'}</p>
+    {failed && <button className="button button-secondary button-small" onClick={retry}><RefreshCw size={16} />Volver a intentar</button>}
+  </div>;
+}
+
 export function Notifications({ notes }) {
+  const { base } = useParking();
+  const active = useResource('myActiveReservation');
   const action = useAction();
   const [pending, setPending] = useState(false);
   const items = (notes.data || []).filter(item => !pending || !item.isRead);
-  return <article className="panel-card">
-    <div className="section-head"><h2>Avisos del estacionamiento</h2>
-      <button className="text-link" aria-pressed={pending} onClick={() => setPending(!pending)}>{pending ? 'Ver todos' : 'Solo sin leer'}</button>
-    </div>
-    <Alert message={action.error} />
-    <Loading resource={notes}>
-      {!items.length && <div className="empty"><Bell size={32} />{pending ? 'No tienes avisos pendientes.' : 'No tienes avisos.'}</div>}
-      {items.map(item => <div className={item.isRead ? 'list-item read' : 'list-item'} key={item.id}>
-        <span className="list-icon"><Bell size={20} /></span>
-        <div className="list-text"><strong>{item.title}</strong><p>{item.message}</p><small>{formatDate(item.createdAt)} · {formatTime(item.createdAt)}</small></div>
-        {!item.isRead && <button className="text-link" disabled={action.busy} onClick={() => action.run('markNotificationAsRead', { notificationId: item.id })}><Check size={16} />Marcar como leído</button>}
-      </div>)}
-    </Loading>
-  </article>;
+  return <div className="card-stack">
+    {active.data?.status === 'CHECKED_IN' && <div className="exit-shortcut">
+      <div><strong>¿Listo para salir?</strong><p>Muestra tu pase al personal para liberar tu cajón.</p></div>
+      <Link className="button button-primary button-small" to={base + '/pase'}><QrCode size={18} />Ver QR de salida</Link>
+    </div>}
+    <article className="panel-card">
+      <div className="section-head"><h2>Avisos del estacionamiento</h2>
+        {!notes.error && <button className="text-link" aria-pressed={pending} onClick={() => setPending(!pending)}>{pending ? 'Ver todos' : 'Solo sin leer'}</button>}
+      </div>
+      <Alert message={action.error} />
+      {notes.error ? <NoticeMessage failed retry={notes.retry} /> : <Loading resource={notes}>
+        {!items.length && <NoticeMessage pending={pending} />}
+        {items.map(item => {
+          const Icon = noticeIcons[item.type] || Bell;
+          return <div className={item.isRead ? 'list-item read' : 'list-item'} key={item.id}>
+            <span className="list-icon"><Icon size={20} /></span>
+            <div className="list-text"><strong>{item.title}</strong><p>{item.message}</p><small>{formatDate(item.createdAt)} · {formatTime(item.createdAt)}</small></div>
+            {!item.isRead && <button className="text-link" disabled={action.busy} onClick={() => action.run('markNotificationAsRead', { notificationId: item.id })}><Check size={16} />Marcar como leído</button>}
+          </div>;
+        })}
+      </Loading>}
+    </article>
+  </div>;
 }
 
 export function Records() {

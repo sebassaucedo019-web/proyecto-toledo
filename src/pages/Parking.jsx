@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { QRCodeSVG } from 'qrcode.react';
-import { ArrowRight, BadgeCheck, Building2, CarFront, Clock3, MapPin, MapPinned, Navigation, QrCode, ScanLine, Ticket } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Building2, CarFront, Clock3, MapPin, MapPinned, Maximize2, Navigation, QrCode, ScanLine, Ticket } from 'lucide-react';
 import { directions } from '../components/Layout';
 import ParkingMap from '../components/ParkingMap';
 import CampusOverview from '../components/CampusOverview';
@@ -9,6 +9,31 @@ import { useParking, useResource, useAction, useZone } from '../store/ParkingCon
 import { Alert, Confirm, Loading, Modal, formatTime, spotName } from '../components/PanelControls';
 import { nextClass } from '../utils/schedule';
 import { noRoom, suggestedSpace } from '../utils/groupSchedule';
+
+function ExitPass({ booking, onRefresh }) {
+  const [expanded, setExpanded] = useState(false);
+  const qr = booking.exitQr;
+  return <div className="qr-area">
+    <strong role="status"><BadgeCheck size={19} /> Entrada registrada</strong>
+    {qr ? <>
+      <QRCodeSVG title="Pase personal de salida" value={qr} size={236} level="M" marginSize={4} />
+      <button className="button button-secondary button-small" onClick={() => setExpanded(true)}>
+        <Maximize2 size={17} /> Ampliar QR de salida
+      </button>
+      <p>Muéstralo al personal al salir. Cuando lo escaneen y confirmen tu salida, tu cajón quedará libre.</p>
+      {expanded && <Modal title="QR de salida" onClose={() => setExpanded(false)}>
+        <div className="exit-qr-large">
+          <QRCodeSVG title="QR de salida ampliado" value={qr} size={380} level="M" marginSize={4} />
+          <strong>{spotName(booking.spot)}</strong>
+        </div>
+      </Modal>}
+    </> : <>
+      <p>No pudimos mostrar el QR. Vuelve a intentarlo o muestra tu folio al personal de salida.</p>
+      <button className="text-link" onClick={onRefresh}>Volver a cargar el QR</button>
+    </>}
+    <div className="exit-folio"><small>Folio de respaldo</small><code>{booking.id}</code></div>
+  </div>;
+}
 
 function DigitalPass({ booking, onRefresh }) {
   const action = useAction();
@@ -28,15 +53,7 @@ function DigitalPass({ booking, onRefresh }) {
     if (!inside && expired) onRefresh();
   }, [inside, expired, onRefresh]);
 
-  if (inside) return <div className="qr-area">
-    <strong role="status"><BadgeCheck size={19} /> Entrada registrada</strong>
-    {booking.exitQr && <>
-      <QRCodeSVG title="Pase personal de salida" value={booking.exitQr} size={236} level="M" marginSize={4} />
-      <p>Muestra este mismo QR al salir. Tu cajón sigue ocupado hasta que se confirme la salida.</p>
-    </>}
-    <p>{booking.exitQr ? 'Folio de respaldo' : 'Muestra este folio al personal para registrar tu salida.'}</p>
-    <code>{booking.id}</code>
-  </div>;
+  if (inside) return <ExitPass booking={booking} onRefresh={onRefresh} />;
   if (expired) return <div className="pass-message"><Clock3 /><strong>Tu reservación venció</strong><p>Si sigue activa, cancélala para liberar el cajón.</p><button className="text-link" onClick={onRefresh}>Actualizar</button></div>;
   return <>
     {remaining > 0 ? <div className="qr-area">
@@ -64,7 +81,8 @@ function Reservation({ booking }) {
   }, [booking.id]);
   return <article ref={card} className="panel-card booking-card">
     <div className="pass-heading">
-      <div className="flex items-center gap-2"><Ticket size={20} /> Mi reserva</div>
+      <div className="flex items-center gap-2">{booking.status === 'CHECKED_IN'
+        ? <><QrCode size={20} /> QR de salida</> : <><Ticket size={20} /> Mi reserva</>}</div>
       <h2>{spotName(booking.spot)}</h2>
       <span>{booking.vehicle?.plate} {booking.status === 'ACTIVE' && ' · Llegada antes de ' + formatTime(booking.expiresAt)}</span>
     </div>
