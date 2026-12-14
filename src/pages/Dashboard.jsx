@@ -32,7 +32,8 @@ function Panel() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const staff = ['ADMIN', 'GUARD'].includes(user.role);
+  const admin = user.role === 'ADMIN';
+  const staff = admin || user.role === 'GUARD';
   const student = ['USER', 'STUDENT'].includes(user.role);
   const notes = useResource('myNotifications', {}, student);
   const unread = notes.data?.filter(note => !note.isRead).length || 0;
@@ -41,11 +42,15 @@ function Panel() {
     perfil: <Account />,
     ...(student && { pase: <Parking passOnly />, vehiculos: <Vehicles />, historial: <Records />, horario: <Schedule />, avisos: <Notifications notes={notes} /> }),
     ...(staff && { acceso: <Access /> }),
-    ...(user.role === 'ADMIN' && { admin: <Administration /> }),
+    ...(admin && { admin: <Administration /> }),
   };
   const pages = links.filter(([id]) => Object.hasOwn(sections, id));
-  const section = pathname.slice(base.length + 1).replace(/\/$/, '');
-  if (!Object.hasOwn(sections, section)) return <Navigate replace to={base} />;
+  const route = pathname.slice(base.length + 1).replace(/\/$/, '');
+  // El administrador entra a Gestión y conserva el mapa en su menú.
+  const section = admin && route === 'mapa' ? '' : route;
+  if ((admin && !route) || !Object.hasOwn(sections, section)) {
+    return <Navigate replace to={admin ? base + '/admin' : base} />;
+  }
   const current = pages.find(([key]) => key === section);
   const name = user.profile?.firstName || user.username;
   const initials = (name.slice(0, 1) + (user.profile?.lastName?.slice(0, 1) || '')).toUpperCase();
@@ -56,7 +61,8 @@ function Panel() {
   }
   function navItem([id, title, Icon], compact = false) {
     const label = compact ? ({ '': 'Mapa', admin: 'Gestión', acceso: 'Acceso' })[id] || title : title;
-    return <NavLink key={id} end onClick={() => setOpen(false)} to={base + (id ? '/' + id : '')}>
+    const path = id || (admin ? 'mapa' : '');
+    return <NavLink key={id} end onClick={() => setOpen(false)} to={base + (path ? '/' + path : '')}>
       <Icon size={20} /><span>{label}</span>
       {id === 'avisos' && unread > 0 && <b>{unread}</b>}
     </NavLink>;

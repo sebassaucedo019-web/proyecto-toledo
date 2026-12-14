@@ -349,6 +349,15 @@ test('Google exige identidad institucional y reemplaza el acceso manual', async 
     expect(first.user.role).toBe('STUDENT');
     expect((await run('{me{id}}', {}, first.token)).data.me.id).toBe(first.user.id);
     expect((await signIn()).data.loginWithGoogle.user.id).toBe(first.user.id);
+    expect(codeOf(await run('{users{id}}', {}, first.token))).toBe('FORBIDDEN');
+    // La misma identidad de Google debe conservar el rol actual de la base.
+    await mongoose.models.User.updateOne({ _id: first.user.id }, { role: 'ADMIN' });
+    expect((await run('{me{role}}', {}, first.token)).data.me.role).toBe('ADMIN');
+    const promoted = (await signIn()).data.loginWithGoogle;
+    expect(promoted.user).toMatchObject({ id: first.user.id, role: 'ADMIN' });
+    expect((await run('{users{id}}', {}, promoted.token)).errors).toBeUndefined();
+    await mongoose.models.User.updateOne({ _id: first.user.id }, { role: 'STUDENT' });
+    expect(codeOf(await run('{users{id}}', {}, promoted.token))).toBe('FORBIDDEN');
     useClaims({ ...account, sub:'otro' });
     expect(codeOf(await signIn())).toBe('GOOGLE_CONFLICT');
     useClaims({ ...account, sub:'google-admin', email:address('ADMIN').toLowerCase() });
