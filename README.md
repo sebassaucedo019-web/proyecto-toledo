@@ -80,6 +80,7 @@ Para desplegar BrowserRouter, configura el alojamiento para servir `index.html` 
 - Administración permite cambiar roles de estudiante y guardia, consultar reservas, crear o renombrar zonas, registrar cajones y consultar la bitácora. El personal de acceso puede registrar incidencias. La API comprueba los permisos de la cuenta en cada operación.
 - En **Control de acceso**, el guardia selecciona **Entrada** o **Salida**, escanea el mismo QR y confirma. La cuenta atrás solo limita la llegada. Después de entrar, **Mi pase QR** conserva el código de salida y muestra el folio de respaldo. Tras la salida se libera el cajón y se puede reservar de nuevo. La API limita las reservas vigentes a una por alumno.
 - El panel recibe avisos en directo mientras está visible. Si pierde la conexión a los avisos, consulta la reserva activa cada dos segundos hasta recuperarla.
+- Para enviar un reporte personal en **Control de acceso**, verifica el pase en **Entrada**, **Salida** o **Reporte**. Esta última opción identifica al alumno sin cambiar la reserva. Revisa el nombre y el cajón, escribe el mensaje y pulsa **Enviar reporte y notificar**. La lectura sirve para un reporte durante diez minutos. El alumno lo verá en **Notificaciones** y la bitácora guardará el destinatario y quién lo reportó. Un reporte general sin QR queda solo en la bitácora.
 
 ## Trabajo con Git
 

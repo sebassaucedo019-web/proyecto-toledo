@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router';
 import {
   Bell, CalendarDays, CarFront, History, LogOut, MapPinned, Menu, Navigation,
@@ -27,7 +27,7 @@ const links = [
 ];
 
 function Panel() {
-  const { user, base, refresh, revision } = useParking();
+  const { user, base, refresh, revision, live } = useParking();
   const logout = useAuthStore(state => state.logout);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -36,7 +36,15 @@ function Panel() {
   const staff = admin || user.role === 'GUARD';
   const student = ['USER', 'STUDENT'].includes(user.role);
   const notes = useResource('myNotifications', {}, student);
+  useEffect(() => {
+    if (!student || notes.loading || (live && !notes.error)) return;
+    const timer = setTimeout(() => {
+      if (!document.hidden && navigator.onLine) notes.retry();
+    }, 10000);
+    return () => clearTimeout(timer);
+  }, [student, live, notes.loading, notes.error, notes.retry]);
   const unread = notes.data?.filter(note => !note.isRead).length || 0;
+  const hasReport = notes.data?.some(note => note.type === 'INCIDENT' && !note.isRead);
   const sections = {
     '': <Parking staff={staff} />,
     perfil: <Account />,
@@ -101,6 +109,11 @@ function Panel() {
             </div>
             <span className="panel-day">{new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
           </div>
+          {hasReport && section !== 'avisos' && <div role="status">
+            <Link className="incident-banner" to={base + '/avisos'}>
+              <Bell size={19} /> Tienes un reporte del personal de acceso. <strong>Ver avisos</strong>
+            </Link>
+          </div>}
           <div key={section + user.id}>{sections[section]}</div>
         </main>
         <nav className="mobile-dock" aria-label="Accesos rápidos">

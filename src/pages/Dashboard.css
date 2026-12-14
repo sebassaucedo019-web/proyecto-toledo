@@ -97,6 +97,12 @@
 .notice-message p { max-width:42ch; line-height:1.6 }
 .notice-message button { margin-top:8px }
 .scanner .zone-picker button { flex:1 }
+.incident-panel > p,.incident-panel .choice { margin-top:14px; line-height:1.5 }
+.incident-panel summary { cursor:pointer; font-weight:600; font-size:16px }
+.incident-panel .choice span { display:block; font-size:13px; color:var(--muted) }
+.incident-banner,.incident-note .list-icon { color:#795118; background:#fff4d9 }
+.incident-banner { display:flex; align-items:center; flex-wrap:wrap; gap:9px; border-radius:12px; padding:13px 16px; margin-bottom:18px; font-size:14px }
+.incident-banner strong { text-decoration:underline; text-underline-offset:3px; margin-left:auto }
 .qr-area p,.pass-message p,.pass-body > p { font-size:13px }
 .cancel-link,.workspace .danger-text { color:var(--danger); font-weight:600 }
 .cancel-link { padding:9px }

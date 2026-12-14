@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DoorOpen, MapPin, MapPinned, Save, ShieldCheck } from 'lucide-react';
+import { DoorOpen, MapPin, MapPinned, Save, Send, ShieldCheck, UserRound } from 'lucide-react';
 import { useAction, useParking, useResource, useZone } from '../store/ParkingContext';
 import { Alert, Confirm, Loading, Modal, bookingStatus, formatDate, formatTime, roleName, spotName } from '../components/PanelControls';
 import { spaces } from '../components/ParkingMap';
@@ -30,23 +30,40 @@ function ReservationList() {
   </article>;
 }
 
-function Incident() {
+function Incident({ recipient }) {
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
   const action = useAction();
   function submit(event) {
     event.preventDefault();
-    setSent(false);
-    action.run('reportIncident', { message: message.trim() }, () => { setMessage(''); setSent(true); });
+    if (!message.trim() || action.busy || (recipient && sent)) return;
+    const args = { message: message.trim() };
+    if (recipient) args.receipt = recipient.receipt;
+    action.run(recipient ? 'reportScannedIncident' : 'reportIncident', args, () => {
+      setMessage('');
+      setSent(true);
+    });
   }
-  return <article className="panel-card">
-    <h2>Reportar incidencia</h2>
-    <form className="panel-form" onSubmit={submit}>
-      <label>Descripción<textarea placeholder="Indica la zona, el cajón y lo ocurrido" rows={3} maxLength={500} value={message} onChange={event => { setSent(false); setMessage(event.target.value); }} /></label>
-      <button className="button button-secondary" disabled={action.busy || !message.trim()}>Guardar reporte</button>
-      <Alert message={action.error || (sent && 'Reporte registrado.')} success={sent} />
-    </form>
-  </article>;
+  const content = <>
+    {recipient ? <div className="choice" role="status">
+      <UserRound size={20} /><div><small>Destinatario del reporte</small><strong>{recipient.name}</strong>
+        <span>{recipient.zone} · Cajón {recipient.spotNumber}</span></div>
+    </div> : <p>Se guarda solo en la bitácora. Para avisar a un alumno, selecciona «Reporte» y escanea su QR.</p>}
+    {(!sent || !recipient) && <form className="panel-form" onSubmit={submit}>
+      {recipient && <small>Puedes enviar un reporte durante los 10 minutos siguientes a la lectura del pase.</small>}
+      <label>{recipient ? 'Mensaje que recibirá el alumno' : 'Descripción'}
+        <textarea placeholder={recipient ? 'Ej. Dejaste las luces encendidas. Revisa tu vehículo.' : 'Indica la zona y lo ocurrido'}
+          rows={3} required maxLength={500} disabled={action.busy} value={message}
+          onChange={event => { setSent(false); setMessage(event.target.value); }} />
+      </label>
+      <button className={recipient ? 'button button-primary' : 'button button-secondary'} disabled={action.busy || !message.trim()}>
+        {recipient && <Send size={17} />}{action.busy ? 'Guardando…' : recipient ? 'Enviar reporte y notificar' : 'Guardar en bitácora'}
+      </button>
+    </form>}
+    <Alert message={action.error || (sent && (recipient ? 'Reporte enviado a ' + recipient.name + '. Ya está en sus notificaciones.' : 'Reporte general guardado.'))} success={sent} />
+  </>;
+  return recipient ? <article className="panel-card incident-panel"><h2>Reporte al alumno</h2>{content}</article> :
+    <details className="panel-card incident-panel"><summary>Reporte general sin QR</summary>{content}</details>;
 }
 
 function RegisterExit() {
@@ -69,8 +86,10 @@ function RegisterExit() {
 }
 
 export function Access() {
-  return <div className="account-grid"><Scanner /><div className="card-stack">
-    <RegisterExit /><Incident />
+  const [recipient, setRecipient] = useState(null);
+  return <div className="account-grid"><Scanner onRecipient={setRecipient} /><div className="card-stack">
+    <Incident key={recipient?.receipt || 'general'} recipient={recipient} />
+    <RegisterExit />
   </div></div>;
 }
 
@@ -256,7 +275,8 @@ function AccessLog() {
       {!logs.data?.length && <div className="empty">Sin movimientos registrados.</div>}
       {logs.data?.map(item => <div className="list-item" key={item.id}>
         <div className="list-text">
-          <strong>{item.userId?.username || 'Control de acceso'}</strong>
+          <strong>{item.reportedBy ? 'Alumno · ' : ''}{item.userId?.username || 'Control de acceso'}</strong>
+          {item.reportedBy && <p>Reportó {item.reportedBy.username}</p>}
           {item.reason && <p>{item.reason}</p>}
           {item.spotId && <p>{spotName(item.spotId)}</p>}
           <p>{formatDate(item.createdAt)} · {formatTime(item.createdAt)}</p>

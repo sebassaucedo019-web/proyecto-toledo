@@ -36,7 +36,7 @@ export const queries = {
   users: `query Users { users { ${USER} } }`,
   parkingStatistics: 'query Stats { parkingStatistics }',
   activeReservations: `query ActiveBookings { activeReservations { ${BOOKING} } }`,
-  accessLogs: 'query Logs { accessLogs { id action reason createdAt: timestamp userId { username } spotId { number: spotNumber zone } } }',
+  accessLogs: 'query Logs { accessLogs { id action reason createdAt: timestamp userId { username } reportedBy { username } spotId { number: spotNumber zone } } }',
 };
 
 export const mutations = {
@@ -49,6 +49,8 @@ export const mutations = {
   updateUserRole: 'mutation ChangeRole($userId:ID!,$role:String!){updateUserRole(userId:$userId,role:$role)}',
   setUserActive: 'mutation AccountStatus($userId:ID!,$active:Boolean!){setUserActive(userId:$userId,active:$active)}',
   reportIncident: 'mutation Report($message:String!){reportIncident(message:$message)}',
+  scanParkingPass: 'mutation ScanPass($token:String!,$action:ScanAction!){scanParkingPass(qrCode:$token,action:$action){name zone spotNumber receipt}}',
+  reportScannedIncident: 'mutation ReportPass($receipt:String!,$message:String!){reportScannedIncident(receipt:$receipt,message:$message)}',
   createParkingZone: 'mutation NewZone($lotId:ID,$name:String!){createParkingZone(lotId:$lotId,name:$name){id}}',
   renameParkingZone: 'mutation RenameZone($lotId:ID!,$zone:String!,$name:String!){renameParkingZone(lotId:$lotId,zone:$zone,name:$name){id}}',
   registerVehicle: `mutation AddCar($brand: String!, $model: String!, $color: String!, $plate: String!, $type: String!) {
@@ -61,8 +63,6 @@ export const mutations = {
   createReservation: `mutation Reserve($spotId: ID!, $vehicleId: ID) { createReservation(spotId: $spotId, vehicleId: $vehicleId) { ${BOOKING} } }`,
   cancelReservation: 'mutation Cancel($reservationId: ID!) { cancelReservation(reservationId: $reservationId) }',
   generateAccessQr: 'mutation Pass($reservationId: ID!) { generateAccessQr(reservationId: $reservationId) { token: qrData expiresAt } }',
-  validateAccessQr: 'mutation Scan($token: String!) { validateAccessQr(qrCode: $token) }',
-  validateExitQr: 'mutation ScanExit($token: String!) { validateExitQr(qrCode: $token) }',
   registerExit: 'mutation Exit($reservationId: ID!) { registerExit(reservationId: $reservationId) }',
   markNotificationAsRead: 'mutation Read($notificationId: ID!) { markNotificationAsRead(notificationId: $notificationId) }',
   createParkingSpot: `mutation AddSpot($lotId: ID!, $number: String!, $zone: String!, $type: String!) {

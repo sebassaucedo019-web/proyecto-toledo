@@ -7,14 +7,14 @@ test('recibe eventos cortados entre paquetes, sin confundir latidos con escaneos
   let heartbeats = 0;
   const stream = new ReadableStream({
     start(controller) {
-      for (const part of ['data: rea', 'dy\n\n: ping\n\n', 'data: reser', 'vation\n\ndata: inventory\r\n\r\n']) {
+      for (const part of ['data: rea', 'dy\n\n: ping\n\n', 'data: reser', 'vation\n\ndata: inventory\r\n\r\ndata: notification\n\n']) {
         controller.enqueue(new TextEncoder().encode(part));
       }
       controller.close();
     },
   });
   await readParkingEvents(stream, event => events.push(event), () => heartbeats++);
-  assert.deepEqual(events, ['ready', 'reservation', 'inventory']);
+  assert.deepEqual(events, ['ready', 'reservation', 'inventory', 'notification']);
   assert.equal(heartbeats, 4);
   assert.equal(stream.locked, false);
 });

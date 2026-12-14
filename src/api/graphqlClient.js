@@ -42,6 +42,7 @@ const messages = {
   QR_ALREADY_USED: 'La entrada ya está registrada. Para salir, elige Salida y escanea el pase.',
   INVALID_EXIT_QR: 'Este pase no tiene una entrada pendiente de salida. Revisa el código y la operación.',
   INVALID_QR: 'El código no corresponde a un pase válido.',
+  INVALID_SCAN: 'Esta lectura ya no está disponible. Escanea de nuevo el pase del alumno.',
   GRAPHQL_VALIDATION_FAILED: 'Esta función todavía no está disponible en el servicio.',
 };
 

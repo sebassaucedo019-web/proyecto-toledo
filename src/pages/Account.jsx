@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Bell, BellOff, CarFront, Check, CheckCheck, Clock3, History, LogIn, LogOut, Pencil, Plus, QrCode, RefreshCw, Save, Ticket, Trash2, UserRound } from 'lucide-react';
+import { Bell, BellOff, CarFront, Check, CheckCheck, CircleAlert, Clock3, History, LogIn, LogOut, Pencil, Plus, QrCode, RefreshCw, Save, Ticket, Trash2, UserRound } from 'lucide-react';
 import { Alert, Confirm, Loading, Modal, bookingStatus, formatDate, formatTime, roleName, spotName } from '../components/PanelControls';
 import { useAction, useParking, useResource } from '../store/ParkingContext';
 
@@ -110,7 +110,7 @@ export function Vehicles() {
   </article>;
 }
 
-const noticeIcons = { ENTRY_REGISTERED: LogIn, EXIT_REGISTERED: LogOut, RESERVATION_CONFIRMED: Ticket, EXPIRING_SOON: Clock3 };
+const noticeIcons = { INCIDENT: CircleAlert, ENTRY_REGISTERED: LogIn, EXIT_REGISTERED: LogOut, RESERVATION_CONFIRMED: Ticket, EXPIRING_SOON: Clock3 };
 
 function NoticeMessage({ failed, pending, retry }) {
   const Icon = failed ? BellOff : pending ? CheckCheck : Bell;
@@ -144,7 +144,7 @@ export function Notifications({ notes }) {
         {!items.length && <NoticeMessage pending={pending} />}
         {items.map(item => {
           const Icon = noticeIcons[item.type] || Bell;
-          return <div className={item.isRead ? 'list-item read' : 'list-item'} key={item.id}>
+          return <div className={item.isRead ? 'list-item read' : item.type === 'INCIDENT' ? 'list-item incident-note' : 'list-item'} key={item.id}>
             <span className="list-icon"><Icon size={20} /></span>
             <div className="list-text"><strong>{item.title}</strong><p>{item.message}</p><small>{formatDate(item.createdAt)} · {formatTime(item.createdAt)}</small></div>
             {!item.isRead && <button className="text-link" disabled={action.busy} onClick={() => action.run('markNotificationAsRead', { notificationId: item.id })}><Check size={16} />Marcar como leído</button>}

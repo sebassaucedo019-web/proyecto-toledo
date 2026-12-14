@@ -21,7 +21,7 @@ export function ParkingProvider({ children }) {
   useEffect(() => {
     if (!token) return;
     return watchParking(endpoint, token, event => {
-      setInventoryRevision(value => value + 1);
+      if (event !== 'notification') setInventoryRevision(value => value + 1);
       // También sincroniza al conectar para cubrir un escaneo ocurrido sin red.
       if (event !== 'inventory') setPersonalRevision(value => value + 1);
     }, setLive);

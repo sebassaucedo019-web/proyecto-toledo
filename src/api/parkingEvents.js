@@ -12,7 +12,7 @@ export async function readParkingEvents(stream, onEvent, heartbeat) {
       const lines = pending.split('\n');
       pending = lines.pop();
       for (const line of lines) {
-        const match = /^data: (ready|reservation|inventory)\r?$/.exec(line);
+        const match = /^data: (ready|reservation|inventory|notification)\r?$/.exec(line);
         if (match) onEvent(match[1]);
       }
     }

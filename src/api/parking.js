@@ -3,6 +3,7 @@ import { GraphQLError } from './graphqlClient';
 
 const notices = {
   WELCOME: '¡Te damos la bienvenida a ParkSmart!',
+  INCIDENT: 'Reporte del personal de acceso',
   RESERVATION_CONFIRMED: 'Reservación', RESERVATION_CANCELLED: 'Cancelación',
   EXPIRING_SOON: 'Próximo vencimiento', EXPIRED: 'Reserva vencida',
   ENTRY_REGISTERED: 'Entrada registrada', EXIT_REGISTERED: 'Salida registrada',
@@ -64,7 +65,6 @@ export async function writeParking(request, name, args) {
   }
   const { input, ...ids } = args;
   const data = await request(mutations[name], { ...ids, ...input });
-  if (name === 'validateAccessQr' || name === 'validateExitQr') return { valid: data[name] === true };
   if (!data[name]) throw new Error('No se pudo confirmar el cambio.');
   return data[name];
 }
