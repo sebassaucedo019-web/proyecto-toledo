@@ -1,6 +1,7 @@
 import Reservation from '../models/Reservation.js';
 import ParkingSpot from '../models/ParkingSpot.js';
 import { saveNotification } from './activity.js';
+import { parkingChanged } from './parkingEvents.js';
 
 export async function expireReservations(now = new Date()) {
   let count = 0;
@@ -22,6 +23,7 @@ export async function expireReservations(now = new Date()) {
       message: 'Tu reservación ha expirado y el espacio fue liberado.',
       type: 'EXPIRED',
     });
+    parkingChanged(reservation.userId);
     count++;
   }
 }

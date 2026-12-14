@@ -33,7 +33,9 @@ Para crear la primera cuenta administradora en una base Atlas, configura `ADMIN_
 
 El servidor crea un índice único para limitar las reservas `ACTIVE` o `CHECKED_IN` a una por usuario. Si la base tiene duplicados, el arranque se detiene para que el responsable los revise; la aplicación no elige qué reservas borrar. Las reservas vencen automáticamente cada minuto.
 
-Al renovar un pase QR, el anterior deja de ser válido. Para registros anteriores sin pase activo, genera uno nuevo desde la reserva.
+El guardia confirma la entrada con `validateAccessQr` y la salida con `validateExitQr`. Renovar antes de entrar invalida el QR anterior. Tras la entrada, el mismo código sirve solo para salir, incluso después del vencimiento de llegada. La consulta personal recupera el pase con `myActiveReservation.exitQr`. El folio sigue disponible mediante `registerExit`.
+
+El canal autenticado `GET /parking-events` avisa por SSE cuando cambian reservas o cajones. Los avisos no contienen datos del pase. Los clientes vuelven a consultar GraphQL al conectar. La difusión en memoria corresponde a una sola instancia de la API.
 
 ## Pruebas
 

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, jest, test } from '@jest/globals';
 import { randomBytes } from 'node:crypto';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import mongoose from 'mongoose';
+import express from 'express';
 import { ApolloServer } from '@apollo/server';
 import { OAuth2Client } from 'google-auth-library';
 
@@ -42,6 +43,7 @@ const issue = async (id) =>
   (await run('mutation($id:ID!){generateAccessQr(reservationId:$id){qrData expiresAt}}', { id }, student))
     .data.generateAccessQr;
 const scan = (qr) => run('mutation($qr:String!){validateAccessQr(qrCode:$qr)}', { qr: qr.qrData }, guard);
+const scanExit = (qr, session = guard) => run('mutation($qr:String!){validateExitQr(qrCode:$qr)}', { qr: qr.qrData }, session);
 const codeOf = (result) => result.errors?.[0]?.extensions?.code;
 
 beforeAll(async () => {
@@ -235,6 +237,77 @@ test('el pase renovado reemplaza al anterior y dos lectores registran una sola e
       .map((r) => r.action)
       .sort(),
   ).toEqual(['ENTRY', 'EXIT']);
+});
+
+test('mismo pase para salir después del TTL, sin exponerlo a personal ni permitir doble salida', async () => {
+  const spot = await place('D-01');
+  const { id } = (await reserve(spot)).data.createReservation;
+  const old = await issue(id);
+  const qr = await issue(id);
+  const current = () => run('{myActiveReservation { id status exitQr }}', {}, student);
+  expect((await current()).data.myActiveReservation.exitQr).toBeNull();
+  expect(codeOf(await scanExit(qr))).toBe('INVALID_EXIT_QR');
+  expect((await scan(qr)).data.validateAccessQr).toBe(true);
+  expect(codeOf(await scan(qr))).toBe('QR_ALREADY_USED');
+  expect(codeOf(await scanExit(qr, student))).toBe('FORBIDDEN');
+  expect(codeOf(await scanExit(old))).toBe('INVALID_EXIT_QR');
+  expect((await run('{activeReservations { id exitQr }}', {}, admin)).data.activeReservations
+    .find(item => item.id === id).exitQr).toBeNull();
+  await mongoose.models.QRCode.deleteMany({ reservationId: id });
+  await mongoose.models.Reservation.updateOne({ _id: id }, { endTime: new Date(Date.now() - 3600000) });
+  expect((await current()).data.myActiveReservation).toMatchObject({ status: 'CHECKED_IN', exitQr: qr.qrData });
+  const exits = await Promise.all([scanExit(qr), scanExit(qr, admin)]);
+  expect(exits.filter(r => r.data?.validateExitQr)).toHaveLength(1);
+  expect((await current()).data.myActiveReservation).toBeNull();
+  expect((await mongoose.models.ParkingSpot.findById(spot.id)).status).toBe('AVAILABLE');
+  expect(await mongoose.models.AccessLog.countDocuments({ action: 'EXIT', spotId: spot.id })).toBe(1);
+  expect(codeOf(await scanExit(qr))).toBe('INVALID_EXIT_QR');
+  const next = (await reserve(spot)).data.createReservation;
+  expect(codeOf(await scanExit(qr))).toBe('INVALID_EXIT_QR');
+  await cancel(next.id);
+});
+
+test('los dos dispositivos reciben el aviso de entrada y salida sin recargar ni revelar datos del pase', async () => {
+  const { parkingEvents } = await import('../src/services/parkingEvents.js');
+  const server = express().get('/parking-events', parkingEvents).listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port + '/parking-events';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  async function connect(token) {
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token }, signal: controller.signal });
+    const stream = res.body.getReader();
+    let pending = '';
+    const next = async () => {
+      while (!pending.includes('\n\n')) {
+        const { value, done } = await stream.read();
+        if (done) throw new Error('Canal cerrado antes del aviso');
+        pending += new TextDecoder().decode(value);
+      }
+      const end = pending.indexOf('\n\n');
+      const event = pending.slice(0, end);
+      pending = pending.slice(end + 2);
+      return event;
+    };
+    expect(await next()).toBe('data: ready');
+    return next;
+  }
+  try {
+    expect((await fetch(url)).status).toBe(401);
+    const { id } = (await reserve(await place('D-02'))).data.createReservation;
+    const qr = await issue(id);
+    const [personal, inventory] = await Promise.all([connect(student), connect(guard)]);
+    for (const operation of [scan, scanExit]) {
+      expect((await operation(qr)).errors).toBeUndefined();
+      expect(await personal()).toBe('data: reservation');
+      expect(await inventory()).toBe('data: inventory');
+    }
+  } finally {
+    clearTimeout(timeout);
+    controller.abort();
+    server.closeAllConnections();
+    server.close();
+  }
 });
 
 test('renovación inmediata tras vencer el QR aunque siga guardado', async () => {

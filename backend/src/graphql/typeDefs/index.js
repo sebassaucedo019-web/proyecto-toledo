@@ -82,6 +82,7 @@ export const typeDefs = `#graphql
 
   type Reservation {
     id: ID!
+    exitQr: String
     spot: ParkingSpot
     vehicle: Vehicle
     status: String!
@@ -162,6 +163,7 @@ export const typeDefs = `#graphql
     cancelReservation(reservationId: ID!): Boolean!
     generateAccessQr(reservationId: ID!): QrPayload!
     validateAccessQr(qrCode: String!): Boolean!
+    validateExitQr(qrCode: String!): Boolean!
     registerExit(reservationId: ID!): Boolean!
     markNotificationAsRead(notificationId: ID!): Boolean!
     createParkingSpot(lotId: ID!, spotNumber: String!, zone: String!, type: String!): ParkingSpot!

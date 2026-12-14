@@ -7,10 +7,11 @@ import Reservation from '../../models/Reservation.js';
 import AccessLog from '../../models/AccessLog.js';
 import Notification from '../../models/Notification.js';
 import CampusLocation from '../../models/CampusLocation.js';
-import { saveNotification, saveAccessLog } from '../../services/activity.js';
+import { saveNotification } from '../../services/activity.js';
+import { parkingChanged } from '../../services/parkingEvents.js';
 import { generateToken, checkAuth, checkRole } from '../../utils/auth.js';
 import { config } from '../../config/env.js';
-import { generateAccessQr, validateAccessQr } from '../../services/passes.js';
+import { generateAccessQr, validateAccessQr, validateExitQr, registerExit, exitPass } from '../../services/passes.js';
 
 import { staffQueries, staffMutations } from '../../services/staff.js';
 import { loginWithGoogle, requireManualAccess } from '../../services/googleAuth.js';
@@ -77,7 +78,11 @@ export const resolvers = {
     },
     myActiveReservation: async (_, __, context) => {
       const userAuth = await checkAuth(context);
-      return await Reservation.findOne({ userId: userAuth.id, status: { $in: ['ACTIVE', 'CHECKED_IN'] } }).populate('spotId vehicleId');
+      const booking = await Reservation.findOne({ userId: userAuth.id, status: { $in: ['ACTIVE', 'CHECKED_IN'] } })
+        .select('+exitQrHash').populate('spotId vehicleId');
+      // Solo esta consulta personal incluye el QR, nunca la lista de administración.
+      if (booking) booking.exitQr = exitPass(booking);
+      return booking;
     },
     myReservationHistory: async (_, __, context) => {
       const userAuth = await checkAuth(context);
@@ -290,6 +295,7 @@ export const resolvers = {
         type: 'RESERVATION_CONFIRMED'
       });
 
+      parkingChanged(reservation.userId);
       return reservation;
     },
     cancelReservation: async (_, { reservationId }, context) => {
@@ -312,41 +318,13 @@ export const resolvers = {
         message: 'Tu reservación ha sido cancelada y el espacio liberado.',
         type: 'RESERVATION_CANCELLED'
       });
+      parkingChanged(reservation.userId);
       return true;
     },
     generateAccessQr,
     validateAccessQr,
-    registerExit: async (_, { reservationId }, context) => {
-      const userAuth = await checkAuth(context);
-      checkRole(userAuth, ['GUARD', 'ADMIN']);
-
-      const reservation = await Reservation.findOneAndUpdate(
-        { _id: reservationId, status: 'CHECKED_IN' }, { status: 'COMPLETED' }, { returnDocument: 'before' }
-      );
-      if (!reservation || reservation.status !== 'CHECKED_IN') throw new GraphQLError('No hay una entrada registrada para esta reservación', { extensions: { code: 'NOT_FOUND' } });
-
-      try {
-        const released = await ParkingSpot.updateOne({ _id: reservation.spotId, status: 'OCCUPIED' }, { status: 'AVAILABLE' });
-        if (!released.matchedCount) throw new Error('No se pudo liberar el cajón.');
-      } catch (error) {
-        await Reservation.updateOne({ _id: reservation._id, status: 'COMPLETED' }, { status: 'CHECKED_IN' });
-        throw error;
-      }
-
-      await saveAccessLog({
-        userId: reservation.userId,
-        spotId: reservation.spotId,
-        action: 'EXIT'
-      });
-
-      await saveNotification({
-        userId: reservation.userId,
-        message: 'Salida registrada. ¡Gracias por usar ParkSmart!',
-        type: 'EXIT_REGISTERED'
-      });
-
-      return true;
-    },
+    validateExitQr,
+    registerExit,
     markNotificationAsRead: async (_, { notificationId }, context) => {
       const userAuth = await checkAuth(context);
       await Notification.findOneAndUpdate({ _id: notificationId, userId: userAuth.id }, { isRead: true });

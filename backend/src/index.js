@@ -11,11 +11,13 @@ import ParkingSpot from './models/ParkingSpot.js';
 import ParkingLot from './models/ParkingLot.js';
 import CampusLocation from './models/CampusLocation.js';
 import { expireReservations } from './services/expiration.js';
+import { parkingEvents } from './services/parkingEvents.js';
 import mongoose from 'mongoose';
 
 const app = express();
 app.use(cors({ origin: config.frontendOrigins, credentials: true }));
 app.use(express.json());
+app.get('/parking-events', parkingEvents);
 
 const server = new ApolloServer({
   typeDefs,

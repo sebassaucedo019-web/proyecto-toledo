@@ -13,6 +13,8 @@ const reservationSchema = new mongoose.Schema({
   vehicleSnapshot: { type: vehicleSnapshotSchema },
   spotId: { type: mongoose.Schema.Types.ObjectId, ref: 'ParkingSpot', required: true },
   currentQrId: { type: mongoose.Schema.Types.ObjectId, ref: 'QRCode' },
+  // El índice TTL elimina el QR de entrada, aunque el alumno siga en el campus.
+  exitQrHash: { type: String, select: false },
   status: { type: String, enum: ['ACTIVE', 'CHECKED_IN', 'COMPLETED', 'CANCELLED', 'EXPIRED'], default: 'ACTIVE' },
   startTime: { type: Date, required: true },
   endTime: { type: Date, required: true }
