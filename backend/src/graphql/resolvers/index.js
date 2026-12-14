@@ -11,7 +11,7 @@ import { saveNotification, welcomeStudent } from '../../services/activity.js';
 import { parkingChanged } from '../../services/parkingEvents.js';
 import { generateToken, checkAuth, checkRole } from '../../utils/auth.js';
 import { config } from '../../config/env.js';
-import { generateAccessQr, validateAccessQr, validateExitQr, registerExit, exitPass } from '../../services/passes.js';
+import { generateAccessQr, validateAccessQr, validateExitQr, registerExit, exitPass, scanParkingPass } from '../../services/passes.js';
 
 import { staffQueries, staffMutations } from '../../services/staff.js';
 import { loginWithGoogle, requireManualAccess } from '../../services/googleAuth.js';
@@ -107,6 +107,7 @@ export const resolvers = {
       checkRole(userAuth, ['ADMIN', 'GUARD']);
       return await AccessLog.find()
         .populate('userId')
+        .populate('reportedBy')
         .populate('spotId')
         .sort({ timestamp: -1 })
         .limit(50);
@@ -318,6 +319,7 @@ export const resolvers = {
       return true;
     },
     generateAccessQr,
+    scanParkingPass,
     validateAccessQr,
     validateExitQr,
     registerExit,

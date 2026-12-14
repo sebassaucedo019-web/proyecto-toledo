@@ -4,7 +4,7 @@ const notificationSchema = new mongoose.Schema({
   message: { type: String, required: true },
   type: {
     type: String, required: true, default: 'GENERAL',
-    enum: ['GENERAL', 'WELCOME', 'RESERVATION_CONFIRMED', 'RESERVATION_CANCELLED', 'EXPIRING_SOON', 'EXPIRED', 'ENTRY_REGISTERED', 'EXIT_REGISTERED'],
+    enum: ['GENERAL', 'WELCOME', 'RESERVATION_CONFIRMED', 'RESERVATION_CANCELLED', 'EXPIRING_SOON', 'EXPIRED', 'ENTRY_REGISTERED', 'EXIT_REGISTERED', 'INCIDENT'],
   },
   isRead: { type: Boolean, default: false }
 }, { timestamps: true });

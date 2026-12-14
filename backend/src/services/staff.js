@@ -6,6 +6,7 @@ import ParkingSpot from '../models/ParkingSpot.js';
 import Reservation from '../models/Reservation.js';
 import AccessLog from '../models/AccessLog.js';
 import CampusLocation from '../models/CampusLocation.js';
+import { notifyIncident } from './incidents.js';
 
 const fail = (code = 'BAD_USER_INPUT') => {
   throw new GraphQLError('No se pudo realizar la operación.', { extensions: { code } });
@@ -75,6 +76,10 @@ export const staffMutations = {
     const actor = await staff(context, ['GUARD', 'ADMIN']);
     await AccessLog.create({ userId: actor.id, action: 'INCIDENT', reason: clean(message, 500) });
     return true;
+  },
+  reportScannedIncident: async (_, { receipt, message }, context) => {
+    const actor = await staff(context, ['GUARD', 'ADMIN']);
+    return notifyIncident(actor, receipt, clean(message, 500));
   },
   createParkingZone: (_, args, context) => saveZone(context, args),
   renameParkingZone: (_, args, context) => saveZone(context, args),

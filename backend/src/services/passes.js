@@ -8,6 +8,7 @@ import Reservation from '../models/Reservation.js';
 import ParkingSpot from '../models/ParkingSpot.js';
 import { saveAccessLog, saveNotification } from './activity.js';
 import { parkingChanged } from './parkingEvents.js';
+import { incidentRecipient } from './incidents.js';
 
 const error = (code, message) => new GraphQLError(message, { extensions: { code } });
 const invalid = () => error('INVALID_QR', 'El pase no está vigente.');
@@ -55,12 +56,26 @@ export async function generateAccessQr(_, { reservationId }, context) {
   return { qrData: booking.id + '|' + secret, expiresAt };
 }
 
-export async function validateAccessQr(_, { qrCode }, context) {
-  checkRole(await checkAuth(context), ['GUARD', 'ADMIN']);
+// El mismo control protege la lectura para reportes y las operaciones de acceso.
+async function scan(qrCode, action, context, withRecipient) {
+  const actor = await checkAuth(context);
+  checkRole(actor, ['GUARD', 'ADMIN']);
   if (!qrFormat.test(qrCode)) throw invalid();
   const [reservationId, secret] = qrCode.split('|');
-  const booking = await Reservation.findById(reservationId);
-  if (!booking?.currentQrId) throw invalid();
+  const booking = await Reservation.findById(reservationId).select('+exitQrHash');
+  if (action === 'EXIT' || (action === 'REPORT' && booking?.status === 'CHECKED_IN')) {
+    if (booking?.status !== 'CHECKED_IN') throw invalidExit();
+    const displayed = crypto.timingSafeEqual(Buffer.from(qrCode), Buffer.from(exitPass(booking)));
+    if (!displayed && fingerprint(secret) !== booking.exitQrHash) throw invalidExit();
+    const recipient = withRecipient ? await incidentRecipient(actor, booking) : true;
+    if (action === 'EXIT') {
+      await finishStay({
+        _id: booking._id, currentQrId: booking.currentQrId ?? null, exitQrHash: booking.exitQrHash ?? null,
+      }, true);
+    }
+    return recipient;
+  }
+  if (!booking?.currentQrId || !['ACTIVE', 'CHECKED_IN'].includes(booking.status)) throw invalid();
   const qr = await QRCode.findOne({ _id: booking.currentQrId, reservationId });
   if (!qr || !(await bcrypt.compare(secret, qr.hash))) throw invalid();
   if (qr.isValidated || booking.status === 'CHECKED_IN') {
@@ -68,7 +83,20 @@ export async function validateAccessQr(_, { qrCode }, context) {
   }
   if (booking.endTime <= new Date()) throw expired();
   if (qr.expiresAt <= new Date()) throw error('QR_EXPIRED', 'El pase venció.');
+  const recipient = withRecipient ? await incidentRecipient(actor, booking) : true;
+  if (action === 'ENTRY') await enter(booking, qr, secret);
+  return recipient;
+}
 
+export function scanParkingPass(_, { qrCode, action }, context) {
+  return scan(qrCode, action, context, true);
+}
+
+export function validateAccessQr(_, { qrCode }, context) {
+  return scan(qrCode, 'ENTRY', context, false);
+}
+
+async function enter(booking, qr, secret) {
   // La entrada compite con otra lectura, una renovación, una cancelación y la caducidad.
   const entered = await Reservation.findOneAndUpdate(
     {
@@ -111,19 +139,8 @@ export async function validateAccessQr(_, { qrCode }, context) {
 }
 
 // La salida requiere una acción explícita. Reintentar una entrada nunca libera un cajón.
-export async function validateExitQr(_, { qrCode }, context) {
-  checkRole(await checkAuth(context), ['GUARD', 'ADMIN']);
-  if (!qrFormat.test(qrCode)) throw invalid();
-  const [reservationId, secret] = qrCode.split('|');
-  const booking = await Reservation.findOne({ _id: reservationId, status: 'CHECKED_IN' })
-    .select('status currentQrId +exitQrHash');
-  if (!booking) throw invalidExit();
-  // Acepta el pase que se muestra al titular y el original si cambió la clave de firma.
-  const displayed = crypto.timingSafeEqual(Buffer.from(qrCode), Buffer.from(exitPass(booking)));
-  if (!displayed && fingerprint(secret) !== booking.exitQrHash) throw invalidExit();
-  return finishStay({
-    _id: booking._id, currentQrId: booking.currentQrId ?? null, exitQrHash: booking.exitQrHash ?? null,
-  }, true);
+export function validateExitQr(_, { qrCode }, context) {
+  return scan(qrCode, 'EXIT', context, false);
 }
 
 export async function registerExit(_, { reservationId }, context) {

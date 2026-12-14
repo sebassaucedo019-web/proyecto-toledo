@@ -44,6 +44,12 @@ const issue = async (id) =>
     .data.generateAccessQr;
 const scan = (qr) => run('mutation($qr:String!){validateAccessQr(qrCode:$qr)}', { qr: qr.qrData }, guard);
 const scanExit = (qr, session = guard) => run('mutation($qr:String!){validateExitQr(qrCode:$qr)}', { qr: qr.qrData }, session);
+const readPass = (qr, action, session = guard) => run(
+  'mutation($qr:String!,$action:ScanAction!){scanParkingPass(qrCode:$qr,action:$action){name zone spotNumber receipt}}',
+  { qr: qr.qrData, action }, session);
+const reportPass = (receipt, message, session = guard) => run(
+  'mutation($receipt:String!,$message:String!){reportScannedIncident(receipt:$receipt,message:$message)}',
+  { receipt, message }, session);
 const codeOf = (result) => result.errors?.[0]?.extensions?.code;
 
 beforeAll(async () => {
@@ -336,6 +342,11 @@ test('los dos dispositivos reciben el aviso de entrada y salida sin recargar ni 
       expect((await operation(qr)).errors).toBeUndefined();
       expect(await personal()).toBe('data: reservation');
       expect(await inventory()).toBe('data: inventory');
+      if (operation === scan) {
+        const recipient = (await readPass(qr, 'REPORT')).data.scanParkingPass;
+        expect((await reportPass(recipient.receipt, 'Prueba de aviso privado')).data.reportScannedIncident).toBe(true);
+        expect(await personal()).toBe('data: notification');
+      }
     }
   } finally {
     clearTimeout(timeout);
@@ -393,6 +404,51 @@ test('incidencias de vigilancia visibles en la bitácora', async () => {
   expect((await run(save, {}, guard)).data.reportIncident).toBe(true);
   const log = await run('{accessLogs {action reason}}', {}, admin);
   expect(log.data.accessLogs.some(row => row.action === 'INCIDENT' && row.reason === 'Mantenimiento de señalización')).toBe(true);
+});
+
+test('el reporte sin movimiento avisa solo al alumno del QR y registra quién lo envió una sola vez', async () => {
+  const other = (await signup('otro-alumno')).data.register.token;
+  const spot = await place('R-01');
+  const { id } = (await reserve(spot)).data.createReservation;
+  const old = await issue(id);
+  const qr = await issue(id);
+  expect(codeOf(await readPass(old, 'REPORT'))).toBe('INVALID_QR');
+  expect(codeOf(await readPass(qr, 'REPORT', student))).toBe('FORBIDDEN');
+  const scan = (await readPass(qr, 'REPORT')).data.scanParkingPass;
+  expect(scan).toMatchObject({ name: 'Prueba Local', zone: 'A', spotNumber: 'R-01' });
+  const message = 'Por favor, revisa las luces de tu vehículo.';
+  expect(codeOf(await reportPass(scan.receipt, message, student))).toBe('FORBIDDEN');
+  expect(codeOf(await reportPass(scan.receipt, message, admin))).toBe('INVALID_SCAN');
+  expect(codeOf(await reportPass(scan.receipt + 'x', message))).toBe('INVALID_SCAN');
+  expect(codeOf(await reportPass(scan.receipt, '   '))).toBe('BAD_USER_INPUT');
+  expect((await reportPass(scan.receipt, message)).data.reportScannedIncident).toBe(true);
+  expect((await reportPass(scan.receipt, message)).data.reportScannedIncident).toBe(true);
+  expect(codeOf(await reportPass(scan.receipt, 'Otro mensaje'))).toBe('INVALID_SCAN');
+  const messages = async session => (await run('{myNotifications {message type isRead}}', {}, session))
+    .data.myNotifications.filter(item => item.message.includes(message));
+  expect(await messages(student)).toEqual([{message:'A · Cajón R-01 — ' + message, type:'INCIDENT', isRead:false}]);
+  for (const account of [other, guard, admin]) expect(await messages(account)).toEqual([]);
+  const logs = (await run('{accessLogs {action reason userId{username} reportedBy{username} spotId{spotNumber}}}', {}, admin)).data.accessLogs;
+  expect(logs.filter(row => row.reason === message)).toEqual([{
+    action:'INCIDENT', reason:message, userId:{username:'STUDENT'}, reportedBy:{username:'GUARD'}, spotId:{spotNumber:'R-01'},
+  }]);
+  expect((await mongoose.models.Reservation.findById(id)).status).toBe('ACTIVE');
+  expect((await mongoose.models.ParkingSpot.findById(spot.id)).status).toBe('RESERVED');
+  await cancel(id);
+  expect(codeOf(await readPass(qr, 'REPORT'))).toBe('INVALID_QR');
+});
+
+test('entrada y salida dejan un destinatario verificado incluso cuando ya se liberó el cajón', async () => {
+  const spot = await place('R-02');
+  const { id } = (await reserve(spot)).data.createReservation;
+  const qr = await issue(id);
+  for (const action of ['ENTRY', 'EXIT']) {
+    const recipient = (await readPass(qr, action, admin)).data.scanParkingPass;
+    expect((await reportPass(recipient.receipt, 'Reporte de ' + action, admin)).data.reportScannedIncident).toBe(true);
+  }
+  expect((await mongoose.models.ParkingSpot.findById(spot.id)).status).toBe('AVAILABLE');
+  expect(await mongoose.models.AccessLog.countDocuments({reservationId:id, action:'INCIDENT'})).toBe(2);
+  expect(codeOf(await readPass(qr, 'REPORT'))).toBe('INVALID_QR');
 });
 
 test('solo administración cambia el acceso de otra cuenta, sin modificar el suyo', async () => {

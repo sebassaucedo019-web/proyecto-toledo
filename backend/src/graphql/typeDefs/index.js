@@ -108,6 +108,7 @@ export const typeDefs = `#graphql
   type AccessLog {
     id: ID!
     userId: User
+    reportedBy: User
     spotId: ParkingSpot
     qrId: ID
     action: String!
@@ -123,6 +124,15 @@ export const typeDefs = `#graphql
   type QrPayload {
     qrData: String!
     expiresAt: DateTime!
+  }
+
+  enum ScanAction { ENTRY EXIT REPORT }
+
+  type IncidentRecipient {
+    name: String!
+    zone: String!
+    spotNumber: String!
+    receipt: String!
   }
 
   type Query {
@@ -154,6 +164,8 @@ export const typeDefs = `#graphql
     setUserActive(userId: ID!, active: Boolean!): Boolean!
     updateUserRole(userId: ID!, role: String!): Boolean!
     reportIncident(message: String!): Boolean!
+    scanParkingPass(qrCode: String!, action: ScanAction!): IncidentRecipient!
+    reportScannedIncident(receipt: String!, message: String!): Boolean!
     createParkingZone(lotId: ID, name: String!): ParkingLot!
     renameParkingZone(lotId: ID!, zone: String!, name: String!): ParkingLot!
     registerVehicle(brand: String!, model: String!, color: String!, plates: String!, type: String!): Vehicle!

@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 const logSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  reportedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  reservationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Reservation' },
   spotId: { type: mongoose.Schema.Types.ObjectId, ref: 'ParkingSpot' },
   qrId: { type: mongoose.Schema.Types.ObjectId, ref: 'QRCode' },
   reason: { type: String, maxlength: 500 },
